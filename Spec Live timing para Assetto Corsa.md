@@ -50,11 +50,12 @@ El MVP cubre la tabla en vivo de una sala; el mapa, el detalle por piloto y las 
 5. Indicador de frescura del dato y reconexión automática.
 6. Orden por posición en vivo en carrera y por mejor vuelta en práctica y qualy.
 7. Violeta para la mejor vuelta global y verde para la personal.
+8. Con la sala inactiva, la página muestra “sala no activa, esperando datos”, reintenta sola y se llena cuando el piloto entra a una sesión.
 
 **V2**
 
 - Mapa de la pista con los autos y movimiento interpolado.
-- Sectores violeta y verde.
+- Sectores violeta y verde. Antes hay que resolver de dónde salen los tiempos de sector de todos los autos (la API del juego, o los límites de sector sobre el spline medidos en el backend); el protocolo actual no los incluye.
 - Detalle por piloto con gráfico de ritmo.
 - Posiciones ganadas y perdidas, paradas en boxes y velocidad máxima.
 - Aviso de “posible incidente”.
@@ -63,6 +64,7 @@ El MVP cubre la tabla en vivo de una sala; el mapa, el detalle por piloto y las 
 - Feed de eventos: nueva mejor vuelta, entradas a boxes.
 - Exportar CSV o JSON antes de que cierre la sala.
 - Modo pantalla completa o compacto, tema oscuro, QR y ES/EN.
+- Entrada por la ruta principal sin link: sala recordada, coincidencia por IP, botón “Copiar link”, pantalla de inicio con la sección “Soy piloto” y campo de PIN (ver Entrada por la ruta principal).
 
 ## App de Python dentro de AC
 
@@ -76,12 +78,12 @@ La app lee a todos los autos con el módulo `ac` y manda los datos por UDP al ba
 | Red | Socket UDP no bloqueante, DNS resuelto una sola vez, JSON armado con un codificador propio ASCII. Cuenta lo descartado si el envío falla. |
 | Sala y link | Genera una clave aleatoria de 128 bits la primera vez y la guarda. Arma el link con el código de la sala y lo escribe en `link.txt`. |
 | Conexión | Marca Conectado si recibió un `ack` en los últimos 5 s. |
-| Ventana | Panel de 300x125 con estado, paquetes, acks, cantidad de autos y link. |
+| Ventana | Panel de 300x125 con estado, paquetes, acks, cantidad de autos, link y PIN de emparejamiento. |
 | Configuración | `config.ini`: `host`, `port`, `send_interval`, `max_bytes`, `diagnostico`, `link_base` y `sala`. |
 | Diagnóstico | Contadores de errores, envíos y descartes, y volcado periódico de la API y de los autos con `diagnostico=1`. Un error en un tick se registra y no tumba el juego. |
 | Compatibilidad | Python 3.3 de AC: sin f-strings ni librerías externas, con `_socket.pyd` x64 en `stdlib64/`. |
 | Distribución | Zip con `apps/python/LiveTiming/` para Content Manager, sin una clave de sala fija. |
-| Pruebas | Listener UDP falso, ejecución con un `ac` simulado y verificador de sintaxis para Python 3.3. Los tres pasaron; falta probarlo dentro del juego real. |
+| Pruebas | Listener UDP falso, ejecución con un `ac` simulado y verificador de sintaxis para Python 3.3. Los tres pasaron, y la app ya se probó dentro del juego real. Lo único sin probar es el PIN: se decidió después y todavía no está en la app. |
 
 **Mejoras pendientes de la app**
 
@@ -138,6 +140,10 @@ El backend Spring Boot recibe los datagramas, mantiene una sala en memoria por c
 | Gaps | Solo en carrera. La pista se divide en unos 100 mini-sectores sobre `spline`. Se guarda el instante de cruce de cada uno, interpolado con el `ts` de la app, y el gap es el tiempo en que el de atrás llega al punto donde pasó el de adelante. Los doblados muestran “+1 vuelta”. |
 | Publicación | Foto inmutable `EstadoSala` por STOMP en `/topic/sala/{código}` y por REST en `GET /api/salas/{código}/estado`. Un auto sin actualizar hace más de 1,5 s se marca como dato viejo. |
 | Limpieza | Se borran las salas sin datos tras unos 2 minutos. El endpoint público limita pedidos por IP. |
+| PIN de emparejamiento | Asigna a cada sala un PIN de 6 dígitos, único entre las salas activas, y se lo entrega a la app en el ack. Cambia cuando la sala se recrea. Resuelve el PIN a su sala con un límite de intentos por IP (propuesta: 5 por minuto) y registra los fallidos. |
+| Espectadores | Hasta 3 conexiones simultáneas por sala, para tolerar dos pestañas o una reconexión antes de que se cierre la anterior. |
+| IP del emisor | Guarda por sala la IP pública de origen del emisor, solo para la coincidencia por IP de la ruta principal. Nunca se expone. |
+| Sala inactiva | Un código sin sala responde “sala no activa, esperando datos”, no un error. La página reintenta sola hasta que la sala reaparece. |
 
 La app no manda si una vuelta fue válida, así que una vuelta anulada aparece con su tiempo como cualquier otra.
 
@@ -176,7 +182,7 @@ El objetivo es menos de 1 s de latencia entre la pista y el navegador, sobre un 
 | Tema | Requisito |
 | --- | --- |
 | Latencia | Menos de 1 s de la pista al navegador. |
-| Carga | Unos 7 KB/s y 8 datagramas por segundo por sala de 20 autos; 100 salas son unos 800 datagramas por segundo, trivial para un solo hilo. |
+| Carga | Unos 7 KB/s y 8 datagramas por segundo por sala de 20 autos; 100 salas son unos 800 datagramas por segundo, trivial para un solo hilo. Con uso gratuito y hasta 3 espectadores por sala, el tráfico hacia los navegadores es chico. |
 | Robustez | Perder un paquete retrasa unos pocos autos por medio segundo y no bloquea al resto. Si el backend cae, la app pasa a “Sin conexión” y la sala se recrea con el siguiente `sesion` (máximo 5 s). |
 | Red | VPS con IP pública y UDP 9600 abierto. Un PaaS que solo expone HTTP no sirve. |
 | HTTPS | Caddy o nginx delante, con `wss` para el WebSocket. |
@@ -194,6 +200,7 @@ El proyecto es solo live timing; esto queda afuera:
 - Overlay para OBS.
 - Detección de colisiones y de límites de pista: las sanciones son manuales.
 - Tipos de sesión 3 a 6 (hotlap, time attack, drift, drag).
+- Plugin UDP del servidor dedicado como fuente de datos: la fuente es solo la app de Python.
 
 ## Decisiones&#32;
 
