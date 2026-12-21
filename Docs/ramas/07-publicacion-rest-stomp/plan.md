@@ -1,0 +1,61 @@
+# Plan: Publicación por REST y STOMP, y acks
+
+**Rama:** `feature/publicacion-rest-stomp`  
+**Depende de:** [03](../03-salas-plantel/), [04](../04-clasificador/), [05](../05-vueltas/), [06](../06-gaps-carrera/)  
+**Tareas:** T-62 a T-74  
+**Cubre:** RF: RF-4, RF-5, RF-7, RF-8 · otros: RB-02, RB-15, RB-16, RB-17 (borrado), RB-21, RC, RNF-1, PU (ack)  
+**Ver también:** [Spec general](../../../Spec%20Live%20timing%20para%20Assetto%20Corsa.md) · [Plan maestro](../../plan.md) · [Constitución](../../constitucion.md) · [Índice](../../task.md)
+
+## Módulos
+
+| Paquete | Clases | Responsabilidad | Cubre |
+| --- | --- | --- | --- |
+| `recepcion` | `EmisorAcks` | Envía el `ack` por el mismo socket. Solo envía: no decide. Máximo uno por segundo por emisor. | RB-02, PU |
+| `publicacion` | `PublicadorEstado` | Dentro del `Tick`, arma las fotos `EstadoSala` y las envía por STOMP si cambiaron. También deja la última foto en un mapa de solo lectura. | RB-15, RB-16, RC, RNF-1 |
+| `publicacion` | `EstadoSala` y `AutoEstado` (`record`) | Foto inmutable que ven REST y STOMP. | RC, C5, C8 |
+| `publicacion` | `ControladorEstado` | `GET /api/salas/{código}/estado`. Lee el mapa de fotos; nunca lee `Sala`. Aplica el límite de 60 pedidos por minuto. | RB-15, RB-21, RC |
+| `soporte` | `ConfiguracionWebSocket` | STOMP con broker simple en memoria y el interceptor de suscripciones. | RNF-6 |
+
+## Modelo de datos
+
+### Foto inmutable
+
+Todos son `record`. Reproducen el contrato RC y no contienen clave, PIN ni IP.
+
+- **`EstadoSala`:** `codigo`, `estado` (`activa`, `sin_datos`, `finalizada`, `inactiva`), `sinDatosMs`, `pista`, `layout`, `tipo`, `autos`.
+- **`AutoEstado`:** `i`, `posicion`, `piloto`, `auto`, `vueltas`, `ultima`, `mejor`, `gapLider`, `intervalo`, `vueltasDoblado`, `estado` (`en_pista`, `boxes`, `desconectado`), `viejo`, `mejorGlobal`, `mejorPersonal`.
+- El mapa de lectura `codigo → EstadoSala` lo reemplaza solo el hilo escritor; REST y STOMP solo leen.
+
+## Decisiones justificadas
+
+| # | Decisión | Por qué | Alternativa descartada | Cubre |
+| --- | --- | --- | --- | --- |
+| D4 | **El `Tick` publica las fotos** desde el hilo escritor. | Solo ese hilo puede leer `Sala` sin locks. Publicar desde otro hilo obligaría a sincronizar. | Un `@Scheduled` aparte que lea las salas. Rompe C5. | RB-15, RB-16 |
+| D5 | **REST lee un mapa de fotos**, no las salas. | El controlador nunca ve estado mutable ni la clave (C8). | Que el controlador consulte `RegistroSalas` directo. Rompe C5 y C8. | RB-15, RC |
+| D6 | **Publicar solo si cambió** la `version` de la sala, o el estado derivado, o cada 1 s mientras está en `sin_datos`. | Ahorra tráfico con salas quietas y mantiene actualizado el «sin datos hace N s». | Publicar siempre cada 250 ms. Tráfico inútil. | RB-15, RB-16, RNF-2 |
+| D9 | **Broker STOMP simple en memoria.** | Un solo servidor y, como máximo, 3 espectadores por sala. | RabbitMQ u otro broker externo. Rompe C2. | RB-15, RNF-2 |
+| D12 | **El estado de la sala se deriva** de `ultimoPaqueteEn` y del `Clock`; no se guarda. | No hay que mantener dos fuentes de verdad, y en los tests basta mover el reloj. | Guardar el estado y actualizarlo con timers. | RB-16, C11 |
+
+## Estrategia de tests
+
+- `@WebMvcTest` para el controlador y `@SpringBootTest` para STOMP.
+- El `Tick` se llama a mano con `RelojFalso`.
+
+### Reglas y sus tests (C9)
+
+| Regla | Tests (nombres propuestos) |
+| --- | --- |
+| RB-02 | `respondeAckSoloAPaquetesAceptados`, `noRespondeAckSiRechazaPorLimite`, `maximoUnAckPorSegundoPorEmisor` |
+| RB-15 | `publicaSoloSiCambioLaVersion`, `publicaEnElTickDe250ms`, `marcaViejoElAutoSinActualizarHace1500ms`, `restYStompEntreganLaMismaFoto`, `publicaPorStompEnElTopicDeLaSala`, `marcaMejorGlobalYPersonal` |
+| RB-16 | `activaMenosDe3Segundos`, `sinDatosEntre3SegundosY2Minutos`, `finalizadaEntre2Y10Minutos`, `paqueteAceptadoVuelveAActivaSinReiniciar` |
+| RB-17 | `borraLaSalaALos10Minutos`, `publicaInactivaAlBorrar`, `limitaA60PedidosPorMinutoPorIp` |
+| RB-21 | `codigoSinSalaRespondeInactivaConHttp200` |
+| RC | `codigoInvalidoDa400`, `estadoSalaNoIncluyeClaveNiPinNiIp`, `contratoDeEstadoSalaCoincideConLaSpec` |
+
+### Verificación manual
+
+- T-74: con `correr_app.py`, `curl` al endpoint devuelve `activa` con 20 autos y la ventana de la app dice Conectado.
+
+## Orden de trabajo
+
+Las tareas están en [tasks.md](tasks.md), ordenadas por dependencia. Se hacen en ese orden.
