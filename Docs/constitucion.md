@@ -15,8 +15,10 @@ este documento antes, explicar el motivo y que lo apruebe el responsable del pro
    *Se verifica:* hay un único `pom.xml` y no tiene `<modules>`.
 
 3. **Sin abstracciones de más.** No se crean interfaces con una sola implementación, y
-   tampoco clases o capas que no estén en el documento de clases del backend.
-   *Se verifica:* en la revisión, cada `interface` tiene 2 o más implementaciones.
+   tampoco clases o capas que no respondan a una pieza de la tabla «Reglas del backend»
+   de la spec.
+   *Se verifica:* en la revisión, cada `interface` tiene 2 o más implementaciones y cada
+   clase se puede ligar a una fila de esa tabla.
 
 ## Persistencia y consistencia
 
@@ -27,9 +29,13 @@ este documento antes, explicar el motivo y que lo apruebe el responsable del pro
    `JdbcTemplate` devuelve 0 resultados.
 
 5. **Un solo escritor.** Solo el hilo procesador modifica las salas. Los demás leen la
-   foto `EstadoSala`, que es inmutable (records y `List.copyOf`). No se usan locks.
+   foto `EstadoSala`, que es inmutable (records y `List.copyOf`). No se usan locks. Los
+   índices y los contadores de límites (por IP, por emisor, espectadores) son mapas
+   concurrentes y estructuras atómicas del JDK; los índices los escribe solo el hilo
+   escritor.
    *Se verifica:* `EstadoSala` y sus tipos internos son `record`. Buscar `synchronized`
-   y `Lock` en el paquete de salas devuelve 0 resultados.
+   y `Lock` en el paquete de salas devuelve 0 resultados, y ninguna sala se modifica
+   fuera del hilo escritor.
 
 6. **El protocolo UDP es un contrato.** Los campos, tipos y unidades son los de la spec y
    no se renombran. Un cambio se hace a la vez en la spec, en el `README.md` de la app y
@@ -39,7 +45,8 @@ este documento antes, explicar el motivo y que lo apruebe el responsable del pro
 
 7. **Un dato malo se descarta, nunca se inventa.** `null` es «sin dato» y 0 ms es «sin
    tiempo». Un paquete inválido, de una sala desconocida o viejo se descarta y se cuenta
-   en las métricas. No se corrige ni se completa con valores supuestos.
+   en los contadores del log (sin librerías de métricas). No se corrige ni se completa con
+   valores supuestos.
    *Se verifica:* cada caso de descarte de la spec tiene su test.
 
 8. **La clave de la sala no sale del backend.** Ni en REST, ni en STOMP, ni completa en
@@ -48,9 +55,11 @@ este documento antes, explicar el motivo y que lo apruebe el responsable del pro
 
 ## Tests
 
-9. **Cada regla tiene su test.** Cada fila de «Reglas del backend» de la spec tiene al
-   menos un test que la nombra (por ejemplo, `reiniciaSalaCuandoCambiaElServidor`).
-   *Se verifica:* recorrer la tabla de la spec y buscar el test de cada fila.
+9. **Cada regla tiene su test.** Cada regla de «Reglas del backend» de la spec (una
+   fila puede tener varias) tiene al menos un test que la nombra (por ejemplo,
+   `reiniciaSalaCuandoCambiaElServidor`). Los valores de la spec son exactos y se prueban
+   con ese valor.
+   *Se verifica:* recorrer cada regla de la tabla y buscar su test.
 
 10. **Un bug se arregla con un test.** Primero se escribe un test que falla y reproduce el
     bug, y después se hace el arreglo.
@@ -61,21 +70,25 @@ este documento antes, explicar el motivo y que lo apruebe el responsable del pro
     *Se verifica:* buscar `Thread.sleep` y `Instant.now()` en `src/test` devuelve 0
     resultados, y en `src/main` solo aparece `Clock`.
 
-12. **Nada entra en rojo.** Antes de mergear pasan `./mvnw test`,
-    `ng test --watch=false` y `python tests/check_py33.py`.
-    *Se verifica:* las tres salidas están en verde.
+12. **Nada entra en rojo.** Antes de integrar un cambio pasan `./mvnw test`,
+    `ng test --watch=false` y `python tests/check_py33.py` (código de salida 0), según
+    lo que se tocó.
+    *Se verifica:* las salidas de lo que corresponde están en verde.
 
 ## Idioma
 
-13. **El código está en español.** Clases, métodos, variables, comentarios, logs, commits
-    y documentación se escriben en español. Quedan en inglés los términos del framework
-    (`Controller`, `Service`, `ack`), las palabras clave del lenguaje y los campos del
-    protocolo tal como están en la spec.
+13. **El código está en español.** Clases, métodos, variables, comentarios, logs, commits,
+    documentación y textos de la interfaz se escriben en español. Quedan en inglés los
+    términos del framework (`Controller`, `Service`, `ack`), las palabras clave del
+    lenguaje y los campos del protocolo tal como están en la spec. Cuando llegue ES/EN
+    (V2), los textos de la interfaz salen de un solo lugar.
     *Se verifica:* en la revisión no aparecen identificadores propios en inglés.
 
 ## App del juego
 
 14. **La app nunca tira el juego.** Python 3.3 con solo la librería estándar, y cada tick
     dentro de `try/except` con log.
-    *Se verifica:* pasan `check_py33.py` y `listener.py` + `correr_app.py`, sin paquetes
-    inválidos.
+    *Se verifica:* `check_py33.py` sale con código 0 (solo detecta sintaxis; las APIs de
+    la librería estándar posteriores a 3.3 se revisan a mano) y, tras `listener.py` +
+    `correr_app.py`, el resumen del listener no muestra paquetes inválidos (revisión
+    manual).
