@@ -84,6 +84,15 @@ este documento antes, explicar el motivo y que lo apruebe el responsable del pro
     (V2), los textos de la interfaz salen de un solo lugar.
     *Se verifica:* en la revisión no aparecen identificadores propios en inglés.
 
+## Git
+
+15. **Ramas.** `main` solo recibe cambios por pull request desde `developer`, y es la
+    última instancia: nada se sube directo a `main`. Cada funcionalidad se desarrolla en
+    su propia rama, creada desde `developer` (por ejemplo, `feature/gaps-carrera`), y se
+    integra en `developer` por pull request.
+    *Se verifica:* `main` tiene protección de rama que exige PR, y el historial de
+    `developer` muestra cada funcionalidad entrando desde su rama.
+
 ## App del juego
 
 14. **La app nunca tira el juego.** Python 3.3 con solo la librería estándar, y cada tick
