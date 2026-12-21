@@ -62,7 +62,7 @@ Los logs dentro del juego van a `Documentos\Assetto Corsa\logs\py_log.txt` (lín
 
 - Python: `snake_case` para funciones y variables, siguiendo lo que ya hay en `lt/`.
 - Java: clases en `PascalCase`, métodos y variables en `camelCase`, constantes en `MAYUSCULAS_CON_GUION_BAJO`, paquetes en minúsculas.
-- Los nombres de clases del backend están en español y deben coincidir con el documento «Clases del backend de Live timing AC»: `ReceptorUdp`, `ParserPaquetes`, `ProcesadorPaquetes`, `RegistroSalas`, `Sala`, `EstadoSala`, etc.
+- Los nombres de clases del backend están en español y cada una responde a una pieza de la tabla «Reglas del backend» de la spec: `ReceptorUdp`, `ParserPaquetes`, `ProcesadorPaquetes`, `RegistroSalas`, `Sala`, `EstadoSala`, etc.
 - Los campos del protocolo UDP se escriben tal cual están en la spec (`t`, `sala`, `emisor`, `seq`, `ts`, `spline`, `posVivo`, `ultima`, `mejor`) y no se renombran.
 - Angular: archivos con guiones, como pide la guía de estilo de Angular.
 
@@ -112,7 +112,7 @@ Distribución: comprimir `apps/python/LiveTiming/` para Content Manager, con `sa
 
 - Dependencias nuevas (librerías de Java, paquetes de npm, módulos de Python).
 - Base de datos, login, usuarios, campeonatos, ligas, OBS, telemetría completa o un plugin UDP en el servidor de AC: están fuera de alcance.
-- Clases, capas o interfaces que no estén en el documento de clases del backend.
+- Clases, capas o interfaces que no respondan a una pieza de «Reglas del backend» de la spec.
 - Funciones de V2 (mapa de pista, sectores) mientras no se pidan.
 
 ## Al terminar cualquier tarea
@@ -123,4 +123,4 @@ Distribución: comprimir `apps/python/LiveTiming/` para Content Manager, con `sa
 2. Si se tocó el backend o el frontend, correr sus tests (ver «Test»).
 3. Informar el resultado real: qué se ejecutó y si pasó. No decir «listo» sin haberlo corrido.
 4. Si no se pueden ejecutar (falta el entorno, el test no existe o falla algo ajeno), decirlo con claridad y no dar la tarea por verificada.
-5. Si el cambio altera el comportamiento descrito en la spec o en el documento de clases, avisarlo para actualizar el documento.
+5. Si el cambio altera el comportamiento descrito en la spec, avisarlo para actualizar el documento.

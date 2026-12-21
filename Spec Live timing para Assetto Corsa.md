@@ -22,18 +22,30 @@ Piloto y espectador ven la misma página, de solo lectura; lo que cambia es lo q
 **Flujo del piloto**
 
 1. Instala la app de Python (zip con `apps/python/LiveTiming/`) y la activa en AC.
-2. Entra a una sesión. La app crea la sala con una clave aleatoria que queda guardada, así que el link es siempre el mismo.
+2. Entra a una sesión. La app genera una clave aleatoria la primera vez y la guarda, así que el link es siempre el mismo mientras no se borre esa clave. El backend crea la sala con el primer `sesion` que acepta.
 3. Una ventana en el juego muestra Conectado o Sin conexión, paquetes enviados, acks, cantidad de autos y el link. El link también queda en `link.txt`.
 4. Comparte el link con el ingeniero. No hace nada más durante la carrera.
 
 **Qué ve quien abre el link**
 
-- Con la sesión activa: cabecera con pista, tipo de sesión y tiempo restante, y la tabla de posiciones que se actualiza dos veces por segundo.
-- Sin sesión activa: “sala no activa, esperando datos”, no un error.
+- Con la sala activa: cabecera con pista, tipo de sesión y estado de la sala, y la tabla de posiciones que se actualiza dos veces por segundo.
+- Sin sala: “sala no activa, esperando datos”, no un error.
+- Los estados de la sala (activa, sin datos, finalizada) se definen en «Reglas del backend».
 
 ## Arquitectura
 
 *Diagram: Los datos viajan en un solo sentido, de AC al navegador (arquitectura · 3 bloques, datos en un sentido)*
+
+App de Python en AC · Lee todos los autos · Manda cada 0,5 s · Muestra Conectado\
+Backend Spring Boot en VPS\
+Receptor UDP :9600\
+Salas en memoria\
+Publica STOMP y REST\
+Navegador (Angular) · Solo lectura · Se abre con un link · Tabla en vivo\
+UDP\
+ack\
+WebSocket\
+REST
 
 La app manda UDP al backend, que guarda las salas en memoria y publica a los navegadores por WebSocket y REST; el ack de vuelta le permite a la app mostrar Conectado.
 
@@ -43,17 +55,20 @@ El MVP cubre la tabla en vivo de una sala; el mapa, el detalle por piloto y las 
 
 **MVP**
 
-1. Creación automática de la sala cuando la app manda su primer `sesion`.
-2. Link estable por piloto, armado con el código de la sala.
-3. Tabla de posiciones: posición, piloto, auto, vueltas, última y mejor vuelta, gap al líder, intervalo y estado (en pista, en boxes, desconectado).
-4. Cabecera con pista, tipo de sesión y tiempo restante.
-5. Indicador de frescura del dato y reconexión automática.
+1. Creación automática de la sala cuando el backend acepta el primer `sesion` de una clave nueva.
+2. Link estable por piloto, armado con el código de la sala (16 caracteres).
+3. Tabla de posiciones: posición, piloto, auto, vueltas, última y mejor vuelta, gap al líder, intervalo y estado (en pista, en boxes, desconectado). Los desconectados se muestran atenuados al final de la tabla.
+4. Cabecera con pista, tipo de sesión y estado de la sala. El tiempo restante queda para V2.
+5. Indicador de frescura: la página muestra el estado de la sala (activa, sin datos hace N s, finalizada) y reconecta sola. Un auto sin actualizar hace más de 1,5 s se marca como dato viejo.
 6. Orden por posición en vivo en carrera y por mejor vuelta en práctica y qualy.
-7. Violeta para la mejor vuelta global y verde para la personal.
+7. Colores: violeta para la mejor vuelta global de la sala y verde para la mejor personal (la `ultima` de un piloto cuando coincide con su `mejor`). Además del color, la celda lleva un marcador, para no depender solo del color.
 8. Con la sala inactiva, la página muestra “sala no activa, esperando datos”, reintenta sola y se llena cuando el piloto entra a una sesión.
+9. Formatos: tiempos `m:ss.mmm`, gaps con un decimal (`+1.2`), dato no disponible `—`. Interfaz en español, con diseño que se adapta al celular. Navegadores: las dos últimas versiones de Chrome, Edge, Firefox y Safari.
 
 **V2**
 
+- Tiempo restante y vueltas totales en la cabecera. Requiere campos nuevos en el protocolo y en la app de Python, que hoy no los leen.
+- PIN de emparejamiento, en el ack y en la pantalla de inicio (ver Entrada por la ruta principal).
 - Mapa de la pista con los autos y movimiento interpolado.
 - Sectores violeta y verde. Antes hay que resolver de dónde salen los tiempos de sector de todos los autos (la API del juego, o los límites de sector sobre el spline medidos en el backend); el protocolo actual no los incluye.
 - Detalle por piloto con gráfico de ritmo.
@@ -64,7 +79,7 @@ El MVP cubre la tabla en vivo de una sala; el mapa, el detalle por piloto y las 
 - Feed de eventos: nueva mejor vuelta, entradas a boxes.
 - Exportar CSV o JSON antes de que cierre la sala.
 - Modo pantalla completa o compacto, tema oscuro, QR y ES/EN.
-- Entrada por la ruta principal sin link: sala recordada, coincidencia por IP, botón “Copiar link”, pantalla de inicio con la sección “Soy piloto” y campo de PIN (ver Entrada por la ruta principal).
+- Entrada por la ruta principal sin link: sala recordada, coincidencia por IP, botón “Copiar link”, pantalla de inicio con la sección “Soy piloto” y campo de PIN.
 
 ## App de Python dentro de AC
 
@@ -77,21 +92,23 @@ La app lee a todos los autos con el módulo `ac` y manda los datos por UDP al ba
 | Envío | `timing` cada 0,5 s; `sesion` al cambiar el plantel o cada 5 s. Datagramas de hasta 1200 bytes, con `parte` y `partes` si no entran todos los autos. |
 | Red | Socket UDP no bloqueante, DNS resuelto una sola vez, JSON armado con un codificador propio ASCII. Cuenta lo descartado si el envío falla. |
 | Sala y link | Genera una clave aleatoria de 128 bits la primera vez y la guarda. Arma el link con el código de la sala y lo escribe en `link.txt`. |
-| Conexión | Marca Conectado si recibió un `ack` en los últimos 5 s. |
-| Ventana | Panel de 300x125 con estado, paquetes, acks, cantidad de autos, link y PIN de emparejamiento. |
+| Conexión | Marca Conectado si recibió un `ack` en los últimos 5 s. Un paquete que el backend rechaza (límites, tipo no soportado, código duplicado) no recibe ack: el piloto ve Sin conexión con el motivo «esperando ack». |
+| Ventana | Panel de 300x125 con estado, paquetes, acks, cantidad de autos y link. |
 | Configuración | `config.ini`: `host`, `port`, `send_interval`, `max_bytes`, `diagnostico`, `link_base` y `sala`. |
 | Diagnóstico | Contadores de errores, envíos y descartes, y volcado periódico de la API y de los autos con `diagnostico=1`. Un error en un tick se registra y no tumba el juego. |
 | Compatibilidad | Python 3.3 de AC: sin f-strings ni librerías externas, con `_socket.pyd` x64 en `stdlib64/`. |
 | Distribución | Zip con `apps/python/LiveTiming/` para Content Manager, sin una clave de sala fija. |
-| Pruebas | Listener UDP falso, ejecución con un `ac` simulado y verificador de sintaxis para Python 3.3. Los tres pasaron, y la app ya se probó dentro del juego real. Lo único sin probar es el PIN: se decidió después y todavía no está en la app. |
+| Pruebas | Listener UDP falso, ejecución con un `ac` simulado y verificador de sintaxis para Python 3.3. Los tres pasaron, y la app ya se probó dentro del juego real. |
 
 **Mejoras pendientes de la app**
 
 1. Reintentar abrir el socket si falla el DNS o la red al arrancar; hoy se intenta una sola vez.
 2. Guardar la clave en un archivo aparte de `config.ini`, para que un zip de reinstalación no la pise.
-3. Validar que los acks vengan del backend y tengan el formato esperado.
+3. Validar que los acks vengan del backend: misma IP y puerto configurados, formato JSON con `t` igual a `ack`, y `seq` que la app ya haya enviado. Cualquier otro se descarta.
 4. Entregar con `diagnostico=0` y el host real.
-5. Alargar el código del link a 16 caracteres, y leer el campo pin del ack para mostrarlo en la ventana del juego.
+5. Alargar el código del link a 16 caracteres.
+
+En V2 la app además lee el campo `pin` del ack y lo muestra en la ventana.
 
 ## Protocolo UDP
 
@@ -102,10 +119,10 @@ Cada datagrama es un objeto JSON ASCII de hasta 1200 bytes, sin conexión ni gar
 | Campo | Significado |
 | --- | --- |
 | `t` | Tipo de paquete: `sesion`, `timing` o `ack` |
-| `sala` | Clave de la sala, 128 bits en hexadecimal |
+| `sala` | Clave de la sala, 128 bits en hexadecimal (32 caracteres) |
 | `emisor` | Id aleatorio generado en cada arranque de la app |
 | `seq` | Contador que sube de a 1 por datagrama |
-| `parte`, `partes` | Cuando el paquete se parte: parte actual (desde 0) y total. Cada parte lleva su propio `seq` y los campos de cabecera compartidos |
+| `parte`, `partes` | Cuando el paquete se parte: parte actual (desde 0) y total. Cada parte lleva su propio `seq` (consecutivo dentro del mismo envío) y los campos de cabecera compartidos |
 
 **Paquetes**
 
@@ -113,66 +130,83 @@ Cada datagrama es un objeto JSON ASCII de hasta 1200 bytes, sin conexión ni gar
 | --- | --- | --- |
 | `sesion` | `pista`, `layout`, `tipo`, `servidor` y `autos` con `i`, `piloto`, `auto`, `equipo` | Al cambiar algo o cada 5 s |
 | `timing` | `ts` (ms desde que arrancó la app) y `autos` con `i`, `pos`, `posVivo`, `vueltas`, `spline`, `x`, `z`, `vel`, `actual`, `ultima`, `mejor`, `boxes`, `conectado` | Cada 0,5 s |
-| `ack` | `{"t":"ack","seq":N}`, del backend a la app, con el campo pin | A paquetes válidos, como mucho uno cada 1 o 2 s por emisor |
+| `ack` | `{"t":"ack","seq":N}`, del backend a la app. En V2 suma `pin`, el PIN de 6 dígitos de la sala. | A paquetes aceptados, como mucho uno por segundo por emisor |
 
 **Convenciones**
 
 - `null` es dato no disponible; los tiempos van en ms y 0 significa sin dato.
 - `vueltas` son las vueltas completadas. `pos` solo cambia al cruzar la línea; `posVivo` es el orden en vivo.
 - `tipo`: -1 desconocido, 0 práctica, 1 qualy, 2 carrera, 3 hotlap, 4 time attack, 5 drift, 6 drag. Los tipos 3 a 6 quedan fuera de alcance.
+- `servidor`: texto tal como lo informa el juego (nombre o `ip:puerto`); vacío si la sesión no es de un servidor.
 - Con 20 autos, `sesion` ocupa 2 datagramas y `timing` 4 por envío: unos 8 datagramas por segundo y 7 KB/s.
-- El link público usa solo los primeros caracteres de la clave (el código); la clave completa nunca sale del backend.
+- El link público usa solo los primeros 16 caracteres de la clave (el código); la clave completa nunca sale del backend.
+- Rangos válidos: `i` de 0 a 63; `spline` de 0 a 1; `vel`, `vueltas` y los tiempos mayores o iguales a 0 (o `null`); `piloto`, `auto`, `equipo`, `pista`, `layout` y `servidor` hasta 64 caracteres. Un auto con un campo fuera de rango se descarta, no el paquete entero.
 
 ## Reglas del backend
 
-El backend Spring Boot recibe los datagramas, mantiene una sala en memoria por cada clave y publica una foto inmutable de cada sala cada 250 a 500 ms.
+El backend Spring Boot recibe los datagramas, mantiene una sala en memoria por cada clave y publica una foto inmutable de cada sala cada 250 ms (solo si hubo cambios).
 
 | Pieza | Regla |
 | --- | --- |
-| Receptor UDP | Escucha en el puerto 9600 con un buffer de unos 2 KB. Descarta lo que no empieza como JSON y limita paquetes por IP antes de parsear. Exige `t`, `sala`, `emisor` y `seq`. Responde `ack` solo a paquetes válidos. |
-| Salas | Se crean solo con un `sesion` válido de una clave desconocida, hasta un máximo de salas. Un `timing` con clave desconocida se ignora. Un único hilo escritor modifica el estado. |
-| Índices | Por clave completa (lo usa el receptor) y por código (lo usan los espectadores). La clave completa nunca se expone ni se escribe entera en el log. |
-| Partes | Cada parte se aplica apenas llega, sin esperar a las demás. Cada auto guarda el `ts` de su última actualización y se descarta solo lo más viejo. Se tolera un desorden chico dentro del mismo `ts`. |
-| Plantel | Cada parte de `sesion` hace un upsert por `i`. Un piloto se borra solo después de una ronda completa de `sesion`. |
-| Reinicio de sala | Cuando cambian la pista, el layout o el servidor, o cuando `tipo` cambia entre dos valores válidos. Pasar de -1 a un tipo real no reinicia. |
-| Clasificador | Carrera por `posVivo`; práctica y qualy por `mejor` mayor que 0. Se ocultan los slots con `conectado=false` o sin piloto. |
-| Vueltas | Una vuelta se registra cuando `vueltas` sube y `ultima` cambia a un valor mayor que 0, en cualquier orden. Se evita duplicar por (auto, número de vuelta). Un salto de más de una vuelta deja la intermedia sin tiempo. Si `vueltas` baja, se reinicia el historial de ese auto. |
-| Gaps | Solo en carrera. La pista se divide en unos 100 mini-sectores sobre `spline`. Se guarda el instante de cruce de cada uno, interpolado con el `ts` de la app, y el gap es el tiempo en que el de atrás llega al punto donde pasó el de adelante. Los doblados muestran “+1 vuelta”. |
-| Publicación | Foto inmutable `EstadoSala` por STOMP en `/topic/sala/{código}` y por REST en `GET /api/salas/{código}/estado`. Un auto sin actualizar hace más de 1,5 s se marca como dato viejo. |
-| Limpieza | Se borran las salas sin datos tras unos 2 minutos. El endpoint público limita pedidos por IP. |
-| PIN de emparejamiento | Asigna a cada sala un PIN de 6 dígitos, único entre las salas activas, y se lo entrega a la app en el ack. Cambia cuando la sala se recrea. Resuelve el PIN a su sala con un límite de intentos por IP (propuesta: 5 por minuto) y registra los fallidos. |
-| Espectadores | Hasta 3 conexiones simultáneas por sala, para tolerar dos pestañas o una reconexión antes de que se cierre la anterior. |
-| IP del emisor | Guarda por sala la IP pública de origen del emisor, solo para la coincidencia por IP de la ruta principal. Nunca se expone. |
-| Sala inactiva | Un código sin sala responde “sala no activa, esperando datos”, no un error. La página reintenta sola hasta que la sala reaparece. |
+| Receptor UDP | Escucha en el puerto 9600 con un buffer de 2048 bytes. Descarta lo que no empieza con `{` y limita a 100 paquetes por segundo por IP antes de parsear; una vez parseado, limita a 30 por segundo por emisor, porque varios pilotos pueden compartir la IP pública. Exige `t`, `sala`, `emisor` y `seq` con el formato y los rangos del protocolo. |
+| Acks | Un componente aparte solo envía acks: el hilo escritor le pide uno después de aceptar un paquete. Un paquete válido pero rechazado (límite de salas, tipo no soportado, código duplicado, `timing` de una clave desconocida) no recibe ack y se cuenta. |
+| Salas | Se crean solo con un `sesion` válido de una clave desconocida, hasta 200 salas en total y 5 salas activas por IP del emisor. Un `timing` con clave desconocida se ignora. Un único hilo escritor modifica el estado y recibe todo por una sola cola de eventos de 10 000 lugares: paquetes y comandos internos, como la baja de una sala vencida. Con la cola al 80 % se descartan los `timing`; los `sesion` y los comandos internos siguen entrando y nunca se descartan. Una sala vive como máximo 12 horas seguidas; después se cierra y se recrea con el siguiente `sesion`. |
+| Índices | Por clave completa (lo usa el receptor) y por código (lo usan los espectadores). Son mapas concurrentes del JDK que solo escribe el hilo escritor. Los contadores de límites (por IP, por emisor, PIN, espectadores) son estructuras atómicas del JDK, hechas a mano y sin librerías. Las salas solo las modifica el hilo escritor. La clave completa nunca se expone ni se escribe entera en el log. |
+| Código duplicado | Si llega un `sesion` con una clave nueva cuyo código (los primeros 16 caracteres) ya pertenece a otra sala, no se crea la sala, no hay ack y se cuenta como `codigo_duplicado`. Una sala finalizada conserva su código hasta que se borra. |
+| Emisor | Cada sala tiene un emisor activo. Si llega otro mientras el activo envió en los últimos 5 s, el nuevo se descarta y se cuenta como `emisor_duplicado`. Si el activo lleva más de 5 s callado, el nuevo lo reemplaza: se borran los `ts` guardados de cada auto y los cruces de mini-sectores de los gaps, y se conserva el historial de vueltas. |
+| Orden | `timing`: cada auto guarda el `ts` de su última actualización y se descarta lo más viejo; se tolera un desorden chico dentro del mismo `ts`. `sesion`: se descarta si su `seq` es menor o igual al del último `sesion` aplicado del mismo emisor. |
+| Partes | Cada parte se aplica apenas llega, sin esperar a las demás. En un `sesion` partido, la regla de reinicio se evalúa con la parte 0 de la ronda; las demás repiten la cabecera y no cuentan para eso. |
+| Plantel | Cada parte de `sesion` hace un upsert por `i`. Una ronda completa es un envío del que llegaron todas las partes de 0 a `partes - 1`. Un piloto se borra solo después de una ronda completa en la que ya no aparece. Si el `piloto` de un `i` cambia, se reinicia el historial de ese auto (vueltas y cruces). Un `timing` de un `i` que no está en el plantel se ignora. |
+| Reinicio de sala | Cuando cambian la pista, el layout o el servidor, o cuando `tipo` cambia entre dos valores válidos. Pasar de -1 a un tipo real, o de servidor vacío a un servidor, no reinicia. Reiniciar borra plantel, historial de vueltas y cruces de gaps; conserva el código, la clave y a los espectadores conectados, que reciben la nueva foto sin desconectarse. |
+| Tipos no soportados | Un paquete con `tipo` 3 a 6, o fuera de -1 a 6, se rechaza sin ack y se cuenta como `tipo_no_soportado`. |
+| Clasificador | Carrera por `posVivo`. Práctica y qualy por `mejor` mayor que 0, de menor a mayor; los autos sin vuelta van después, por `i`, y un empate lo gana quien marcó el tiempo primero. Con `tipo` -1 se ordena por `posVivo` y sin gaps, hasta que se confirme el tipo. Los slots sin piloto se ocultan; los de `conectado=false` van al final con estado desconectado. |
+| Vueltas | Una vuelta se registra cuando `vueltas` sube y `ultima` pasa a un valor mayor que 0, en cualquier orden. Si tras 2 s `ultima` no cambió pero es mayor que 0, se registra igual (dos vueltas seguidas con el mismo tiempo exacto). El primer `timing` de un auto fija `vueltas` y `ultima` como línea base sin registrar vuelta. Se evita duplicar por (auto, número de vuelta). Un salto de más de una vuelta deja la intermedia sin tiempo. Si `vueltas` baja, se reinicia el historial de vueltas y los cruces de ese auto (por ejemplo, al reiniciar la carrera). Se guardan hasta 200 vueltas por auto. La columna Última y la Mejor usan los valores `ultima` y `mejor` del juego; el historial no los reemplaza. |
+| Gaps | La distancia de un auto es `vueltas + spline`. La pista se divide en 100 mini-sectores sobre `spline`; por cada auto se guarda el instante del último cruce de cada uno y el de la vuelta anterior, interpolado con el `ts` de la app. Solo cuenta el avance: un retroceso del `spline` (marcha atrás, trompo, vuelta a boxes) no registra cruces. En carrera, el gap es el tiempo en que el de atrás llega al punto donde pasó el de adelante. Los doblados (a 1 vuelta o más del líder, según la distancia) muestran “+N vueltas”. Antes de que el auto cruce por primera vez la línea de largada, los gaps son `—`. En práctica y qualy, gap e intervalo son la diferencia de `mejor` con el primero y con el anterior. |
+| Publicación | Foto inmutable `EstadoSala` por STOMP en `/topic/sala/{código}` y por REST en `GET /api/salas/{código}/estado`. El contrato está en «Contrato hacia el navegador». Un auto sin actualizar hace más de 1,5 s se marca como dato viejo. |
+| Estados de la sala | `activa`: último paquete aceptado hace menos de 3 s. `sin_datos`: entre 3 s y 2 minutos sin paquetes (pausa, menú o app muda); la página muestra la última foto con el aviso. `finalizada`: entre 2 y 10 minutos sin paquetes; la última foto queda visible y marcada como finalizada, y es el resultado final que ve el ingeniero. Pasados 10 minutos la sala se borra. Cualquier paquete aceptado la devuelve a `activa` sin reiniciarla, salvo que cambien pista, layout, tipo o servidor. |
+| Limpieza | Las salas se borran a los 10 minutos sin paquetes. El endpoint público limita a 60 pedidos por minuto por IP. |
+| Espectadores | Hasta 3 conexiones STOMP simultáneas por sala, incluida la del piloto si mira la página. Las consultas REST no cuentan. Quien se conecta cuarto recibe un rechazo y la página muestra “sala llena”. |
+| IP del emisor | Guarda por sala la IP del último paquete aceptado, para el límite de salas por IP y, en V2, para la coincidencia por IP de la ruta principal. Nunca se expone y se borra con la sala. |
+| IP del navegador | Detrás de Caddy o nginx se toma de `X-Forwarded-For`, y solo si la conexión llega desde el proxy local. |
+| Sala inactiva | Un código sin sala responde “sala no activa, esperando datos”, no un error. |
 
 La app no manda si una vuelta fue válida, así que una vuelta anulada aparece con su tiempo como cualquier otra.
 
+## Contrato hacia el navegador
+
+La página usa REST para la foto inicial y para reintentar mientras la sala no existe, y STOMP para las actualizaciones. Al reconectarse repite el pedido REST y vuelve a suscribirse. Con la sala inactiva reintenta cada 3 s, y de a 10 s después de un minuto.
+
+- `GET /api/salas/{código}/estado` responde 200 con `{"estado":"inactiva"}` si no hay sala. Responde 400 si el código no tiene 16 caracteres hexadecimales y 429 si se supera el límite por IP.
+- `EstadoSala` (REST y STOMP): `codigo`, `estado` (`activa`, `sin_datos`, `finalizada` o `inactiva`), `sinDatosMs`, `pista`, `layout`, `tipo` y `autos`.
+- Cada auto: `i`, `posicion`, `piloto`, `auto`, `vueltas`, `ultima`, `mejor`, `gapLider`, `intervalo` (en ms, o `null`), `vueltasDoblado`, `estado` (`en_pista`, `boxes` o `desconectado`), `viejo`, `mejorGlobal` y `mejorPersonal`. Los tiempos van en ms y `null` es sin dato; la página los formatea.
+- El nombre del piloto y del auto se muestran siempre como texto, nunca como HTML.
+- `EstadoSala` no incluye la clave de la sala, el PIN ni la IP del emisor.
+
 ## Entrada por la ruta principal
 
-Quien abre la ruta principal sin código es llevado a su sala si el sistema puede reconocerlo; si no, ve una pantalla de inicio. Es una función de V1 o V2, no del MVP.
+Quien abre la ruta principal sin código es llevado a su sala si el sistema puede reconocerlo; si no, ve una pantalla de inicio. Es una función de V2, no del MVP.
 
 **Orden de resolución**
 
 1. **El navegador recuerda la última sala.** Se guarda en el navegador, sin login. Si hay una, redirige.
-2. **Coincidencia por IP.** El backend guarda, por sala, la IP pública de origen del emisor (nunca se muestra). Si la IP de quien abre la página coincide con una sola sala, redirige a esa sala; si coincide con varias, muestra una lista corta para elegir.
+2. **Coincidencia por IP.** El backend guarda, por sala, la IP de origen del emisor (nunca se muestra). Si la IP de quien abre la página coincide con una sola sala, redirige a esa sala; si coincide con varias, muestra una lista corta para elegir.
 3. **Pantalla de inicio.** Explica qué es el sitio y tiene una sección “Soy piloto” con los pasos de instalación y la descarga del zip de la app. El único campo es el PIN de emparejamiento, pensado como último recurso; quien tiene sala cae directamente en ella.
 
 **Limitaciones**
 
-- Solo sirve para el piloto. El ingeniero está en otra red y entra por el link.
+- La coincidencia por IP solo sirve para el piloto. El ingeniero está en otra red y entra por el link.
 - Con datos móviles, VPN o proxy la IP cambia y no hay coincidencia.
 - En una red compartida (LAN party, cibercafé, proveedor con IP compartida) pueden aparecer salas ajenas; por eso se muestra una lista en vez de redirigir a ciegas.
 - Si el juego sale por IPv4 y el navegador por IPv6, o al revés, no coinciden.
-- Detrás de Caddy o nginx, el backend debe leer la IP real del cliente desde el encabezado del proxy.
 
-**PIN de emparejamiento**
+**PIN de emparejamiento (V2)**
 
 El PIN es el último recurso para entrar a la sala desde un dispositivo nuevo, sin link, sin sala recordada y sin coincidencia de IP.
 
 - El backend asigna a cada sala un PIN de 6 dígitos, único entre las salas activas, y se lo entrega a la app dentro del ack. La app lo muestra en su ventana.
 - En la pantalla de inicio, quien escribe el PIN correcto cae en la sala y el navegador la recuerda. También sirve para que el piloto le dicte el PIN al ingeniero.
-- El PIN dura mientras la sala está activa y cambia si la sala se recrea.
-- Los intentos se limitan por IP (propuesta: 5 por minuto) y se registran los fallidos.
+- El PIN dura mientras la sala existe y cambia si la sala se recrea (se borra y vuelve a crearse; un reinicio de sala no lo cambia).
+- Los intentos se limitan a 5 por minuto por IP y a 50 por minuto en total; se registran los fallidos.
 - El PIN da el mismo acceso de solo lectura que el link y no permite enviar datos.
 
 ## Requisitos no funcionales y despliegue
@@ -181,13 +215,15 @@ El objetivo es menos de 1 s de latencia entre la pista y el navegador, sobre un 
 
 | Tema | Requisito |
 | --- | --- |
-| Latencia | Menos de 1 s de la pista al navegador. |
+| Latencia | Menos de 1 s de la pista al navegador: hasta 0,5 s de envío de la app, 0,25 s de publicación del backend y el resto de red. Lo verificable en el backend: la foto se publica a más tardar 250 ms después de aplicar un paquete. |
 | Carga | Unos 7 KB/s y 8 datagramas por segundo por sala de 20 autos; 100 salas son unos 800 datagramas por segundo, trivial para un solo hilo. Con uso gratuito y hasta 3 espectadores por sala, el tráfico hacia los navegadores es chico. |
-| Robustez | Perder un paquete retrasa unos pocos autos por medio segundo y no bloquea al resto. Si el backend cae, la app pasa a “Sin conexión” y la sala se recrea con el siguiente `sesion` (máximo 5 s). |
+| Memoria | Hasta 64 autos por sala, 200 vueltas por auto y 100 mini-sectores con dos instantes por auto; con 200 salas es una carga chica. |
+| Robustez | Perder un paquete retrasa unos pocos autos por medio segundo y no bloquea al resto. Si el backend cae o se reinicia, las salas se pierden: la app pasa a “Sin conexión”, la sala se recrea con el siguiente `sesion` (máximo 5 s), los navegadores reconectan solos y el historial de vueltas y gaps empieza de cero. No se despliega durante una sesión en vivo. |
 | Red | VPS con IP pública y UDP 9600 abierto. Un PaaS que solo expone HTTP no sirve. |
-| HTTPS | Caddy o nginx delante, con `wss` para el WebSocket. |
-| Diagnóstico | Contadores en el log: recibidos, inválidos, sala desconocida, descartados por `seq`, limitados por IP y rondas incompletas. |
-| Seguridad | La clave viaja sin cifrar por UDP: quien capture el tráfico podría inyectar datos a esa sala. Es un riesgo aceptado por ahora. El endpoint público limita pedidos por IP y la clave completa nunca sale al navegador. |
+| HTTPS | Caddy o nginx delante, con `wss` para el WebSocket. El mismo dominio sirve el frontend compilado como archivos estáticos y reenvía `/api` y `/ws` al backend, así que no hay CORS. |
+| Versiones | Java 21, Spring Boot 3.x y la versión LTS vigente de Angular. |
+| Diagnóstico | Contadores en el log, con un resumen cada 60 s: recibidos, inválidos, sala desconocida, `sesion` obsoletos por `seq`, limitados por IP y por emisor, salas rechazadas por límite, códigos duplicados, emisores duplicados, tipos no soportados, rondas incompletas y, en V2, intentos de PIN fallidos. Sin librerías de métricas. |
+| Seguridad | La clave viaja sin cifrar por UDP: quien capture el tráfico podría inyectar datos a esa sala. Quien tiene el link conoce los primeros 16 caracteres de la clave (64 de 128 bits). Ambos son riesgos aceptados por ahora. La sala finalizada conserva su código 10 minutos, lo que limita que otro lo ocupe. El endpoint público limita pedidos por IP y la clave completa nunca sale al navegador. |
 
 ## Fuera de alcance
 
@@ -202,21 +238,23 @@ El proyecto es solo live timing; esto queda afuera:
 - Tipos de sesión 3 a 6 (hotlap, time attack, drift, drag).
 - Plugin UDP del servidor dedicado como fuente de datos: la fuente es solo la app de Python.
 
-## Decisiones&#32;
+## Decisiones tomadas
 
-Quedan doce decisiones tomadas&#32;
-
-**Decisiones tomadas**
+Estas dieciséis decisiones están cerradas.
 
 1. **Código de sala de 16 caracteres** en vez de 8. Con 8 (32 bits), dos claves distintas pueden compartir código: el backend no crea la segunda sala y el link del segundo piloto mostraría la sala del primero, sin ningún error visible. Con 16 caracteres (64 bits) la colisión deja de ser realista.
-2. **Tolerar desorden chico dentro del mismo `ts`**, con una guarda por auto, en vez de descartar estrictamente por `seq`.
-3. **Entrada por la ruta principal:** el navegador recuerda la sala, luego coincidencia por IP, luego pantalla de inicio.
-4. **Mejoras de la app de Python:** reintento del socket, clave en archivo aparte, validación del origen de los acks y entrega con `diagnostico=0` y host real.
+2. **Tolerar desorden chico dentro del mismo `ts`**, con una guarda por auto, en vez de descartar estrictamente por `seq`. El `seq` se usa para ordenar los `sesion`.
+3. **Entrada por la ruta principal:** el navegador recuerda la sala, luego coincidencia por IP, luego pantalla de inicio. Es V2.
+4. **Mejoras de la app de Python:** quedan en la lista de “Mejoras pendientes de la app”, que incluye el código de 16 caracteres.
 5. **Dos pilotos en la misma carrera: no unir salas.** Cada piloto tiene su sala y su link, y cada app ya ve a todos los autos. La unión con emisor principal y respaldo queda para V2.
-6. **Copiar el link lo resuelve la web:** tras la redirección por IP, la página ofrece un botón “Copiar link”. Abrir el navegador desde la app con `os.startfile` queda como prueba opcional dentro del juego.
-7. **Pantalla de inicio:** explica el sitio y tiene la sección “Soy piloto” con instalación y descarga. Quien tiene sala cae directamente en ella; no hay campo para pegar el código del link.
+6. **Copiar el link lo resuelve la web** (V2): tras la redirección por IP, la página ofrece un botón “Copiar link”. Abrir el navegador desde la app con `os.startfile` queda como prueba opcional dentro del juego.
+7. **Pantalla de inicio** (V2): explica el sitio y tiene la sección “Soy piloto” con instalación y descarga. Quien tiene sala cae directamente en ella; no hay campo para pegar el código del link.
 8. **El plugin UDP del servidor queda fuera del proyecto.** La fuente de datos es la app de Python.
 9. **Uso inicial gratuito,** con una sala por piloto pensada para un espectador: su ingeniero.
 10. **Hasta 3 espectadores simultáneos por sala.** Un límite estricto de 1 bloquearía al ingeniero si abre dos pestañas o se reconecta antes de que se cierre la conexión anterior.
-11. **PIN de emparejamiento** como salida para un dispositivo nuevo sin link ni sala recordada: 6 dígitos asignados por el backend y entregados a la app en el ack, que los muestra en su ventana. Es el único campo de la pantalla de inicio. El PIN cambia cada vez que la sala se recrea; el link es el que se mantiene.
-12. **Reinicio de sala también por cambio de servidor.** Si el piloto salta a otro servidor con la misma pista y el mismo tipo en menos de 2 minutos, los historiales de vueltas y gaps de las dos carreras no se mezclan.
+11. **El PIN de emparejamiento queda para V2.** El MVP no asigna PIN, el ack no lo lleva y la app no lo muestra. El link es el único acceso.
+12. **Reinicio de sala también por cambio de servidor.** Los historiales de vueltas y gaps de dos carreras en servidores distintos no se mezclan, aunque coincidan la pista y el tipo.
+13. **El tiempo restante queda para V2.** La cabecera del MVP muestra pista, tipo de sesión y estado de la sala; el protocolo y la app de Python no cambian.
+14. **Los pilotos desconectados se muestran atenuados al final de la tabla,** con el estado “desconectado”, en vez de desaparecer.
+15. **Al terminar la sesión la sala queda finalizada 10 minutos** con el último estado visible. El backend no sabe cuándo termina la sesión: se considera finalizada cuando pasan 2 minutos sin paquetes.
+16. **Los valores de los límites quedan fijados** en las reglas del backend (100 paquetes por segundo por IP, 30 por emisor, 5 salas por IP, 200 salas, 60 pedidos por minuto por IP en REST), para poder probarlos.
