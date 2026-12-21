@@ -8,11 +8,11 @@
 		<version>4.2.1</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>com.example</groupId>
+	<groupId>ac.livetiming</groupId>
 	<artifactId>backend</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name/>
-	<description/>
+	<name>Live timing AC</name>
+	<description>Backend del live timing para Assetto Corsa</description>
 	<url/>
 	<licenses>
 		<license/>

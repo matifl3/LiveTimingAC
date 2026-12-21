@@ -5,7 +5,7 @@ este documento antes, explicar el motivo y que lo apruebe el responsable del pro
 
 ## Stack
 
-1. **Stack cerrado.** Backend: Java 21 y Spring Boot (web, websocket, validation, test).
+1. **Stack cerrado.** Backend: Java 21 y Spring Boot (web, websocket, validation y los starters de test de esos módulos, por ejemplo `spring-boot-starter-webmvc-test`).
    Frontend: Angular, RxJS y un cliente STOMP. App del juego: Python 3.3 con solo la
    librería estándar. Nada más sin aprobación.
    *Se verifica:* `pom.xml` y `package.json` solo tienen las dependencias de esta lista.
