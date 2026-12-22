@@ -13,11 +13,11 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Rutas de los skills SDD.** Los skills `/sdd-*` hablan de `specs/$1/`, pero acá las specs están en `Docs/ramas/NN-nombre/`. Por ejemplo: `/sdd-implements 02-parser-paquetes T-09`.
 - **Validar el backend.** Donde los skills dicen `node --test`, acá se usa `cd backend && ./mvnw test`. Los «Hecho cuando» que piden «falla al agregar temporalmente…» se comprueban metiendo la violación en el proyecto real, corriendo los tests y revirtiendo. Al terminar, `git status` tiene que quedar limpio. Chrome DevTools, con la vista de 375 px, recién se usa en la rama 09 (frontend).
 - **Ramas y PRs (C15).** Cada rama sale de `developer` y vuelve a `developer`. El PR se abre siempre con `gh pr create --base developer`, porque `gh` usa `main` por defecto. `main` solo recibe PRs desde `developer`.
-- **Una tarea por vez.** Se tilda en el `tasks.md` de la rama recién cuando se cumple su «Hecho cuando» y los tests pasan.
+- **Una tarea por vez.** Se tilda en el `tasks.md` de la rama recién cuando se cumple su «Hecho cuando» y los tests pasan. Al terminar cada tarea se hace un commit en la rama (`T-NN: descripción`), sin esperar a que lo pidan.
 
 ## Pendientes
 
-- [ ] **Siguiente paso:** rama 02 `feature/parser-paquetes`, T-11 (los `record` de entrada): `/sdd-implements 02-parser-paquetes T-11`.
+- [ ] **Siguiente paso:** rama 02 `feature/parser-paquetes`, T-12 (parsear un `sesion` real): `/sdd-implements 02-parser-paquetes T-12`.
 - [ ] Tildar el criterio «La rama entra a `developer` por pull request (C15)» en `Docs/ramas/01-esqueleto-backend/spec.md`. Ya se cumplió con el PR #4.
 - [ ] Verificar que `main` tenga activada la protección de rama que exige PR, porque así se verifica C15.
 - [ ] Rama 10: `Docs/task.md` dice T-99 a T-104 (6 tareas), pero su `tasks.md` tiene 7. Corregir una de las dos.
@@ -39,3 +39,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
   - Nuevo contador `autos_descartados` (RNF-8).
 - **Rama 02, T-09** (2026-12-22). Seis fixtures de una carrera de 20 autos en `backend/src/test/resources/datagramas/carrera_*.json` (`sesion` en 2 partes y `timing` en 4). La clave generada por la app se reemplazó por la clave de prueba `0123456789abcdef0123456789abcdef`, del mismo largo. Al capturar, la app escribe una clave en `config.ini` y crea `link.txt`: hay que restaurarlos después con `git checkout -- AppPython/apps/python/LiveTiming/config.ini` y `rm AppPython/apps/python/LiveTiming/link.txt`.
 - **Rama 02, T-10** (2026-12-22). 18 fixtures más: `practica_*` (tipo 0) y `qualy_*` (tipo 1), capturados con `--velocidad 4` para que traigan `ultima` y `mejor` mayores que 0, y `cambio_*` (`--cambio 6`: layout `junior` y «Piloto Nuevo» en el slot 19, dentro de `cambio_sesion_parte1.json`). Cada escenario tiene un envío completo de `sesion` (2 partes) y uno de `timing` (4 partes). Son 24 fixtures en total.
+- **Rama 02, T-11** (2026-12-22). Records `PaqueteSesion`, `PaqueteTiming`, `AutoSesion` y `AutoTiming` en `recepcion`, más la `sealed interface Paquete` con la cabecera común. Solo son primitivos los campos obligatorios (`seq`, `tipo`, `ts` e `i`); todo lo demás admite `null` («sin dato»). `PaquetesTest` comprueba por reflexión que los campos coincidan con el protocolo. `./mvnw test`: 26 tests en verde.

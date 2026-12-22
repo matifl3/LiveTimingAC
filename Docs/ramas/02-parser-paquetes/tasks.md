@@ -12,7 +12,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* C6, PU. *Hecho cuando:* los archivos existen, cada uno es un JSON válido y pesa 1200 bytes o menos (`wc -c`).
 - [x] **T-10** Capturar datagramas de práctica (`--tipo 0`), de qualy (`--tipo 1`) y de un cambio de sesión (`--cambio 6`). Los datagramas con `tipo` -1 del arranque se descartan, porque la app los manda hasta que avanza `packetId`; se captura hasta que aparezca el tipo pedido.
   *Cubre:* C6, PU. *Hecho cuando:* hay archivos con `tipo` 0, 1 y 2, y otro con un layout nuevo y un piloto que entra.
-- [ ] **T-11** Crear los `record` de entrada `PaqueteSesion`, `PaqueteTiming`, `AutoSesion` y `AutoTiming`, con los campos exactos del protocolo y `null` para «sin dato».
+- [x] **T-11** Crear los `record` de entrada `PaqueteSesion`, `PaqueteTiming`, `AutoSesion` y `AutoTiming`, con los campos exactos del protocolo y `null` para «sin dato».
   *Cubre:* PU, C6. *Hecho cuando:* compila, y cada campo de la tabla «Paquetes» de la spec tiene su equivalente (revisión contra la spec).
 - [ ] **T-12** `ParserPaquetes`: parsear un `sesion` real.
   *Cubre:* PU, RB-01. *Hecho cuando:* `parseaDatagramasRealesDeSesion` pasa con todos los fixtures de `sesion`.
