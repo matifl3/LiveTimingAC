@@ -40,7 +40,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RB-09, C7. *Hecho cuando:* `ignoraTimingDeAutoFueraDelPlantel` pasa y el contador `auto_sin_plantel` sube.
 - [x] **T-37** Si en un `i` aparece otro `piloto`, reiniciar el historial de ese auto; un nombre vacío o `null` no cuenta.
   *Cubre:* RB-09, C7. *Hecho cuando:* `cambioDePilotoReiniciaHistorialDelAuto`, `nombreVacioConservaElHistorial` y `unNullPisaElDatoAnterior` pasan.
-- [ ] **T-38** Emisor activo: descartar al emisor nuevo si el activo tuvo un paquete aceptado hace 5 s o menos.
+- [x] **T-38** Emisor activo: descartar al emisor nuevo si el activo tuvo un paquete aceptado hace 5 s o menos.
   *Cubre:* RB-06. *Hecho cuando:* `descartaEmisorNuevoSiElActivoEnvioHace5Segundos` y `unPaqueteRechazadoNoRenuevaAlEmisor` pasan y el contador `emisor_duplicado` sube.
 - [ ] **T-39** Reemplazar al emisor callado: borrar los `ts` y los cruces, y conservar las vueltas.
   *Cubre:* RB-06. *Hecho cuando:* `reemplazaEmisorCallado`, `unTimingTambienReemplazaAlEmisorCallado` y `reemplazoBorraTsYCrucesPeroConservaVueltas` (con vueltas y cruces cargados por el test) pasan.

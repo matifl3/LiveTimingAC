@@ -1,5 +1,6 @@
 package ac.livetiming.salas;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.List;
@@ -21,6 +22,7 @@ import ac.livetiming.soporte.ContadoresDiagnostico;
 public class Sala {
 
 	static final int LARGO_CODIGO = 16;
+	static final Duration SILENCIO_DE_EMISOR = Duration.ofSeconds(5);
 
 	private final String clave;
 	private final String codigo;
@@ -39,6 +41,7 @@ public class Sala {
 	private int tipo = -1;
 	/** Emisor del último paquete aceptado. */
 	private String emisorActivo;
+	private Instant ultimoPaqueteEmisorEn;
 	/** Ronda de sesion: las partes de un envío comparten {@code seq - parte}. Null si no hay. */
 	private Long ultimaRonda;
 	private final Set<Integer> partesRonda = new HashSet<>();
@@ -68,10 +71,21 @@ public class Sala {
 
 	/** Aplica un paquete de esta sala y dice si se aceptó (RB-02). */
 	boolean aplicar(Paquete paquete, String ip, Instant ahora) {
-		return switch (paquete) {
+		boolean otroEmisor = emisorActivo != null && !paquete.emisor().equals(emisorActivo);
+		if (otroEmisor && Duration.between(ultimoPaqueteEmisorEn, ahora).compareTo(SILENCIO_DE_EMISOR) <= 0) {
+			contadores.incrementar(ContadoresDiagnostico.EMISOR_DUPLICADO);
+			return false;
+		}
+		boolean aceptado = switch (paquete) {
 			case PaqueteSesion sesion -> aplicarSesion(sesion);
 			case PaqueteTiming timing -> aplicarTiming(timing, ahora);
 		};
+		// Un paquete rechazado no cambia al emisor ni su hora (RB-02).
+		if (aceptado) {
+			emisorActivo = paquete.emisor();
+			ultimoPaqueteEmisorEn = ahora;
+		}
+		return aceptado;
 	}
 
 	private boolean aplicarSesion(PaqueteSesion sesion) {
@@ -93,7 +107,6 @@ public class Sala {
 			ultimaRonda = ronda;
 		}
 		partesRonda.add(parte);
-		emisorActivo = sesion.emisor();
 		pista = sesion.pista();
 		layout = sesion.layout();
 		servidor = sesion.servidor();
@@ -122,9 +135,6 @@ public class Sala {
 			}
 			auto.actualizar(datos, timing.ts(), ahora);
 			aplicado = true;
-		}
-		if (aplicado) {
-			emisorActivo = timing.emisor();
 		}
 		return aplicado;
 	}

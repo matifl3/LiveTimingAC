@@ -3,6 +3,7 @@ package ac.livetiming.salas;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.net.InetSocketAddress;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
@@ -190,6 +191,30 @@ class SalaTest {
 		assertThat(sala().pista()).isNull();
 		assertThat(sala().auto(0).piloto()).isNull();
 		assertThat(sala().auto(0).ultimoTiming().spline()).isNull();
+	}
+
+	// ---------- T-38 ----------
+
+	@Test
+	void descartaEmisorNuevoSiElActivoEnvioHace5Segundos() {
+		aplicar(sesion(A, 1, piloto(0, "Ana")));
+		reloj.avanzar(Duration.ofSeconds(5));
+
+		assertThat(aplicar(sesion(B, 1, piloto(0, "Intruso")))).isFalse();
+		assertThat(aplicar(timing(B, 100, en(0, 0.1)))).isFalse();
+
+		assertThat(sala().auto(0).piloto()).isEqualTo("Ana");
+		assertThat(contadores.valor(ContadoresDiagnostico.EMISOR_DUPLICADO)).isEqualTo(2);
+	}
+
+	@Test
+	void unPaqueteRechazadoNoRenuevaAlEmisor() {
+		aplicar(sesion(A, 5, piloto(0, "Ana")));
+		reloj.avanzar(Duration.ofSeconds(4));
+		assertThat(aplicar(sesion(A, 4, piloto(0, "Ana")))).isFalse();
+		reloj.avanzar(Duration.ofSeconds(2));
+
+		assertThat(aplicar(sesion(B, 1, piloto(0, "Beto")))).isTrue();
 	}
 
 	// -- fin de los tests --
