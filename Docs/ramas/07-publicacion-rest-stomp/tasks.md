@@ -9,17 +9,17 @@
 Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hecho cuando». Los comandos de backend se corren en `backend/`, los de frontend en `frontend/` y los de Python en `AppPython/`.
 
 - [ ] **T-62** Crear los `record` `EstadoSala` y `AutoEstado` con los campos de RC.
-  *Cubre:* RC, C5, C8. *Hecho cuando:* `estadoSalaNoIncluyeClaveNiPinNiIp` y `contratoDeEstadoSalaCoincideConLaSpec` pasan.
+  *Cubre:* RC, C5, C8. *Hecho cuando:* `estadoSalaNoIncluyeClaveNiPinNiIp`, `laIpNoApareceEnLaFoto` y `contratoDeEstadoSalaCoincideConLaSpec` pasan.
 - [ ] **T-63** Estado derivado de la sala (`activa`, `sin_datos`, `finalizada`) a partir del reloj.
   *Cubre:* RF-5, RB-16. *Hecho cuando:* `activaMenosDe3Segundos`, `sinDatosEntre3SegundosY2Minutos` y `finalizadaEntre2Y10Minutos` pasan.
 - [ ] **T-64** Un paquete aceptado devuelve la sala a `activa` sin reiniciarla.
-  *Cubre:* RB-16. *Hecho cuando:* `paqueteAceptadoVuelveAActivaSinReiniciar` pasa.
+  *Cubre:* RB-16. *Hecho cuando:* `paqueteAceptadoVuelveAActivaSinReiniciar` y `salaFinalizadaConservaSuCodigo` pasan.
 - [ ] **T-65** Armar la foto desde `Sala`: marcar `viejo` a los 1500 ms sin actualizar.
   *Cubre:* RF-5, RB-15. *Hecho cuando:* `marcaViejoElAutoSinActualizarHace1500ms` pasa.
 - [ ] **T-66** Calcular `mejorGlobal` y `mejorPersonal` en la foto.
   *Cubre:* RF-7. *Hecho cuando:* `marcaMejorGlobalYPersonal` pasa.
 - [ ] **T-67** `Tick`: borrar la sala a los 10 minutos y publicar `inactiva` una vez.
-  *Cubre:* RB-17, RB-21. *Hecho cuando:* `borraLaSalaALos10Minutos` y `publicaInactivaAlBorrar` pasan.
+  *Cubre:* RB-17, RB-21. Incluye programar el `Tick` cada 250 ms. *Hecho cuando:* `borraLaSalaALos10Minutos` y `publicaInactivaAlBorrar` pasan.
 - [ ] **T-68** `PublicadorEstado`: publicar solo si cambió la versión, y cada 1 s mientras está `sin_datos`.
   *Cubre:* RB-15, RNF-2. *Hecho cuando:* `publicaSoloSiCambioLaVersion` y `publicaEnElTickDe250ms` pasan.
 - [ ] **T-69** Configurar STOMP con broker simple y publicar en `/topic/sala/{código}`.

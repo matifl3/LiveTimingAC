@@ -45,9 +45,9 @@ Todos son `record`. Reproducen el contrato RC y no contienen clave, PIN ni IP.
 
 | Regla | Tests (nombres propuestos) |
 | --- | --- |
-| RB-02 | `respondeAckSoloAPaquetesAceptados`, `noRespondeAckSiRechazaPorLimite`, `maximoUnAckPorSegundoPorEmisor` |
+| RB-02 | `respondeAckSoloAPaquetesAceptados`, `noRespondeAckSiRechazaPorLimite`, `noRespondeAckAlTipoNoSoportado`, `maximoUnAckPorSegundoPorEmisor` |
 | RB-15 | `publicaSoloSiCambioLaVersion`, `publicaEnElTickDe250ms`, `marcaViejoElAutoSinActualizarHace1500ms`, `restYStompEntreganLaMismaFoto`, `publicaPorStompEnElTopicDeLaSala`, `marcaMejorGlobalYPersonal` |
-| RB-16 | `activaMenosDe3Segundos`, `sinDatosEntre3SegundosY2Minutos`, `finalizadaEntre2Y10Minutos`, `paqueteAceptadoVuelveAActivaSinReiniciar` |
+| RB-16 | `activaMenosDe3Segundos`, `sinDatosEntre3SegundosY2Minutos`, `finalizadaEntre2Y10Minutos`, `paqueteAceptadoVuelveAActivaSinReiniciar`, `salaFinalizadaConservaSuCodigo` |
 | RB-17 | `borraLaSalaALos10Minutos`, `publicaInactivaAlBorrar`, `limitaA60PedidosPorMinutoPorIp` |
 | RB-21 | `codigoSinSalaRespondeInactivaConHttp200` |
 | RC | `codigoInvalidoDa400`, `estadoSalaNoIncluyeClaveNiPinNiIp`, `contratoDeEstadoSalaCoincideConLaSpec` |
