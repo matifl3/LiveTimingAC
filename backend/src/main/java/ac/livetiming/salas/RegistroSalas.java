@@ -44,6 +44,10 @@ public class RegistroSalas {
 	}
 
 	private Optional<Sala> crear(String clave, String ip) {
+		if (porCodigo.containsKey(clave.substring(0, Sala.LARGO_CODIGO))) {
+			contadores.incrementar(ContadoresDiagnostico.CODIGO_DUPLICADO);
+			return Optional.empty();
+		}
 		// Cuentan todas las salas que existen, activas o no, y solo se controla al crear (RB-03).
 		if (porClave.size() >= MAXIMO_SALAS
 				|| porClave.values().stream().filter(s -> ip.equals(s.ipEmisor())).count() >= MAXIMO_POR_IP) {

@@ -93,6 +93,20 @@ class RegistroSalasTest {
 		assertThat(registro.salaPara(sesionDe(clave(6)), "198.51.100.1")).as("otra IP sí puede").isPresent();
 	}
 
+	// ---------- T-29 ----------
+
+	@Test
+	void rechazaClaveNuevaConCodigoExistente() {
+		Sala primera = registro.salaPara(sesion(1), IP).orElseThrow();
+		String mismaMitad = "0123456789abcdef" + "0".repeat(16);
+
+		assertThat(registro.salaPara(sesionDe(mismaMitad), IP)).isEmpty();
+
+		assertThat(registro.porCodigo("0123456789abcdef")).containsSame(primera);
+		assertThat(registro.cantidad()).isEqualTo(1);
+		assertThat(contadores.valor(ContadoresDiagnostico.CODIGO_DUPLICADO)).isEqualTo(1);
+	}
+
 	// -- fin de los tests --
 
 	private static PaqueteSesion sesion(long seq) {

@@ -22,7 +22,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RB-03, RNF-3. *Hecho cuando:* `rechazaSalaNumeroDoscientosUno` pasa y el contador `salas_rechazadas` sube.
 - [x] **T-28** Máximo de 5 salas por IP del emisor, contando todas las que existen.
   *Cubre:* RB-03, C7. *Hecho cuando:* `rechazaSalaSextaDeLaMismaIp` pasa, también con las 5 salas sin paquetes recientes, y el contador `salas_rechazadas` sube.
-- [ ] **T-29** Rechazar una clave nueva cuyo código ya existe.
+- [x] **T-29** Rechazar una clave nueva cuyo código ya existe.
   *Cubre:* RB-05. *Hecho cuando:* `rechazaClaveNuevaConCodigoExistente` pasa y el contador `codigo_duplicado` sube.
 - [ ] **T-30** Tope de 12 horas desde la creación: al llegar un paquete, la sala vencida se borra y el paquete se trata como de una clave desconocida.
   *Cubre:* RB-03, RNF-3. *Hecho cuando:* `cierraLaSalaALas12Horas` pasa adelantando `RelojFalso`.
