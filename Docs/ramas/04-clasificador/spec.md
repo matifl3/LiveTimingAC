@@ -45,4 +45,4 @@ Texto tomado de la spec general. Si difiere de ella, manda la spec general.
 - [x] Pasa `cd backend && ./mvnw test`.
 - [x] Cada regla de esta rama tiene su test con el nombre de la matriz del plan (C9).
 - [x] No hay nada fuera de la lista «Entra en esta rama» (C3).
-- [ ] La rama entra a `developer` por pull request (C15).
+- [x] La rama entra a `developer` por pull request (C15).
