@@ -34,7 +34,7 @@ Texto tomado de la spec general. Si difiere de ella, manda la spec general.
 
 | ID | Pieza | Regla |
 | --- | --- | --- |
-| RB-14 | Gaps | La distancia de un auto es `vueltas + spline`. La pista se divide en 100 mini-sectores sobre `spline`; por cada auto se guarda el instante del último cruce de cada uno y el de la vuelta anterior, interpolado con el `ts` de la app. Solo cuenta el avance: un retroceso del `spline` (marcha atrás, trompo, vuelta a boxes) no registra cruces. En carrera, el gap es el tiempo en que el de atrás llega al punto donde pasó el de adelante. Los doblados (a 1 vuelta o más del líder, según la distancia) muestran “+N vueltas”. Antes de que el auto cruce por primera vez la línea de largada, los gaps son `—`. En práctica y qualy, gap e intervalo son la diferencia de `mejor` con el primero y con el anterior. |
+| RB-14 | Gaps | La distancia de un auto es `vueltas + spline`. La pista se divide en 100 mini-sectores sobre `spline`; por cada auto se guarda el instante del último cruce de cada uno y el de la vuelta anterior, interpolado con el `ts` de la app. Solo cuenta el avance: un retroceso del `spline` (marcha atrás, trompo, vuelta a boxes) no registra cruces. En carrera, el gap es el tiempo en que el de atrás llega al punto donde pasó el de adelante. Los doblados (a 1 vuelta o más del líder, según la distancia) muestran “+N vueltas”. Antes de que el auto cruce por primera vez la línea de largada, los gaps son `—`. En práctica y qualy, gap e intervalo son la diferencia de `mejor` con el primero y con el anterior. Mientras no haya un tipo confirmado (-1), no hay gaps ni intervalos. |
 
 ## Criterios de aceptación
 

@@ -26,6 +26,9 @@ class Auto {
 	/** {@code ts} del último timing aplicado; null si todavía no hubo (RB-07). */
 	private Long ultimoTs;
 	private AutoTiming ultimoTiming;
+	/** Último {@code mejor} mayor que 0 y la hora del backend en que llegó, para el desempate (RB-12). */
+	private Integer ultimoMejor;
+	private Instant horaDelMejor;
 	/** Para marcar el dato viejo en la foto (rama 7). */
 	private Instant actualizadoEn;
 
@@ -40,6 +43,8 @@ class Auto {
 			if (ultimoNombre != null && !ultimoNombre.equals(piloto)) {
 				vueltas.clear();
 				borrarCruces();
+				ultimoMejor = null;
+				horaDelMejor = null;
 			}
 			ultimoNombre = piloto;
 		}
@@ -51,6 +56,11 @@ class Auto {
 		ultimoTs = ts;
 		ultimoTiming = datos;
 		actualizadoEn = ahora;
+		Integer mejor = datos.mejor();
+		if (mejor != null && mejor > 0 && !mejor.equals(ultimoMejor)) {
+			ultimoMejor = mejor;
+			horaDelMejor = ahora;
+		}
 	}
 
 	void reiniciarSeguimiento() {
@@ -77,6 +87,14 @@ class Auto {
 
 	AutoTiming ultimoTiming() {
 		return ultimoTiming;
+	}
+
+	String ultimoNombre() {
+		return ultimoNombre;
+	}
+
+	Instant horaDelMejor() {
+		return horaDelMejor;
 	}
 
 	int i() {

@@ -31,7 +31,7 @@ Cada `Auto` guarda dos arreglos de 100 instantes (último cruce de cada mini-sec
 
 | Regla | Tests (nombres propuestos) |
 | --- | --- |
-| RB-14 | `gapEnCarreraPorMiniSectores`, `interpolaConElTsDeLaApp`, `retrocesoDelSplineNoRegistraCruces`, `doblado`, `antesDeLaLargadaGapsVacios`, `practicaYQualyUsanDiferenciaDeMejor` |
+| RB-14 | `gapEnCarreraPorMiniSectores`, `interpolaConElTsDeLaApp`, `retrocesoDelSplineNoRegistraCruces`, `doblado`, `antesDeLaLargadaGapsVacios`, `practicaYQualyUsanDiferenciaDeMejor`, `sinTipoConfirmadoNoHayGaps` |
 
 ## Orden de trabajo
 

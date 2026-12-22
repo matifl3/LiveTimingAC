@@ -18,5 +18,5 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RF-3, RB-14. *Hecho cuando:* `doblado` pasa para 1 y 2 vueltas.
 - [ ] **T-60** Antes de la largada, los gaps son «sin dato».
   *Cubre:* RB-14. *Hecho cuando:* `antesDeLaLargadaGapsVacios` pasa.
-- [ ] **T-61** Práctica y qualy: gap e intervalo como diferencia de `mejor`.
-  *Cubre:* RF-3, RB-14. *Hecho cuando:* `practicaYQualyUsanDiferenciaDeMejor` pasa.
+- [ ] **T-61** Práctica y qualy: gap e intervalo como diferencia de `mejor`, y ningún gap sin tipo confirmado.
+  *Cubre:* RF-3, RB-14. *Hecho cuando:* `practicaYQualyUsanDiferenciaDeMejor` pasa. También pasa `sinTipoConfirmadoNoHayGaps`.
