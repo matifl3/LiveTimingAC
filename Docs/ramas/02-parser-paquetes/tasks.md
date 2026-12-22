@@ -14,7 +14,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* C6, PU. *Hecho cuando:* hay archivos con `tipo` 0, 1 y 2, y otro con un layout nuevo y un piloto que entra.
 - [x] **T-11** Crear los `record` de entrada `PaqueteSesion`, `PaqueteTiming`, `AutoSesion` y `AutoTiming`, con los campos exactos del protocolo y `null` para «sin dato».
   *Cubre:* PU, C6. *Hecho cuando:* compila, y cada campo de la tabla «Paquetes» de la spec tiene su equivalente (revisión contra la spec).
-- [ ] **T-12** `ParserPaquetes`: parsear un `sesion` real.
+- [x] **T-12** `ParserPaquetes`: parsear un `sesion` real.
   *Cubre:* PU, RB-01. *Hecho cuando:* `parseaDatagramasRealesDeSesion` pasa con todos los fixtures de `sesion`.
 - [ ] **T-13** `ParserPaquetes`: parsear un `timing` real, con `null` donde corresponda.
   *Cubre:* PU, RB-01, C7. *Hecho cuando:* `parseaDatagramasRealesDeTiming` pasa, y un campo `null` o ausente queda como «sin dato» (no como 0).
