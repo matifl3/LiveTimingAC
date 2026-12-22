@@ -1,8 +1,11 @@
 package ac.livetiming.recepcion;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 
 import org.springframework.stereotype.Component;
@@ -21,6 +24,7 @@ public class ParserPaquetes {
 
 	static final int LARGO_MAXIMO_TEXTO = 64;
 	static final int PARTES_MAXIMAS = 64;
+	static final int I_MAXIMO = 63;
 
 	private static final Pattern SALA = Pattern.compile("[0-9a-f]{32}");
 	private static final Pattern EMISOR = Pattern.compile("[0-9a-f]{8}");
@@ -74,24 +78,21 @@ public class ParserPaquetes {
 		String layout = textoDeCabecera(raiz, "layout");
 		String servidor = textoDeCabecera(raiz, "servidor");
 		int tipo = (int) enteroEntre(raiz.get("tipo"), Integer.MIN_VALUE, Integer.MAX_VALUE);
-		List<AutoSesion> autos = new ArrayList<>();
-		for (JsonNode auto : arreglo(raiz, "autos")) {
-			autos.add(new AutoSesion(auto.get("i").intValue(), texto(auto, "piloto"), texto(auto, "auto"),
-					texto(auto, "equipo")));
-		}
+		List<AutoSesion> autos = autos(raiz, auto -> new AutoSesion(i(auto), textoDeAuto(auto, "piloto"),
+				textoDeAuto(auto, "auto"), textoDeAuto(auto, "equipo")), AutoSesion::i);
 		return new PaqueteSesion(c.sala(), c.emisor(), c.seq(), c.parte(), c.partes(), pista, layout, tipo, servidor,
 				autos);
 	}
 
 	private PaqueteTiming timing(JsonNode raiz, Cabecera c) {
 		long ts = enteroEntre(raiz.get("ts"), 0, Long.MAX_VALUE);
-		List<AutoTiming> autos = new ArrayList<>();
-		for (JsonNode auto : arreglo(raiz, "autos")) {
-			autos.add(new AutoTiming(auto.get("i").intValue(), entero(auto, "pos"), entero(auto, "posVivo"),
-					entero(auto, "vueltas"), numero(auto, "spline"), numero(auto, "x"), numero(auto, "z"),
-					numero(auto, "vel"), entero(auto, "actual"), entero(auto, "ultima"), entero(auto, "mejor"),
-					booleano(auto, "boxes"), booleano(auto, "conectado")));
-		}
+		List<AutoTiming> autos = autos(raiz, auto -> new AutoTiming(i(auto), enteroDeAuto(auto, "pos"),
+				enteroDeAuto(auto, "posVivo"), enteroDeAuto(auto, "vueltas"), numeroDeAuto(auto, "spline", 0, 1),
+				numeroDeAuto(auto, "x", -Double.MAX_VALUE, Double.MAX_VALUE),
+				numeroDeAuto(auto, "z", -Double.MAX_VALUE, Double.MAX_VALUE),
+				numeroDeAuto(auto, "vel", 0, Double.MAX_VALUE), enteroDeAuto(auto, "actual"),
+				enteroDeAuto(auto, "ultima"), enteroDeAuto(auto, "mejor"), booleanoDeAuto(auto, "boxes"),
+				booleanoDeAuto(auto, "conectado")), AutoTiming::i);
 		return new PaqueteTiming(c.sala(), c.emisor(), c.seq(), c.parte(), c.partes(), ts, autos);
 	}
 
@@ -152,26 +153,95 @@ public class ParserPaquetes {
 		return texto.codePointCount(0, texto.length());
 	}
 
-	// ---------- campos de los autos ----------
+	// ---------- autos: si uno falla, se descarta solo ese auto ----------
 
-	private static Double numero(JsonNode nodo, String campo) {
-		JsonNode valor = nodo.get(campo);
-		return valor == null || valor.isNull() ? null : valor.doubleValue();
+	/**
+	 * Arma los autos válidos. Un auto inválido o con un {@code i} repetido se descarta y se cuenta.
+	 * Si el paquete traía autos y no quedó ninguno, el paquete entero es inválido.
+	 */
+	private <A> List<A> autos(JsonNode raiz, Function<JsonNode, A> armar, Function<A, Integer> id) {
+		List<A> autos = new ArrayList<>();
+		Set<Integer> vistos = new HashSet<>();
+		int recibidos = 0;
+		for (JsonNode nodo : arreglo(raiz, "autos")) {
+			recibidos++;
+			try {
+				if (!nodo.isObject()) {
+					throw new AutoInvalido();
+				}
+				A auto = armar.apply(nodo);
+				if (!vistos.add(id.apply(auto))) {
+					throw new AutoInvalido();
+				}
+				autos.add(auto);
+			} catch (AutoInvalido e) {
+				contadores.incrementar(ContadoresDiagnostico.AUTOS_DESCARTADOS);
+			}
+		}
+		if (recibidos > 0 && autos.isEmpty()) {
+			throw new PaqueteInvalido();
+		}
+		return autos;
 	}
 
-	private static Boolean booleano(JsonNode nodo, String campo) {
-		JsonNode valor = nodo.get(campo);
-		return valor == null || valor.isNull() ? null : valor.booleanValue();
+	private static int i(JsonNode auto) {
+		Integer i = enteroDeAuto(auto, "i");
+		if (i == null || i > I_MAXIMO) {
+			throw new AutoInvalido();
+		}
+		return i;
 	}
 
-	private static String texto(JsonNode nodo, String campo) {
-		JsonNode valor = nodo.get(campo);
-		return valor == null || valor.isNull() ? null : valor.stringValue();
+	/** Entero mayor o igual a 0 que entra en un int, o null si falta o viene en null. */
+	private static Integer enteroDeAuto(JsonNode auto, String campo) {
+		JsonNode valor = auto.get(campo);
+		if (valor == null || valor.isNull()) {
+			return null;
+		}
+		if (!valor.isIntegralNumber() || !valor.canConvertToInt() || valor.intValue() < 0) {
+			throw new AutoInvalido();
+		}
+		return valor.intValue();
 	}
 
-	private static Integer entero(JsonNode nodo, String campo) {
-		JsonNode valor = nodo.get(campo);
-		return valor == null || valor.isNull() ? null : valor.intValue();
+	private static Double numeroDeAuto(JsonNode auto, String campo, double minimo, double maximo) {
+		JsonNode valor = auto.get(campo);
+		if (valor == null || valor.isNull()) {
+			return null;
+		}
+		if (!valor.isNumber() || valor.doubleValue() < minimo || valor.doubleValue() > maximo) {
+			throw new AutoInvalido();
+		}
+		return valor.doubleValue();
+	}
+
+	private static Boolean booleanoDeAuto(JsonNode auto, String campo) {
+		JsonNode valor = auto.get(campo);
+		if (valor == null || valor.isNull()) {
+			return null;
+		}
+		if (!valor.isBoolean()) {
+			throw new AutoInvalido();
+		}
+		return valor.booleanValue();
+	}
+
+	private static String textoDeAuto(JsonNode auto, String campo) {
+		JsonNode valor = auto.get(campo);
+		if (valor == null || valor.isNull()) {
+			return null;
+		}
+		if (!valor.isString() || largo(valor.stringValue()) > LARGO_MAXIMO_TEXTO) {
+			throw new AutoInvalido();
+		}
+		return valor.stringValue();
+	}
+
+	/** Descarta un solo auto. Sin traza, como {@link PaqueteInvalido}. */
+	private static final class AutoInvalido extends RuntimeException {
+		AutoInvalido() {
+			super(null, null, false, false);
+		}
 	}
 
 	/** Corta el parseo de un paquete inválido. Sin traza: es un caso esperado y frecuente. */
