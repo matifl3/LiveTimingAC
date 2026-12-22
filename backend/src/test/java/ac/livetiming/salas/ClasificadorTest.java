@@ -80,6 +80,51 @@ class ClasificadorTest {
 		assertThat(nombres()).containsExactly("Ciro", "Ana", "Beto", "Dani");
 	}
 
+	// ---------- T-49 ----------
+
+	@Test
+	void empateLoGanaQuienMarcoPrimero() {
+		sesion(QUALY, piloto(0, "Ana"), piloto(1, "Beto"));
+		timing(conMejor(0, 95_000), conMejor(1, 90_000));
+		reloj.avanzar(Duration.ofSeconds(1));
+		timing(conMejor(0, 90_000), conMejor(1, 90_000));
+
+		assertThat(nombres()).containsExactly("Beto", "Ana");
+
+		reloj.avanzar(Duration.ofSeconds(1));
+		timing(conMejor(0, 90_000), conMejor(1, 0));
+		timing(conMejor(0, 90_000), conMejor(1, 90_000));
+		assertThat(nombres()).as("un 0 no borra la hora").containsExactly("Beto", "Ana");
+	}
+
+	@Test
+	void laHoraDelMejorSobreviveAlReemplazoDelEmisor() {
+		sesion(QUALY, piloto(0, "Ana"), piloto(1, "Beto"));
+		timing(conMejor(1, 90_000));
+		reloj.avanzar(Duration.ofSeconds(6));
+
+		// La app se reinicia: emisor nuevo y ts desde cero.
+		aplicar(new PaqueteTiming(CLAVE, "bbbbbbbb", 1, null, null, 100,
+				List.of(conMejor(0, 90_000), conMejor(1, 90_000))));
+
+		assertThat(nombres()).containsExactly("Beto", "Ana");
+	}
+
+	@Test
+	void cambioDePilotoBorraLaHoraDelMejor() {
+		sesion(QUALY, piloto(0, "Ana"), piloto(1, "Beto"));
+		timing(conMejor(0, 90_000));
+		reloj.avanzar(Duration.ofSeconds(1));
+		timing(conMejor(1, 90_000));
+		assertThat(nombres()).containsExactly("Ana", "Beto");
+
+		sesion(QUALY, piloto(0, "Otro"), piloto(1, "Beto"));
+		reloj.avanzar(Duration.ofSeconds(1));
+		timing(conMejor(0, 90_000), conMejor(1, 90_000));
+
+		assertThat(nombres()).containsExactly("Beto", "Otro");
+	}
+
 	// -- fin de los tests --
 
 	private List<Fila> filas() {
@@ -96,6 +141,10 @@ class ClasificadorTest {
 
 	private static AutoTiming auto(int i, Integer posVivo, Integer mejor, Boolean boxes, Boolean conectado) {
 		return new AutoTiming(i, posVivo, posVivo, 0, 0.5, 0.0, 0.0, 100.0, 1000, 0, mejor, boxes, conectado);
+	}
+
+	private static AutoTiming conMejor(int i, Integer mejor) {
+		return auto(i, i + 1, mejor, false, true);
 	}
 
 	private static AutoTiming enCarrera(int i, Integer posVivo) {

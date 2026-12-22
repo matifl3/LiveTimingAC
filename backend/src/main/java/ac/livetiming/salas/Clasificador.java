@@ -1,5 +1,6 @@
 package ac.livetiming.salas;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -19,6 +20,9 @@ final class Clasificador {
 		Function<Auto, Integer> dato = porMejorVuelta ? Clasificador::mejor : Clasificador::posVivo;
 		List<Auto> ordenados = sala.autos().stream()
 				.sorted(Comparator.comparing(dato, Comparator.nullsLast(Comparator.<Integer>naturalOrder()))
+						// Sin el dato no hay hora que comparar: esos van solo por i.
+						.thenComparing(a -> porMejorVuelta && mejor(a) != null ? a.horaDelMejor() : null,
+								Comparator.nullsLast(Comparator.<Instant>naturalOrder()))
 						.thenComparingInt(Auto::i))
 				.toList();
 		List<Fila> filas = new ArrayList<>();
