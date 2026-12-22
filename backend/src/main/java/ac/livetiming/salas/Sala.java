@@ -45,6 +45,8 @@ public class Sala {
 	private String referenciaServidor;
 	private Integer referenciaTipo;
 	/** Emisor del último paquete aceptado. */
+	/** Por un tipo no soportado no se aplican los timing (RB-11). */
+	private boolean pausada;
 	private String emisorActivo;
 	private Instant ultimoPaqueteEmisorEn;
 	/** Ronda de sesion: las partes de un envío comparten {@code seq - parte}. Null si no hay. */
@@ -74,6 +76,11 @@ public class Sala {
 		return ipEmisor;
 	}
 
+	/** -1 desconocido, 0 práctica, 1 qualy y 2 carrera. */
+	static boolean tipoSoportado(int tipo) {
+		return tipo >= -1 && tipo <= 2;
+	}
+
 	/** Aplica un paquete de esta sala y dice si se aceptó (RB-02). */
 	boolean aplicar(Paquete paquete, String ip, Instant ahora) {
 		boolean otroEmisor = emisorActivo != null && !paquete.emisor().equals(emisorActivo);
@@ -101,6 +108,12 @@ public class Sala {
 			contadores.incrementar(ContadoresDiagnostico.SESION_OBSOLETOS);
 			return false;
 		}
+		if (!tipoSoportado(sesion.tipo())) {
+			pausada = true;
+			contadores.incrementar(ContadoresDiagnostico.TIPO_NO_SOPORTADO);
+			return false;
+		}
+		pausada = false;
 		if (reemplazo) {
 			reemplazarEmisor();
 		}
@@ -131,6 +144,10 @@ public class Sala {
 
 	/** Se acepta si actualiza al menos un auto (RB-02). */
 	private boolean aplicarTiming(PaqueteTiming timing, Instant ahora, boolean reemplazo) {
+		if (pausada) {
+			contadores.incrementar(ContadoresDiagnostico.TIPO_NO_SOPORTADO);
+			return false;
+		}
 		// Solo reemplaza si va a quedar aceptado.
 		if (reemplazo && timing.autos().stream().anyMatch(a -> plantel.containsKey(a.i()))) {
 			reemplazarEmisor();

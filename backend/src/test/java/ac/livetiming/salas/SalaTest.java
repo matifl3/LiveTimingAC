@@ -9,6 +9,8 @@ import java.util.Arrays;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import ac.livetiming.recepcion.AutoSesion;
 import ac.livetiming.recepcion.AutoTiming;
@@ -322,6 +324,43 @@ class SalaTest {
 		assertThat(sala()).isSameAs(antes);
 		assertThat(sala().codigo()).isEqualTo("0123456789abcdef");
 		assertThat(sala().clave()).isEqualTo(CLAVE);
+	}
+
+	// ---------- T-43 ----------
+
+	@ParameterizedTest
+	@ValueSource(ints = { 3, 4, 5, 6 })
+	void rechazaTipoTresASeis(int tipo) {
+		assertThat(aplicar(cabecera(A, 1, "monza", "", tipo, "", piloto(0, "Ana")))).isFalse();
+
+		assertThat(registro.cantidad()).as("no crea sala").isZero();
+		assertThat(contadores.valor(ContadoresDiagnostico.TIPO_NO_SOPORTADO)).isEqualTo(1);
+	}
+
+	@ParameterizedTest
+	@ValueSource(ints = { -2, 7, 99 })
+	void rechazaTipoFueraDeRango(int tipo) {
+		aplicar(sesion(A, 1, piloto(0, "Ana")));
+
+		assertThat(aplicar(cabecera(A, 2, "monza", "", tipo, "", piloto(0, "Otro")))).isFalse();
+
+		assertThat(sala().auto(0).piloto()).isEqualTo("Ana");
+		assertThat(sala().tipo()).isEqualTo(2);
+		assertThat(contadores.valor(ContadoresDiagnostico.TIPO_NO_SOPORTADO)).isEqualTo(1);
+	}
+
+	@Test
+	void tipoNoSoportadoPausaLosTiming() {
+		aplicar(sesion(A, 1, piloto(0, "Ana")));
+		aplicar(timing(A, 1000, en(0, 0.5)));
+		aplicar(cabecera(A, 2, "monza", "", 3, "", piloto(0, "Ana")));
+
+		assertThat(aplicar(timing(A, 1500, en(0, 0.9)))).isFalse();
+		assertThat(sala().auto(0).ultimoTiming().spline()).as("conserva la última foto").isEqualTo(0.5);
+		assertThat(contadores.valor(ContadoresDiagnostico.TIPO_NO_SOPORTADO)).isEqualTo(2);
+
+		aplicar(sesion(A, 3, piloto(0, "Ana")));
+		assertThat(aplicar(timing(A, 2000, en(0, 0.9)))).isTrue();
 	}
 
 	// -- fin de los tests --

@@ -52,6 +52,10 @@ public class RegistroSalas {
 			contadores.incrementar(ContadoresDiagnostico.SALA_DESCONOCIDA);
 			return Optional.empty();
 		}
+		if (!Sala.tipoSoportado(((PaqueteSesion) paquete).tipo())) {
+			contadores.incrementar(ContadoresDiagnostico.TIPO_NO_SOPORTADO);
+			return Optional.empty();
+		}
 		return crear(paquete.sala(), ip);
 	}
 

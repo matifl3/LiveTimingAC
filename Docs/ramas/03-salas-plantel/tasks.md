@@ -50,7 +50,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RB-10. *Hecho cuando:* `reiniciaPorCambioDeTipoEntreValidos`, `reiniciaAunquePasePorMenosUnoOServidorVacio`, `noReiniciaDeMenosUnoATipoReal` y `noReiniciaDeServidorVacioAServidor` pasan.
 - [x] **T-42** Evaluar el reinicio con la primera parte que llega de cada ronda, y conservar código y clave al reiniciar.
   *Cubre:* RB-08, RB-10. *Hecho cuando:* `reinicioSeEvaluaConLaPrimeraParteDeLaRonda` y `reinicioConservaCodigoYClave` pasan.
-- [ ] **T-43** Rechazar `tipo` de 3 a 6 y fuera de -1 a 6, y dejar de aplicar los `timing` de esa sala.
+- [x] **T-43** Rechazar `tipo` de 3 a 6 y fuera de -1 a 6, y dejar de aplicar los `timing` de esa sala.
   *Cubre:* RB-11. *Hecho cuando:* `rechazaTipoTresASeis`, `rechazaTipoFueraDeRango` y `tipoNoSoportadoPausaLosTiming` pasan y el contador `tipo_no_soportado` sube.
 - [ ] **T-44** Guardar la IP del último paquete aceptado y no exponerla.
   *Cubre:* RB-19. *Hecho cuando:* `guardaLaIpDelUltimoPaqueteAceptado` pasa.
