@@ -26,7 +26,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RB-01, C7. *Hecho cuando:* pasan `descartaLoQueNoEmpiezaConLlave`, `descartaJsonConBasuraOClavesRepetidas` e `ignoraCamposDesconocidos`.
 - [x] **T-17** Crear `ContadoresDiagnostico`, con contadores atómicos por nombre y un método que arma el resumen.
   *Cubre:* RNF-8, C7. *Hecho cuando:* un test incrementa dos contadores y el resumen muestra los dos valores.
-- [ ] **T-18** Crear `LimitadorVentana` con una ventana fija de 1 s por clave.
+- [x] **T-18** Crear `LimitadorVentana` con una ventana fija de 1 s por clave.
   *Cubre:* RB-01, RNF-9. *Hecho cuando:* pasa `limitaADoscientosPaquetesPorSegundoPorIp`: con tope 200, el paquete 201 del mismo segundo se rechaza y, adelantando `RelojFalso` 1 s, vuelve a aceptarse.
 - [ ] **T-19** `LimitadorVentana`: borrar las claves vencidas cuando pasó 1 minuto desde la última limpieza.
   *Cubre:* RB-01, RNF-9. *Hecho cuando:* pasa `limpiaLasClavesVencidas`: adelantando `RelojFalso` 1 minuto y registrando un paquete nuevo, la clave vieja ya no está en el mapa.
