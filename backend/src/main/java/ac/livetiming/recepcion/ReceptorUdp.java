@@ -23,7 +23,7 @@ import ac.livetiming.soporte.ContadoresDiagnostico;
 /**
  * Receptor UDP (RB-01): un hilo propio con un {@link DatagramSocket} (D2). Por cada datagrama, en este
  * orden: lo cuenta, aplica el límite por IP, descarta el de 2048 bytes (truncado) y lo que no empieza con
- * {@code {}, y entrega el texto al parser. No toca las salas: en esta rama el paquete no va a ningún lado,
+ * {@code {}, entrega el texto al parser y, si es válido, aplica el límite por emisor. No toca las salas: en esta rama el paquete no va a ningún lado,
  * y la rama 3 lo conecta a la cola de eventos.
  */
 @Component
@@ -32,6 +32,7 @@ public class ReceptorUdp implements SmartLifecycle {
 	public static final int PUERTO_POR_DEFECTO = 9600;
 	public static final int TAMANO_BUFFER = 2048;
 	static final int TOPE_POR_IP = 200;
+	static final int TOPE_POR_EMISOR = 60;
 
 	private static final Logger LOG = LoggerFactory.getLogger(ReceptorUdp.class);
 
@@ -40,6 +41,8 @@ public class ReceptorUdp implements SmartLifecycle {
 	private final ContadoresDiagnostico contadores;
 	private final Consumer<Paquete> destino;
 	private final LimitadorVentana limitePorIp;
+	/** Clave: sala y emisor, porque varios pilotos pueden compartir la IP pública. */
+	private final LimitadorVentana limitePorEmisor;
 
 	private volatile DatagramSocket socket;
 	private volatile Thread hilo;
@@ -58,6 +61,7 @@ public class ReceptorUdp implements SmartLifecycle {
 		this.contadores = contadores;
 		this.destino = destino;
 		this.limitePorIp = new LimitadorVentana(reloj, TOPE_POR_IP);
+		this.limitePorEmisor = new LimitadorVentana(reloj, TOPE_POR_EMISOR);
 	}
 
 	/** Abre el socket y arranca el hilo. Si el puerto no se puede abrir, el backend no arranca. */
@@ -131,7 +135,14 @@ public class ReceptorUdp implements SmartLifecycle {
 				return;
 			}
 			Optional<Paquete> paquete = parser.parsear(new String(datos, 0, largo, StandardCharsets.UTF_8));
-			paquete.ifPresent(destino);
+			if (paquete.isEmpty()) {
+				return;
+			}
+			if (!limitePorEmisor.permitir(paquete.get().sala() + ":" + paquete.get().emisor())) {
+				contadores.incrementar(ContadoresDiagnostico.LIMITADOS_EMISOR);
+				return;
+			}
+			destino.accept(paquete.get());
 		} catch (RuntimeException e) {
 			contadores.incrementar(ContadoresDiagnostico.INVALIDOS);
 			LOG.warn("Error al procesar un datagrama de {}: {}", origen, e.toString());

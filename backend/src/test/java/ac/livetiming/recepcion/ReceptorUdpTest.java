@@ -169,6 +169,49 @@ class ReceptorUdpTest {
 		assertThat(salida.getOut()).contains("recibidos=1", "invalidos=0");
 	}
 
+	// ---------- T-21 ----------
+
+	@Test
+	void limitaASesentaPorSegundoPorEmisor() {
+		for (int k = 1; k <= 60; k++) {
+			procesar(TIMING);
+		}
+		assertThat(entregados).hasSize(60);
+
+		procesar(TIMING);
+		assertThat(entregados).as("el 61 del mismo segundo se descarta").hasSize(60);
+		assertThat(contadores.valor(ContadoresDiagnostico.LIMITADOS_EMISOR)).isEqualTo(1);
+
+		reloj.avanzar(java.time.Duration.ofSeconds(1));
+		procesar(TIMING);
+		assertThat(entregados).as("en el segundo siguiente vuelve a entrar").hasSize(61);
+	}
+
+	@Test
+	void elLimitePorEmisorUsaElParSalaYEmisor() {
+		for (int k = 1; k <= 61; k++) {
+			procesar(TIMING);
+		}
+
+		procesar(TIMING.replace("\"emisor\":\"e1e48c61\"", "\"emisor\":\"00000002\""));
+		procesar(TIMING.replace(Datagramas.CLAVE, "ffffffffffffffffffffffffffffffff"));
+
+		assertThat(entregados).as("otro emisor de la misma sala y el mismo emisor en otra sala entran").hasSize(62);
+		assertThat(contadores.valor(ContadoresDiagnostico.LIMITADOS_EMISOR)).isEqualTo(1);
+	}
+
+	@Test
+	void elLimitePorEmisorSeAplicaDespuesDeParsear() {
+		for (int k = 1; k <= 100; k++) {
+			procesar("{basura");
+		}
+
+		procesar(TIMING);
+
+		assertThat(entregados).as("lo inválido no consume el cupo del emisor").hasSize(1);
+		assertThat(contadores.valor(ContadoresDiagnostico.LIMITADOS_EMISOR)).isZero();
+	}
+
 	private void procesar(String texto) {
 		byte[] datos = texto.getBytes(StandardCharsets.UTF_8);
 		receptor.procesar(datos, datos.length, IP);
