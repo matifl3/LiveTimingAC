@@ -16,7 +16,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* PU, C6. *Hecho cuando:* compila, y cada campo de la tabla «Paquetes» de la spec tiene su equivalente (revisión contra la spec).
 - [x] **T-12** `ParserPaquetes`: parsear un `sesion` real.
   *Cubre:* PU, RB-01. *Hecho cuando:* `parseaDatagramasRealesDeSesion` pasa con todos los fixtures de `sesion`.
-- [ ] **T-13** `ParserPaquetes`: parsear un `timing` real, con `null` donde corresponda.
+- [x] **T-13** `ParserPaquetes`: parsear un `timing` real, con `null` donde corresponda.
   *Cubre:* PU, RB-01, C7. *Hecho cuando:* `parseaDatagramasRealesDeTiming` pasa, y un campo `null` o ausente queda como «sin dato» (no como 0).
 - [ ] **T-14** Validar la cabecera: `t` (solo `sesion` o `timing`), `sala` (32 caracteres `0-9a-f`), `emisor` (8 caracteres `0-9a-f`), `seq` (de 1 a 2^63 − 1), `parte` y `partes`, y los campos obligatorios de `sesion` y `timing`, incluidos los textos de hasta 64 caracteres.
   *Cubre:* PU, RB-01, C7. *Hecho cuando:* pasan `exigeTSalaEmisorYSeq`, `rechazaTAckODesconocido`, `validaParteYPartes`, `exigeCamposDeCabeceraDeSesionYTiming` y `descartaTextoDeCabeceraDeMasDe64`, uno por cada campo ausente, con otro tipo de dato o fuera de formato, y el contador `invalidos` sube en cada caso.

@@ -31,6 +31,7 @@ public class ParserPaquetes {
 			JsonNode raiz = json.readTree(texto);
 			return Optional.of(switch (raiz.get("t").stringValue()) {
 				case "sesion" -> sesion(raiz);
+				case "timing" -> timing(raiz);
 				default -> throw new PaqueteInvalido();
 			});
 		} catch (PaqueteInvalido | JacksonException e) {
@@ -48,6 +49,29 @@ public class ParserPaquetes {
 		return new PaqueteSesion(raiz.get("sala").stringValue(), raiz.get("emisor").stringValue(),
 				raiz.get("seq").longValue(), entero(raiz, "parte"), entero(raiz, "partes"), texto(raiz, "pista"),
 				texto(raiz, "layout"), raiz.get("tipo").intValue(), texto(raiz, "servidor"), autos);
+	}
+
+	private PaqueteTiming timing(JsonNode raiz) {
+		List<AutoTiming> autos = new ArrayList<>();
+		for (JsonNode auto : raiz.get("autos").values()) {
+			autos.add(new AutoTiming(auto.get("i").intValue(), entero(auto, "pos"), entero(auto, "posVivo"),
+					entero(auto, "vueltas"), numero(auto, "spline"), numero(auto, "x"), numero(auto, "z"),
+					numero(auto, "vel"), entero(auto, "actual"), entero(auto, "ultima"), entero(auto, "mejor"),
+					booleano(auto, "boxes"), booleano(auto, "conectado")));
+		}
+		return new PaqueteTiming(raiz.get("sala").stringValue(), raiz.get("emisor").stringValue(),
+				raiz.get("seq").longValue(), entero(raiz, "parte"), entero(raiz, "partes"), raiz.get("ts").longValue(),
+				autos);
+	}
+
+	private static Double numero(JsonNode nodo, String campo) {
+		JsonNode valor = nodo.get(campo);
+		return valor == null || valor.isNull() ? null : valor.doubleValue();
+	}
+
+	private static Boolean booleano(JsonNode nodo, String campo) {
+		JsonNode valor = nodo.get(campo);
+		return valor == null || valor.isNull() ? null : valor.booleanValue();
 	}
 
 	private static String texto(JsonNode nodo, String campo) {
