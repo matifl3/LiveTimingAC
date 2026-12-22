@@ -169,7 +169,7 @@ Todos son `record`. Reproducen el contrato RC y no contienen clave, PIN ni IP.
 
 | Capa | Qué prueba | Herramienta |
 | --- | --- | --- |
-| Unitaria backend | `ParserPaquetes`, `Sala`, `Clasificador`, `HistorialVueltas`, `CalculadorGaps`, `LimitadorVentana`, `ProcesadorPaquetes` | JUnit 5, AssertJ y Mockito (incluidos en `spring-boot-starter-test`) |
+| Unitaria backend | `ParserPaquetes`, `Sala`, `Clasificador`, `HistorialVueltas`, `CalculadorGaps`, `LimitadorVentana`, `ProcesadorPaquetes` | JUnit 5, AssertJ y Mockito (vienen con los starters de test) |
 | Contrato | Los datagramas reales entran por parser y procesador y producen el estado esperado | JUnit 5 + fixtures |
 | Web backend | `ControladorEstado` (200, 400, 429), `EstadoSala` sin la clave y STOMP con 3 y 4 espectadores | `@WebMvcTest`, `@SpringBootTest` |
 | Reglas de la constitución | Búsquedas en el código fuente: C4 (sin persistencia), C5 (sin `synchronized` ni `Lock`), C11 (sin `Thread.sleep` ni `Instant.now()`), sin dependencias fuera de lista | Un test JUnit que recorre archivos; sin ArchUnit |
