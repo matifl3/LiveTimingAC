@@ -2,6 +2,8 @@ package ac.livetiming.salas;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -12,6 +14,7 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 import ac.livetiming.recepcion.PaqueteSesion;
 import ac.livetiming.recepcion.PaqueteTiming;
 import ac.livetiming.soporte.ContadoresDiagnostico;
+import ac.livetiming.soporte.RelojFalso;
 
 /** T-25: creación de salas (RF-1, RB-03, RB-04). */
 @ExtendWith(OutputCaptureExtension.class)
@@ -22,7 +25,8 @@ class RegistroSalasTest {
 	private static final String IP = "203.0.113.7";
 
 	private final ContadoresDiagnostico contadores = new ContadoresDiagnostico();
-	private final RegistroSalas registro = new RegistroSalas(contadores);
+	private final RelojFalso reloj = new RelojFalso(Instant.parse("2026-01-01T00:00:00Z"));
+	private final RegistroSalas registro = new RegistroSalas(contadores, reloj);
 
 	@Test
 	void creaSalaSoloConSesionDeClaveNueva() {
@@ -105,6 +109,24 @@ class RegistroSalasTest {
 		assertThat(registro.porCodigo("0123456789abcdef")).containsSame(primera);
 		assertThat(registro.cantidad()).isEqualTo(1);
 		assertThat(contadores.valor(ContadoresDiagnostico.CODIGO_DUPLICADO)).isEqualTo(1);
+	}
+
+	// ---------- T-30 ----------
+
+	@Test
+	void cierraLaSalaALas12Horas() {
+		Sala primera = registro.salaPara(sesion(1), IP).orElseThrow();
+
+		reloj.avanzar(Duration.ofHours(12).minusMillis(1));
+		assertThat(registro.salaPara(timing(), IP)).containsSame(primera);
+
+		reloj.avanzar(Duration.ofMillis(1));
+		assertThat(registro.salaPara(timing(), IP)).as("vencida: el timing es de una clave desconocida").isEmpty();
+		assertThat(registro.cantidad()).isZero();
+		assertThat(registro.porCodigo("0123456789abcdef")).isEmpty();
+		assertThat(contadores.valor(ContadoresDiagnostico.SALA_DESCONOCIDA)).isEqualTo(1);
+
+		assertThat(registro.salaPara(sesion(2), IP).orElseThrow()).isNotSameAs(primera);
 	}
 
 	// -- fin de los tests --

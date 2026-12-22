@@ -1,5 +1,7 @@
 package ac.livetiming.salas;
 
+import java.time.Instant;
+
 /**
  * Estado de una sala. Solo lo toca el hilo escritor (C5). No es un record para que la clave no salga
  * en un {@code toString} (C8).
@@ -14,7 +16,10 @@ public class Sala {
 	/** IP del emisor (RB-19). Nunca se expone fuera del paquete. */
 	private String ipEmisor;
 
-	Sala(String clave, String ip) {
+	private final Instant creadaEn;
+
+	Sala(String clave, String ip, Instant creadaEn) {
+		this.creadaEn = creadaEn;
 		this.ipEmisor = ip;
 		this.clave = clave;
 		this.codigo = clave.substring(0, LARGO_CODIGO);
@@ -22,6 +27,10 @@ public class Sala {
 
 	String clave() {
 		return clave;
+	}
+
+	Instant creadaEn() {
+		return creadaEn;
 	}
 
 	String ipEmisor() {

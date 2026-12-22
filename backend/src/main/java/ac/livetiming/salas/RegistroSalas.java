@@ -1,5 +1,7 @@
 package ac.livetiming.salas;
 
+import java.time.Clock;
+import java.time.Duration;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -16,6 +18,7 @@ public class RegistroSalas {
 
 	static final int MAXIMO_SALAS = 200;
 	static final int MAXIMO_POR_IP = 5;
+	static final Duration VIDA_MAXIMA = Duration.ofHours(12);
 
 	private static final Logger LOG = LoggerFactory.getLogger(RegistroSalas.class);
 
@@ -23,7 +26,10 @@ public class RegistroSalas {
 	private final Map<String, Sala> porCodigo = new ConcurrentHashMap<>();
 	private final ContadoresDiagnostico contadores;
 
-	RegistroSalas(ContadoresDiagnostico contadores) {
+	private final Clock reloj;
+
+	RegistroSalas(ContadoresDiagnostico contadores, Clock reloj) {
+		this.reloj = reloj;
 		this.contadores = contadores;
 	}
 
@@ -33,6 +39,12 @@ public class RegistroSalas {
 	 */
 	Optional<Sala> salaPara(Paquete paquete, String ip) {
 		Sala sala = porClave.get(paquete.sala());
+		if (sala != null && Duration.between(sala.creadaEn(), reloj.instant()).compareTo(VIDA_MAXIMA) >= 0) {
+			porClave.remove(sala.clave());
+			porCodigo.remove(sala.codigo());
+			LOG.info("Sala cerrada por el tope de 12 horas: {}", sala.codigo());
+			sala = null;
+		}
 		if (sala != null) {
 			return Optional.of(sala);
 		}
@@ -54,7 +66,7 @@ public class RegistroSalas {
 			contadores.incrementar(ContadoresDiagnostico.SALAS_RECHAZADAS);
 			return Optional.empty();
 		}
-		Sala sala = new Sala(clave, ip);
+		Sala sala = new Sala(clave, ip, reloj.instant());
 		porClave.put(sala.clave(), sala);
 		porCodigo.put(sala.codigo(), sala);
 		LOG.info("Sala creada: {}", sala.codigo());
