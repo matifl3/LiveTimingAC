@@ -10,7 +10,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
 
 - [x] **T-47** `Clasificador`: filas numeradas, con carrera por `posVivo` y los autos sin ese dato al final por `i`.
   *Cubre:* RF-3, RF-6, RB-12. *Hecho cuando:* `carreraOrdenaPorPosVivo`, `sinPosVivoVaAlFinalPorIndice` y `numeraSinHuecos` pasan.
-- [ ] **T-48** Práctica y qualy por `mejor` mayor que 0, con los autos sin vuelta al final por `i`.
+- [x] **T-48** Práctica y qualy por `mejor` mayor que 0, con los autos sin vuelta al final por `i`.
   *Cubre:* RF-6, RB-12. *Hecho cuando:* `practicaOrdenaPorMejorMayorACero` y `sinVueltaVaAlFinalPorIndice` pasan.
 - [ ] **T-49** Guardar en cada auto la hora de su mejor vuelta y desempatar con ella.
   *Cubre:* RB-12. *Hecho cuando:* `empateLoGanaQuienMarcoPrimero`, `laHoraDelMejorSobreviveAlReemplazoDelEmisor` y `cambioDePilotoBorraLaHoraDelMejor` pasan.

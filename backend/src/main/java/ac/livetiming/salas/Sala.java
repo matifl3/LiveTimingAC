@@ -205,6 +205,11 @@ public class Sala {
 		}
 	}
 
+	/** El último 0, 1 o 2 que se recibió; -1 si nunca hubo uno (RB-12). */
+	int tipoConfirmado() {
+		return referenciaTipo == null ? -1 : referenciaTipo;
+	}
+
 	Collection<Auto> autos() {
 		return plantel.values();
 	}

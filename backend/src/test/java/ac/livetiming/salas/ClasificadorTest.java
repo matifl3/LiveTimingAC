@@ -60,6 +60,26 @@ class ClasificadorTest {
 		assertThat(filas()).extracting(f -> f.auto().i()).containsExactly(3, 0, 7);
 	}
 
+	// ---------- T-48 ----------
+
+	@Test
+	void practicaOrdenaPorMejorMayorACero() {
+		for (int tipo : new int[] { PRACTICA, QUALY }) {
+			sesion(tipo, piloto(0, "Ana"), piloto(1, "Beto"), piloto(2, "Ciro"));
+			timing(auto(0, 1, 92_000, false, true), auto(1, 2, 90_000, false, true), auto(2, 3, 91_000, false, true));
+
+			assertThat(nombres()).as("tipo %d", tipo).containsExactly("Beto", "Ciro", "Ana");
+		}
+	}
+
+	@Test
+	void sinVueltaVaAlFinalPorIndice() {
+		sesion(PRACTICA, piloto(0, "Ana"), piloto(1, "Beto"), piloto(2, "Ciro"), piloto(3, "Dani"));
+		timing(auto(0, 1, 0, false, true), auto(1, 2, null, false, true), auto(2, 3, 90_000, false, true));
+
+		assertThat(nombres()).containsExactly("Ciro", "Ana", "Beto", "Dani");
+	}
+
 	// -- fin de los tests --
 
 	private List<Fila> filas() {

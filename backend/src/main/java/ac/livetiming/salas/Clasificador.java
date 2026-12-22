@@ -3,17 +3,23 @@ package ac.livetiming.salas;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Function;
 
 /** Ordena y numera los autos de una sala (RB-12). No cambia nada. La llama solo el hilo escritor (C5). */
 final class Clasificador {
+
+	private static final int PRACTICA = 0;
+	private static final int QUALY = 1;
 
 	private Clasificador() {
 	}
 
 	static List<Fila> clasificar(Sala sala) {
+		boolean porMejorVuelta = sala.tipoConfirmado() == PRACTICA || sala.tipoConfirmado() == QUALY;
+		Function<Auto, Integer> dato = porMejorVuelta ? Clasificador::mejor : Clasificador::posVivo;
 		List<Auto> ordenados = sala.autos().stream()
-				.sorted(Comparator.<Auto, Integer>comparing(Clasificador::posVivo,
-						Comparator.nullsLast(Comparator.naturalOrder())).thenComparingInt(Auto::i))
+				.sorted(Comparator.comparing(dato, Comparator.nullsLast(Comparator.<Integer>naturalOrder()))
+						.thenComparingInt(Auto::i))
 				.toList();
 		List<Fila> filas = new ArrayList<>();
 		for (Auto auto : ordenados) {
@@ -25,6 +31,10 @@ final class Clasificador {
 	/** Null si no hay dato: sin timing, null o 0. */
 	private static Integer posVivo(Auto auto) {
 		return auto.ultimoTiming() == null ? null : positivo(auto.ultimoTiming().posVivo());
+	}
+
+	private static Integer mejor(Auto auto) {
+		return auto.ultimoTiming() == null ? null : positivo(auto.ultimoTiming().mejor());
 	}
 
 	private static Integer positivo(Integer valor) {
