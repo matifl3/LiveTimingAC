@@ -101,3 +101,11 @@ este documento antes, explicar el motivo y que lo apruebe el responsable del pro
     integra en `developer` por pull request.
     *Se verifica:* `main` tiene protección de rama que exige PR, y el historial de
     `developer` muestra cada funcionalidad entrando desde su rama.
+
+## Flujo de trabajo
+
+16. **Leer la memoria antes de ejecutar.** Antes de ejecutar cualquier tarea se lee
+    [`MEMORY.md`](../MEMORY.md), en la raíz del repo: cómo se trabaja, qué está pendiente
+    y qué se hizo. Al terminar una tarea se actualizan sus secciones «Pendientes» y «Hecho».
+    *Se verifica:* en la revisión, el PR de cada rama deja `MEMORY.md` al día con lo que
+    hizo esa rama.
