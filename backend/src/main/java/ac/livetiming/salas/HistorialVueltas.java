@@ -23,8 +23,8 @@ class HistorialVueltas {
 	/** Cambio de {@code ultima} que todavía no se usó, y cuándo llegó; null si no hay. */
 	private Integer ultimaNueva;
 	private Instant ultimaNuevaEn;
-	/** El último {@code vueltas} con dato fue menor que el contado. */
-	private boolean bajaSinConfirmar;
+	/** {@code ts} del timing con una baja de {@code vueltas} sin confirmar; null si no hay. */
+	private Long tsDeLaBaja;
 
 	/**
 	 * Procesa un timing del auto. Un null es sin dato y un {@code ultima} 0, sin tiempo. Devuelve true si
@@ -34,14 +34,15 @@ class HistorialVueltas {
 		boolean reiniciado = false;
 		if (numero != null && vueltasContadas != null) {
 			if (numero >= vueltasContadas) {
-				bajaSinConfirmar = false;
-			} else if (bajaSinConfirmar) {
+				tsDeLaBaja = null;
+			} else if (tsDeLaBaja != null && tsDeLaBaja != ts) {
 				// Dos seguidos menores: se empieza de nuevo y este timing es la línea base.
 				reiniciar();
 				reiniciado = true;
 			} else {
-				// Puede ser un dato suelto: se ignora entero hasta ver el siguiente.
-				bajaSinConfirmar = true;
+				// Puede ser un dato suelto: se ignora entero hasta ver el siguiente. El mismo ts es un datagrama
+				// repetido y no confirma.
+				tsDeLaBaja = ts;
 				return false;
 			}
 		}
@@ -103,7 +104,7 @@ class HistorialVueltas {
 		ultimaContada = null;
 		pendiente = null;
 		ultimaNueva = null;
-		bajaSinConfirmar = false;
+		tsDeLaBaja = null;
 	}
 
 	List<Vuelta> vueltas() {

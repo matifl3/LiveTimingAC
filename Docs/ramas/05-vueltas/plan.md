@@ -14,7 +14,7 @@
 
 ## Modelo de datos
 
-Cada `Auto` guarda hasta 200 `Vuelta` (`numero`, `tiempo`, que puede ser `null`, y `ts`), sus referencias (`vueltas` contadas y última `ultima` mayor que 0), la vuelta pendiente, la `ultima` cambiada que espera su subida (con la hora del `Clock`) y si hay una baja sin confirmar. Una baja confirmada o un cambio de piloto vacían todo eso; la baja confirmada además borra los cruces.
+Cada `Auto` guarda hasta 200 `Vuelta` (`numero`, `tiempo`, que puede ser `null`, y `ts`), sus referencias (`vueltas` contadas y última `ultima` mayor que 0), la vuelta pendiente, la `ultima` cambiada que espera su subida (con la hora del `Clock`) y el `ts` de la baja sin confirmar. Una baja confirmada o un cambio de piloto vacían todo eso; la baja confirmada además borra los cruces.
 
 ## Decisiones justificadas
 
@@ -28,7 +28,7 @@ _Esta rama no toma decisiones propias: aplica los principios de la constitución
 
 | Regla | Tests (nombres propuestos) |
 | --- | --- |
-| RB-13 | `registraVueltaCuandoSubeVueltasYCambiaUltima`, `aceptaElOrdenInversoDeLasDosSenales`, `descartaUltimaSinSubidaPasados2Segundos`, `primerTimingEsLineaBase`, `datoNuloOCeroNoCambiaLaReferencia`, `registraSinTiempoTrasDosSegundos`, `subidaConUnaPendienteLaCierraSinTiempo`, `noDuplicaPorAutoYNumero`, `saltoDejaLasIntermediasSinTiempo`, `bajaAisladaSeIgnora`, `bajaConfirmadaReiniciaHistorialYCruces`, `cambioDePilotoReiniciaLaLineaBase`, `guardaComoMaximo200Vueltas` |
+| RB-13 | `registraVueltaCuandoSubeVueltasYCambiaUltima`, `aceptaElOrdenInversoDeLasDosSenales`, `descartaUltimaSinSubidaPasados2Segundos`, `primerTimingEsLineaBase`, `datoNuloOCeroNoCambiaLaReferencia`, `registraSinTiempoTrasDosSegundos`, `subidaConUnaPendienteLaCierraSinTiempo`, `noDuplicaPorAutoYNumero`, `saltoDejaLasIntermediasSinTiempo`, `bajaAisladaSeIgnora`, `bajaRepetidaNoConfirma`, `bajaConfirmadaReiniciaHistorialYCruces`, `cambioDePilotoReiniciaLaLineaBase`, `guardaComoMaximo200Vueltas` |
 
 ## Orden de trabajo
 

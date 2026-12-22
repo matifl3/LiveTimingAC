@@ -56,6 +56,25 @@ class HistorialVueltasTest {
 		assertThat(auto.vueltas()).isEmpty();
 	}
 
+	@Test
+	void cambioDePilotoBorraLoPendiente() {
+		piloto("Ana");
+		timing(1, 95_000);
+		timing(2, 95_000);
+		piloto("Beto");
+		timing(3, 0);
+		avanzar(3000);
+		timing(3, 0);
+		assertThat(auto.vueltas()).as("la pendiente de Ana no reaparece").isEmpty();
+
+		timing(3, 90_000);
+		piloto("Ana");
+		timing(1, 0);
+		timing(2, 0);
+		assertThat(auto.vueltas()).as("el cambio de ultima de Beto no se usa").isEmpty();
+		assertThat(auto.historial().ultimaContada()).isNull();
+	}
+
 	// ---------- T-52 ----------
 
 	@Test
@@ -90,8 +109,11 @@ class HistorialVueltasTest {
 		timing(1, 94_000);
 		avanzar(2001);
 		timing(2, 94_000);
-
 		assertThat(auto.vueltas()).isEmpty();
+
+		avanzar(2000);
+		timing(2, 94_000);
+		assertThat(auto.vueltas()).extracting(Vuelta::numero, Vuelta::tiempo).containsExactly(tuple(2, null));
 	}
 
 	// ---------- T-53 ----------
@@ -159,13 +181,57 @@ class HistorialVueltasTest {
 	void bajaAisladaSeIgnora() {
 		timing(4, 95_000);
 		timing(5, 94_000);
+		auto.cruces()[0] = 500L;
+		timing(6, 94_000);
 		timing(0, 80_000);
-		timing(5, 94_000);
 		timing(null, null);
+		timing(6, 93_000);
 
-		assertThat(auto.historial().vueltasContadas()).isEqualTo(5);
-		assertThat(auto.historial().ultimaContada()).as("la ultima del dato suelto no cuenta").isEqualTo(94_000);
+		assertThat(auto.vueltas()).as("la pendiente sigue en pie").extracting(Vuelta::numero, Vuelta::tiempo)
+				.containsExactly(tuple(5, 94_000), tuple(6, 93_000));
+		// Ya recuperado, otra baja suelta tampoco confirma a la anterior.
+		timing(0, 80_000);
+
+		assertThat(auto.historial().vueltasContadas()).isEqualTo(6);
+		assertThat(auto.historial().ultimaContada()).as("la ultima del dato suelto no cuenta").isEqualTo(93_000);
+		assertThat(auto.vueltas()).hasSize(2);
+		assertThat(auto.cruces()[0]).isEqualTo(500L);
+	}
+
+	@Test
+	void bajaRepetidaNoConfirma() {
+		timing(4, 95_000);
+		timing(5, 94_000);
+		auto.cruces()[0] = 500L;
+		long tsBaja = timing(0, 0);
+		// El mismo datagrama otra vez, con el mismo ts.
+		timingConTs(tsBaja, 0, 0);
+
 		assertThat(auto.vueltas()).extracting(Vuelta::numero).containsExactly(5);
+		assertThat(auto.cruces()[0]).isEqualTo(500L);
+
+		timing(0, 0);
+		assertThat(auto.vueltas()).as("un segundo dato distinto sí confirma").isEmpty();
+	}
+
+	@Test
+	void bajaConfirmadaBorraLoPendiente() {
+		timing(5, 95_000);
+		timing(5, 94_000);
+		avanzar(3000);
+		timing(6, 94_000);
+		timing(1, 0);
+		timing(1, 0);
+		avanzar(3000);
+		timing(1, 0);
+		assertThat(auto.vueltas()).as("la pendiente no reaparece").isEmpty();
+		assertThat(auto.historial().ultimaContada()).isNull();
+
+		timing(1, 90_000);
+		timing(0, 0);
+		timing(0, 0);
+		timing(1, 0);
+		assertThat(auto.vueltas()).as("el cambio de ultima guardado no se usa").isEmpty();
 	}
 
 	@Test
@@ -208,6 +274,11 @@ class HistorialVueltasTest {
 		auto.actualizar(new AutoTiming(0, 1, 1, vueltas, 0.5, 0.0, 0.0, 100.0, 1000, ultima, 0, false, true), ++ts,
 				reloj.instant());
 		return ts;
+	}
+
+	private void timingConTs(long tsRepetido, Integer vueltas, Integer ultima) {
+		auto.actualizar(new AutoTiming(0, 1, 1, vueltas, 0.5, 0.0, 0.0, 100.0, 1000, ultima, 0, false, true), tsRepetido,
+				reloj.instant());
 	}
 
 	private void avanzar(long ms) {

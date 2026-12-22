@@ -17,7 +17,11 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 
 ## Pendientes
 
-- [ ] **Siguiente paso:** revisar los hallazgos de `/code-review` sobre la rama 05, subirla y abrir su PR a `developer`.
+- [ ] **Siguiente paso:** subir la rama 05 y abrir su PR a `developer`.
+- [ ] Rama 05, salto de 201 vueltas o más: con la última pendiente queda una vuelta vieja y falta la `numero - 200` (solo con datos absurdos).
+- [ ] Probar dentro de AC qué manda la app al mirar una repetición y al desconectarse un piloto: si `vueltas` baja, el backend borra el historial y los cruces.
+- [ ] Rama 07: sumar un test de que Última y Mejor salen del juego y no del historial (C9); la spec de la rama 05 lo da por hecho y la 07 no lo planifica.
+- [ ] Rama 06: resolver los 35 puntos de la clarificación (2026-12-22).
 - [ ] Rama 06: si la carrera se reinicia antes de la primera vuelta, `vueltas` no baja y RB-13 no borra los cruces viejos. Resolverlo en la clarificación de gaps.
 - [ ] Rama 07: al cambiar el piloto de un `i`, el auto conserva la mejor vuelta del anterior hasta el siguiente `timing` (unos 0,5 s) y una foto podría publicarla. La spec no lo define.
 - [ ] Decidir si un `sesion` válido atrasado, anterior a uno de tipo 3 a 6, puede reactivar la sala. Hoy la reactiva hasta el siguiente `sesion` (5 s como máximo), y cumple la letra de RB-07 y RB-11.
@@ -70,3 +74,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Clarificación de la rama 05** (2026-12-22). Resueltos los 31 puntos de la revisión QA en RB-13 (spec general), la spec, el plan y las tareas de la rama 05 y el plan maestro. Decididos por el usuario: la rama se hace aunque el MVP no consuma el historial; si `ultima` no cambia en 2 s la vuelta queda sin tiempo; una baja de `vueltas` borra el historial solo si la confirman dos `timing` seguidos. Riesgo aceptado: si el piloto nuevo manda `timing` antes que su `sesion`, esa vuelta se anota al anterior y se borra con el cambio.
 - **Rama 05, T-51 a T-55** (2026-12-22). `HistorialVueltas` (RB-13, RNF-3), uno por `Auto`, con un commit por tarea. Todavía no lo lee nadie fuera de los tests. `./mvnw -B clean test`: 233 tests en verde.
 - **Validación de la rama 05** (2026-12-22). Cumple RB-13 y el tope de 200 vueltas; `./mvnw -B clean test` con 233 tests en verde. Las cláusulas sin test propio se probaron con un test temporal en una copia del backend.
+- **Revisión de la rama 05** (2026-12-22). `/code-review max` sin hallazgos importantes. Se arregló que un datagrama repetido confirmaba una baja de `vueltas` (RB-13 ahora exige otro `ts`) y se completaron los tests flojos. No se sumó el `@Timeout` sugerido para el salto enorme porque dependería de la hora real (C11). `./mvnw -B clean test`: 237 tests en verde.
