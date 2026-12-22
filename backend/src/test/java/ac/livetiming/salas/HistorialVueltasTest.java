@@ -94,6 +94,43 @@ class HistorialVueltasTest {
 		assertThat(auto.vueltas()).isEmpty();
 	}
 
+	// ---------- T-53 ----------
+
+	@Test
+	void registraSinTiempoTrasDosSegundos() {
+		timing(1, 95_000);
+		timing(2, 95_000);
+		avanzar(1999);
+		timing(2, 95_000);
+		assertThat(auto.vueltas()).isEmpty();
+
+		avanzar(1);
+		timing(2, 0);
+		timing(2, 96_000);
+
+		assertThat(auto.vueltas()).extracting(Vuelta::numero, Vuelta::tiempo).containsExactly(tuple(2, null));
+	}
+
+	@Test
+	void unCambioTardioSeAsignaALaPendiente() {
+		timing(1, 95_000);
+		timing(2, 95_000);
+		avanzar(5000);
+		timing(2, 94_000);
+
+		assertThat(auto.vueltas()).extracting(Vuelta::numero, Vuelta::tiempo).containsExactly(tuple(2, 94_000));
+	}
+
+	@Test
+	void subidaConUnaPendienteLaCierraSinTiempo() {
+		timing(1, 95_000);
+		timing(2, 95_000);
+		timing(3, 94_000);
+
+		assertThat(auto.vueltas()).extracting(Vuelta::numero, Vuelta::tiempo)
+				.containsExactly(tuple(2, null), tuple(3, 94_000));
+	}
+
 	// ---------- ayudas ----------
 
 	private long timing(Integer vueltas, Integer ultima) {

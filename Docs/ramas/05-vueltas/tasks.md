@@ -12,7 +12,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RB-13. *Hecho cuando:* `primerTimingEsLineaBase`, `datoNuloOCeroNoCambiaLaReferencia` y `cambioDePilotoReiniciaLaLineaBase` pasan.
 - [x] **T-52** Registrar una vuelta cuando sube `vueltas` y cambia `ultima`, en cualquier orden; una `ultima` anterior vale solo 2 s.
   *Cubre:* RB-13. *Hecho cuando:* `registraVueltaCuandoSubeVueltasYCambiaUltima`, `aceptaElOrdenInversoDeLasDosSenales` y `descartaUltimaSinSubidaPasados2Segundos` pasan con `RelojFalso`.
-- [ ] **T-53** Registrar sin tiempo la vuelta cuya `ultima` no cambió en 2 s, o que sigue pendiente cuando `vueltas` vuelve a subir.
+- [x] **T-53** Registrar sin tiempo la vuelta cuya `ultima` no cambió en 2 s, o que sigue pendiente cuando `vueltas` vuelve a subir.
   *Cubre:* RB-13. *Hecho cuando:* `registraSinTiempoTrasDosSegundos` y `subidaConUnaPendienteLaCierraSinTiempo` pasan con `RelojFalso`.
 - [ ] **T-54** Saltos: registrar las intermedias sin tiempo, sin repetir números.
   *Cubre:* RB-13. *Hecho cuando:* `noDuplicaPorAutoYNumero` y `saltoDejaLasIntermediasSinTiempo` pasan.

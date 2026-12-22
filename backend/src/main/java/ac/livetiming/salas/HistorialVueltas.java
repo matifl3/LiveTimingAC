@@ -18,6 +18,7 @@ class HistorialVueltas {
 	private Integer ultimaContada;
 	/** Vuelta que subió y espera su {@code ultima}; null si no hay. */
 	private Vuelta pendiente;
+	private Instant pendienteDesde;
 	/** Cambio de {@code ultima} que todavía no se usó, y cuándo llegó; null si no hay. */
 	private Integer ultimaNueva;
 	private Instant ultimaNuevaEn;
@@ -42,13 +43,22 @@ class HistorialVueltas {
 			if (ultimaNueva != null && Duration.between(ultimaNuevaEn, ahora).compareTo(ESPERA) > 0) {
 				ultimaNueva = null;
 			}
+			// La que seguía pendiente ya no puede tener tiempo.
+			if (pendiente != null) {
+				vueltas.add(pendiente);
+			}
 			vueltasContadas = numero;
 			pendiente = new Vuelta(numero, null, ts);
+			pendienteDesde = ahora;
 		}
 		if (pendiente != null && ultimaNueva != null) {
 			vueltas.add(new Vuelta(pendiente.numero(), ultimaNueva, pendiente.ts()));
 			pendiente = null;
 			ultimaNueva = null;
+		} else if (pendiente != null && Duration.between(pendienteDesde, ahora).compareTo(ESPERA) >= 0) {
+			// Sin ultima nueva no se repite la anterior: la vuelta queda sin tiempo (C7).
+			vueltas.add(pendiente);
+			pendiente = null;
 		}
 	}
 
