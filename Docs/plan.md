@@ -33,7 +33,7 @@ Un solo módulo Maven (C2). Los paquetes agrupan por responsabilidad y cada clas
 
 | Paquete | Clases | Responsabilidad | Cubre |
 | --- | --- | --- | --- |
-| `recepcion` | `ReceptorUdp` | Hilo propio con `DatagramSocket` en el puerto 9600 y buffer de 2048 bytes. Descarta lo que no empieza con `{`, aplica el límite por IP y entrega el texto al parser. No toca las salas. | RB-01, RNF-5 |
+| `recepcion` | `ReceptorUdp` | Hilo propio con `DatagramSocket` en el puerto configurable (9600 por defecto, 0 en los tests) y buffer de 2048 bytes. Aplica el límite por IP, descarta lo que no empieza con `{` y los de 2048 bytes, y entrega el texto al parser. No toca las salas. | RB-01, RNF-5 |
 | | `ParserPaquetes` | Convierte el JSON en `PaqueteSesion` o `PaqueteTiming`. Valida campos obligatorios, formato y rangos. Un auto fuera de rango se descarta solo a él. | RB-01, PU |
 | | `LimitadorVentana` | Contadores por clave (IP, emisor, IP del navegador) en ventanas de 1 s o 1 min. Se usa en tres lugares con distintos topes. | RB-01, RB-17, RNF-9 |
 | | `EmisorAcks` | Envía el `ack` por el mismo socket. Solo envía: no decide. Máximo uno por segundo por emisor. | RB-02, PU |
@@ -124,7 +124,7 @@ Todos son `record`. Reproducen el contrato RC y no contienen clave, PIN ni IP.
 
 - Por IP y por emisor: paquetes por segundo. Por IP del navegador: pedidos por minuto.
 - Por sala: conjunto de sesiones STOMP suscritas (RB-18).
-- Diagnóstico: recibidos, inválidos, sala desconocida, `sesion` obsoletos, limitados por IP y por emisor, salas rechazadas, códigos duplicados, emisores duplicados, tipos no soportados y rondas incompletas (RNF-8).
+- Diagnóstico: recibidos, inválidos, autos descartados, sala desconocida, `sesion` obsoletos, limitados por IP y por emisor, salas rechazadas, códigos duplicados, emisores duplicados, tipos no soportados y rondas incompletas (RNF-8).
 
 ### 3.4 Flujo de un paquete
 
@@ -144,7 +144,7 @@ Todos son `record`. Reproducen el contrato RC y no contienen clave, PIN ni IP.
 | D4 | **El `Tick` publica las fotos** desde el hilo escritor. | Solo ese hilo puede leer `Sala` sin locks. Publicar desde otro hilo obligaría a sincronizar. | Un `@Scheduled` aparte que lea las salas. Rompe C5. | RB-15, RB-16 |
 | D5 | **REST lee un mapa de fotos**, no las salas. | El controlador nunca ve estado mutable ni la clave (C8). | Que el controlador consulte `RegistroSalas` directo. Rompe C5 y C8. | RB-15, RC |
 | D6 | **Publicar solo si cambió** la `version` de la sala, o el estado derivado, o cada 1 s mientras está en `sin_datos`. | Ahorra tráfico con salas quietas y mantiene actualizado el «sin datos hace N s». | Publicar siempre cada 250 ms. Tráfico inútil. | RB-15, RB-16, RNF-2 |
-| D7 | **Límites hechos a mano** (ventana fija de 1 s o 1 min, por clave) y limpiados en el `Tick`. | La constitución no permite librerías de rate limit (C1), y la regla es simple. | Bucket4j o Resilience4j. | RB-01, RB-17, RNF-9 |
+| D7 | **Límites hechos a mano** (ventana fija de 1 s o 1 min, por clave). El propio limitador borra las claves vencidas cuando pasó 1 minuto desde la última limpieza, con el tiempo del `Clock`. | La constitución no permite librerías de rate limit (C1), y la regla es simple. Limpiar dentro del limitador no depende del `Tick`, que llega en la rama 3, y es determinista con `RelojFalso`. | Bucket4j o Resilience4j. Limpiar desde el `Tick`: ataría el receptor al hilo escritor. | RB-01, RB-17, RNF-9 |
 | D8 | **Contar espectadores en la suscripción STOMP** con un interceptor, y liberar el lugar al desconectarse. | La regla es por sala, y la sala solo se conoce al suscribirse. REST no cuenta. | Contar al abrir el WebSocket, antes de saber a qué sala va. | RB-18 |
 | D9 | **Broker STOMP simple en memoria.** | Un solo servidor y, como máximo, 3 espectadores por sala. | RabbitMQ u otro broker externo. Rompe C2. | RB-15, RNF-2 |
 | D10 | **Los gaps se calculan al armar la foto**, no en cada paquete. | Se calculan una sola vez cada 250 ms y no por cada `timing`. | Recalcular en cada paquete. Cuatro veces más trabajo para el mismo resultado visible. | RB-14 |
@@ -163,7 +163,7 @@ Todos son `record`. Reproducen el contrato RC y no contienen clave, PIN ni IP.
 - Reloj falso mutable (`Clock` de prueba que se adelanta a mano). Los tests llaman al `Tick` directamente. No hay `sleep` ni `Instant.now()` (C11).
 - La lógica de salas se prueba como clases comunes, sin Spring. `@SpringBootTest` solo para la configuración, REST y STOMP.
 - Los datagramas de prueba son reales: se generan con `tests/correr_app.py` y se guardan en `src/test/resources/datagramas/` (C6).
-- Los valores de la spec se prueban con su valor exacto: 1,5 s, 3 s, 2 minutos, 10 minutos, 3 espectadores, 5 salas por IP, 200 salas, 100 y 30 paquetes por segundo, 200 vueltas, 12 horas.
+- Los valores de la spec se prueban con su valor exacto: 1,5 s, 3 s, 2 minutos, 10 minutos, 3 espectadores, 5 salas por IP, 200 salas, 200 y 60 paquetes por segundo, 200 vueltas, 12 horas.
 
 ### 5.2 Capas
 
@@ -183,7 +183,7 @@ Los nombres son los que se buscarán al revisar C9.
 
 | Regla | Tests (nombres propuestos) |
 | --- | --- |
-| RB-01 | `descartaLoQueNoEmpiezaConLlave`, `limitaACienPaquetesPorSegundoPorIp`, `limitaATreintaPorSegundoPorEmisor`, `exigeTSalaEmisorYSeq` |
+| RB-01 | `descartaLoQueNoEmpiezaConLlave`, `descartaDatagramaDe2048Bytes`, `limitaADoscientosPaquetesPorSegundoPorIp`, `limitaASesentaPorSegundoPorEmisor`, `exigeTSalaEmisorYSeq`, `escuchaEnElPuerto9600ConBufferDe2048`, `recibeUnDatagramaPorLoopback` |
 | RB-02 | `respondeAckSoloAPaquetesAceptados`, `noRespondeAckSiRechazaPorLimite`, `maximoUnAckPorSegundoPorEmisor` |
 | RB-03 | `creaSalaSoloConSesionDeClaveNueva`, `ignoraTimingDeClaveDesconocida`, `rechazaSalaNumeroDoscientosUno`, `rechazaSalaSextaDeLaMismaIp`, `descartaTimingConLaColaAl80PorCiento`, `nuncaDescartaSesionNiComandos`, `cierraLaSalaALas12Horas` |
 | RB-04 | `indexaPorClaveYPorCodigo`, `claveCompletaNoApareceEnElLog` |

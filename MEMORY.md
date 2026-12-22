@@ -13,15 +13,16 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Rutas de los skills SDD.** Los skills `/sdd-*` hablan de `specs/$1/`, pero acá las specs están en `Docs/ramas/NN-nombre/`. Por ejemplo: `/sdd-implements 02-parser-paquetes T-09`.
 - **Validar el backend.** Donde los skills dicen `node --test`, acá se usa `cd backend && ./mvnw test`. Los «Hecho cuando» que piden «falla al agregar temporalmente…» se comprueban metiendo la violación en el proyecto real, corriendo los tests y revirtiendo. Al terminar, `git status` tiene que quedar limpio. Chrome DevTools, con la vista de 375 px, recién se usa en la rama 09 (frontend).
 - **Ramas y PRs (C15).** Cada rama sale de `developer` y vuelve a `developer`. El PR se abre siempre con `gh pr create --base developer`, porque `gh` usa `main` por defecto. `main` solo recibe PRs desde `developer`.
-- **Una tarea por vez.** Se tilda en el `tasks.md` de la rama recién cuando se cumple su «Hecho cuando» y los tests pasan.
+- **Una tarea por vez.** Se tilda en el `tasks.md` de la rama recién cuando se cumple su «Hecho cuando» y los tests pasan. Al terminar cada tarea se hace un commit en la rama (`T-NN: descripción`), sin esperar a que lo pidan.
 
 ## Pendientes
 
-- [ ] **Siguiente paso:** rama 02 `feature/parser-paquetes` (T-09 a T-21). Crearla desde `developer` y arrancar con `/sdd-implements 02-parser-paquetes T-09`.
+- [ ] **Siguiente paso:** arrancar la rama 03 (`feature/salas-plantel`, T-22 a T-46) desde `developer`, ya actualizado con el PR #7.
 - [ ] Tildar el criterio «La rama entra a `developer` por pull request (C15)» en `Docs/ramas/01-esqueleto-backend/spec.md`. Ya se cumplió con el PR #4.
 - [ ] Verificar que `main` tenga activada la protección de rama que exige PR, porque así se verifica C15.
 - [ ] Rama 10: `Docs/task.md` dice T-99 a T-104 (6 tareas), pero su `tasks.md` tiene 7. Corregir una de las dos.
 - [ ] Correr alguna vez los tests con un JDK 21 real. Hoy corren con JDK 24 compilando con `release 21`.
+- [ ] Rama 10: sumar una tarea para la mejora 6 de la app («validar la clave `sala` al arrancar»), agregada a la spec general en la clarificación de la rama 02.
 
 ## Hecho
 
@@ -29,3 +30,21 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
   - Validada el 2026-12-21: `./mvnw test` pasa 18 tests con 0 fallos, y las pruebas de mutación de T-05 a T-08 fallan como deben.
   - PR #3: entró directo a `main` por error, salteando `developer`.
   - PR #4: `main` → `developer`, mergeado el 2026-12-22. Corrige lo anterior.
+- **Clarificación de la rama 02** (2026-12-22). Se resolvieron los 37 puntos de la revisión QA:
+  - Validación completa en «Validación en el backend» de la spec general: cabecera, autos, tamaños y JSON.
+  - Límites subidos a 200/s por IP y 60/s por emisor, con el par (`sala`, `emisor`) como clave. Se cambió la decisión 16.
+  - Se aceptan datagramas de hasta 2047 bytes; el de 2048 se considera truncado.
+  - Puerto configurable, con 0 en los tests; se aclaró en C11 que el loopback no cuenta como red real.
+  - La ventana de 1 minuto del limitador pasó a la rama 08 (T-75). En la rama 02, T-19 ahora es la limpieza de claves vencidas.
+  - Nuevo contador `autos_descartados` (RNF-8).
+- **Rama 02, T-09** (2026-12-22). Seis fixtures de una carrera de 20 autos en `backend/src/test/resources/datagramas/carrera_*.json` (`sesion` en 2 partes y `timing` en 4). La clave generada por la app se reemplazó por la clave de prueba `0123456789abcdef0123456789abcdef`, del mismo largo. Al capturar, la app escribe una clave en `config.ini` y crea `link.txt`: hay que restaurarlos después con `git checkout -- AppPython/apps/python/LiveTiming/config.ini` y `rm AppPython/apps/python/LiveTiming/link.txt`.
+- **Rama 02, T-10** (2026-12-22). 18 fixtures más: `practica_*` (tipo 0) y `qualy_*` (tipo 1), capturados con `--velocidad 4` para que traigan `ultima` y `mejor` mayores que 0, y `cambio_*` (`--cambio 6`: layout `junior` y «Piloto Nuevo» en el slot 19, dentro de `cambio_sesion_parte1.json`). Cada escenario tiene un envío completo de `sesion` (2 partes) y uno de `timing` (4 partes). Son 24 fixtures en total.
+- **Rama 02, T-11** (2026-12-22). Records `PaqueteSesion`, `PaqueteTiming`, `AutoSesion` y `AutoTiming` en `recepcion`, más la `sealed interface Paquete` con la cabecera común. Solo son primitivos los campos obligatorios (`seq`, `tipo`, `ts` e `i`); todo lo demás admite `null` («sin dato»). `PaquetesTest` comprueba por reflexión que los campos coincidan con el protocolo. `./mvnw test`: 26 tests en verde.
+- **Rama 02, T-12 a T-21** (2026-12-22). Rama completa: 149 tests en verde y un commit por tarea.
+  - `ParserPaquetes` aplica toda «Validación en el backend»: cabecera, autos, JSON estricto con Jackson 3 (`STRICT_DUPLICATE_DETECTION` y `FAIL_ON_TRAILING_TOKENS`) y largo de textos en caracteres.
+  - `LimitadorVentana`: ventana fija de 1 s y limpieza de claves vencidas cada minuto, dentro del propio limitador.
+  - `ReceptorUdp` es un `SmartLifecycle`: puerto `livetiming.udp.puerto` (9600 por defecto), 200/s por IP antes de los filtros y 60/s por (`sala`, `emisor`) después de parsear. Por ahora entrega el paquete a un destino vacío; la rama 03 lo conecta a la cola.
+  - `src/test/resources/config/application.properties` fija el puerto en 0 para todos los `@SpringBootTest` (C11).
+  - T-17 se hizo antes que T-14 porque el parser necesita los contadores.
+  - Prueba manual de T-20: con el backend real y `correr_app.py` durante 12 s, el resumen del cierre dio `recibidos=100 invalidos=0`.
+- **Cierre de la rama 02** (2026-12-22). Validada contra su spec (149 tests en verde y prueba manual de T-20 con `invalidos=0`) e integrada a `developer` con el PR #7 (C15).

@@ -23,7 +23,7 @@ Contadores por sala: conjunto de sesiones STOMP suscritas. Contadores por clave:
 
 | # | Decisión | Por qué | Alternativa descartada | Cubre |
 | --- | --- | --- | --- | --- |
-| D7 | **Límites hechos a mano** (ventana fija de 1 s o 1 min, por clave) y limpiados en el `Tick`. | La constitución no permite librerías de rate limit (C1), y la regla es simple. | Bucket4j o Resilience4j. | RB-01, RB-17, RNF-9 |
+| D7 | **Límites hechos a mano** (ventana fija de 1 s o 1 min, por clave). El propio limitador borra las claves vencidas cuando pasó 1 minuto desde la última limpieza, con el tiempo del `Clock`. | La constitución no permite librerías de rate limit (C1), y la regla es simple. Limpiar dentro del limitador no depende del `Tick`, que llega en la rama 3, y es determinista con `RelojFalso`. | Bucket4j o Resilience4j. Limpiar desde el `Tick`: ataría el receptor al hilo escritor. | RB-01, RB-17, RNF-9 |
 | D8 | **Contar espectadores en la suscripción STOMP** con un interceptor, y liberar el lugar al desconectarse. | La regla es por sala, y la sala solo se conoce al suscribirse. REST no cuenta. | Contar al abrir el WebSocket, antes de saber a qué sala va. | RB-18 |
 
 ## Estrategia de tests
@@ -35,7 +35,7 @@ Contadores por sala: conjunto de sesiones STOMP suscritas. Contadores por clave:
 
 | Regla | Tests (nombres propuestos) |
 | --- | --- |
-| RB-17 | `borraLaSalaALos10Minutos`, `publicaInactivaAlBorrar`, `limitaA60PedidosPorMinutoPorIp` |
+| RB-17 | `borraLaSalaALos10Minutos`, `publicaInactivaAlBorrar`, `limitaA60PedidosPorMinutoPorIp`, `limitaConVentanaDeUnMinuto` |
 | RB-18 | `aceptaTresEspectadores`, `rechazaElCuarto`, `restNoCuenta`, `liberaElLugarAlDesconectar` |
 | RB-20 | `tomaXForwardedForSoloDesdeElProxyLocal` |
 
