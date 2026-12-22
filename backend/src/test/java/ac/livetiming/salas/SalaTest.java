@@ -299,6 +299,31 @@ class SalaTest {
 		assertThat(reinicia(conCabecera("monza", "", 2, ""), conCabecera("monza", "", 2, "uno"))).isFalse();
 	}
 
+	// ---------- T-42 ----------
+
+	@Test
+	void reinicioSeEvaluaConLaPrimeraParteDeLaRonda() {
+		aplicar(sesion(A, 1, piloto(5, "Viejo")));
+
+		aplicar(new PaqueteSesion(CLAVE, A, 11, 1, 2, "imola", "", 2, "", List.of(piloto(1, "Beto"))));
+		assertThat(sala().indices()).as("la parte 1 llegó primero y ya reinició").containsExactly(1);
+
+		aplicar(new PaqueteSesion(CLAVE, A, 10, 0, 2, "imola", "", 2, "", List.of(piloto(0, "Ana"))));
+		assertThat(sala().indices()).as("la parte 0 no vuelve a reiniciar").containsExactly(0, 1);
+	}
+
+	@Test
+	void reinicioConservaCodigoYClave() {
+		aplicar(sesion(A, 1, piloto(0, "Ana")));
+		Sala antes = sala();
+
+		aplicar(cabecera(A, 2, "imola", "", 2, "", piloto(0, "Ana")));
+
+		assertThat(sala()).isSameAs(antes);
+		assertThat(sala().codigo()).isEqualTo("0123456789abcdef");
+		assertThat(sala().clave()).isEqualTo(CLAVE);
+	}
+
 	// -- fin de los tests --
 
 	private record Cabecera(String pista, String layout, int tipo, String servidor) {

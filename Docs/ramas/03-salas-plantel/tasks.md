@@ -48,7 +48,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RB-10. *Hecho cuando:* `reiniciaPorCambioDePista`, `reiniciaPorCambioDeLayout` y `reiniciaPorCambioDeServidor` pasan.
 - [x] **T-41** Reinicio por cambio de `tipo`, comparando contra el último valor con dato, y los casos que no reinician.
   *Cubre:* RB-10. *Hecho cuando:* `reiniciaPorCambioDeTipoEntreValidos`, `reiniciaAunquePasePorMenosUnoOServidorVacio`, `noReiniciaDeMenosUnoATipoReal` y `noReiniciaDeServidorVacioAServidor` pasan.
-- [ ] **T-42** Evaluar el reinicio con la primera parte que llega de cada ronda, y conservar código y clave al reiniciar.
+- [x] **T-42** Evaluar el reinicio con la primera parte que llega de cada ronda, y conservar código y clave al reiniciar.
   *Cubre:* RB-08, RB-10. *Hecho cuando:* `reinicioSeEvaluaConLaPrimeraParteDeLaRonda` y `reinicioConservaCodigoYClave` pasan.
 - [ ] **T-43** Rechazar `tipo` de 3 a 6 y fuera de -1 a 6, y dejar de aplicar los `timing` de esa sala.
   *Cubre:* RB-11. *Hecho cuando:* `rechazaTipoTresASeis`, `rechazaTipoFueraDeRango` y `tipoNoSoportadoPausaLosTiming` pasan y el contador `tipo_no_soportado` sube.
