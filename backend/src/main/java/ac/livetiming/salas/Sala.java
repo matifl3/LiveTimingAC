@@ -113,6 +113,7 @@ public class Sala {
 		for (AutoTiming datos : timing.autos()) {
 			Auto auto = plantel.get(datos.i());
 			if (auto == null) {
+				contadores.incrementar(ContadoresDiagnostico.AUTO_SIN_PLANTEL);
 				continue;
 			}
 			if (auto.ultimoTs() != null && timing.ts() < auto.ultimoTs()) {

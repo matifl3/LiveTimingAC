@@ -27,6 +27,7 @@ public class ContadoresDiagnostico {
 	public static final String SESION_OBSOLETOS = "sesion_obsoletos";
 	public static final String TIMING_VIEJO = "timing_viejo";
 	public static final String RONDAS_INCOMPLETAS = "rondas_incompletas";
+	public static final String AUTO_SIN_PLANTEL = "auto_sin_plantel";
 
 	/** Siempre aparecen en el resumen, en este orden, aunque valgan 0. */
 	private static final List<String> FIJOS = List.of(RECIBIDOS, INVALIDOS, AUTOS_DESCARTADOS, LIMITADOS_IP,
@@ -35,7 +36,8 @@ public class ContadoresDiagnostico {
 			CODIGO_DUPLICADO,
 			SESION_OBSOLETOS,
 			TIMING_VIEJO,
-			RONDAS_INCOMPLETAS);
+			RONDAS_INCOMPLETAS,
+			AUTO_SIN_PLANTEL);
 
 	private final Map<String, AtomicLong> contadores = new ConcurrentHashMap<>();
 

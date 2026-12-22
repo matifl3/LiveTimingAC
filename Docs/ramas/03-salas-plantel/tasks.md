@@ -36,7 +36,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RB-08. *Hecho cuando:* `aplicaCadaParteAlLlegar` pasa con la parte 1 llegando antes que la 0.
 - [x] **T-35** Ronda completa: borrar un piloto solo tras una ronda con todas las partes; contar las incompletas.
   *Cubre:* RB-09, RNF-8. *Hecho cuando:* `borraPilotoSoloTrasRondaCompleta` y `rondaIncompletaNoBorra` pasan y el contador `rondas_incompletas` sube.
-- [ ] **T-36** Ignorar `timing` de un auto que no está en el plantel.
+- [x] **T-36** Ignorar `timing` de un auto que no está en el plantel.
   *Cubre:* RB-09, C7. *Hecho cuando:* `ignoraTimingDeAutoFueraDelPlantel` pasa y el contador `auto_sin_plantel` sube.
 - [ ] **T-37** Si en un `i` aparece otro `piloto`, reiniciar el historial de ese auto; un nombre vacío o `null` no cuenta.
   *Cubre:* RB-09, C7. *Hecho cuando:* `cambioDePilotoReiniciaHistorialDelAuto`, `nombreVacioConservaElHistorial` y `unNullPisaElDatoAnterior` pasan.

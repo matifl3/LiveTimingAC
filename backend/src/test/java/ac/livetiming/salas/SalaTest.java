@@ -135,6 +135,19 @@ class SalaTest {
 		assertThat(contadores.valor(ContadoresDiagnostico.RONDAS_INCOMPLETAS)).isEqualTo(1);
 	}
 
+	// ---------- T-36 ----------
+
+	@Test
+	void ignoraTimingDeAutoFueraDelPlantel() {
+		aplicar(sesion(A, 1, piloto(0, "Ana")));
+
+		assertThat(aplicar(timing(A, 1000, en(0, 0.1), en(7, 0.2)))).isTrue();
+		assertThat(aplicar(timing(A, 1500, en(7, 0.2)))).isFalse();
+
+		assertThat(sala().indices()).containsExactly(0);
+		assertThat(contadores.valor(ContadoresDiagnostico.AUTO_SIN_PLANTEL)).isEqualTo(2);
+	}
+
 	// -- fin de los tests --
 
 	private boolean aplicar(Paquete paquete) {
