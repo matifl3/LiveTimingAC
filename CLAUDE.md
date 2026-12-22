@@ -96,7 +96,7 @@ Distribución: comprimir `apps/python/LiveTiming/` para Content Manager, con `sa
 
 ## Reglas
 
-- Antes de tocar código, leer `docs/constitucion.md` y la spec activa. Si el pedido las contradice, avisar y preguntar.
+- Antes de tocar código, leer `docs/constitucion.md`, `MEMORY.md` (cómo trabajar, pendientes y hecho; actualizarlo al terminar cada tarea) y la spec activa. Si el pedido las contradice, avisar y preguntar.
 - Backend: un único hilo escribe el estado de las salas; los demás leen la foto inmutable `EstadoSala`. No agregar locks ni otros escritores.
 - La clave completa de la sala nunca sale del backend. Los espectadores usan el código y el PIN solo sirve para entrar a una sala.
 

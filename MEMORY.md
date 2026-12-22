@@ -1,0 +1,31 @@
+# MEMORY.md
+
+Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo que ya está en `CLAUDE.md`, la constitución o los `tasks.md` no se repite acá: se enlaza.
+
+## Antes de ejecutar cualquier cosa
+
+1. Leer [`Docs/constitucion.md`](Docs/constitucion.md). Sus principios no se negocian: si un pedido los contradice, avisar y preguntar antes de tocar nada.
+2. Leer la spec, el plan y las tareas de la rama activa en `Docs/ramas/NN-nombre/`.
+3. Revisar las secciones «Pendientes» y «Hecho» de este archivo.
+
+## Cómo trabajar
+
+- **Rutas de los skills SDD.** Los skills `/sdd-*` hablan de `specs/$1/`, pero acá las specs están en `Docs/ramas/NN-nombre/`. Por ejemplo: `/sdd-implements 02-parser-paquetes T-09`.
+- **Validar el backend.** Donde los skills dicen `node --test`, acá se usa `cd backend && ./mvnw test`. Los «Hecho cuando» que piden «falla al agregar temporalmente…» se comprueban metiendo la violación en el proyecto real, corriendo los tests y revirtiendo. Al terminar, `git status` tiene que quedar limpio. Chrome DevTools, con la vista de 375 px, recién se usa en la rama 09 (frontend).
+- **Ramas y PRs (C15).** Cada rama sale de `developer` y vuelve a `developer`. El PR se abre siempre con `gh pr create --base developer`, porque `gh` usa `main` por defecto. `main` solo recibe PRs desde `developer`.
+- **Una tarea por vez.** Se tilda en el `tasks.md` de la rama recién cuando se cumple su «Hecho cuando» y los tests pasan.
+
+## Pendientes
+
+- [ ] **Siguiente paso:** rama 02 `feature/parser-paquetes` (T-09 a T-21). Crearla desde `developer` y arrancar con `/sdd-implements 02-parser-paquetes T-09`.
+- [ ] Tildar el criterio «La rama entra a `developer` por pull request (C15)» en `Docs/ramas/01-esqueleto-backend/spec.md`. Ya se cumplió con el PR #4.
+- [ ] Verificar que `main` tenga activada la protección de rama que exige PR, porque así se verifica C15.
+- [ ] Rama 10: `Docs/task.md` dice T-99 a T-104 (6 tareas), pero su `tasks.md` tiene 7. Corregir una de las dos.
+- [ ] Correr alguna vez los tests con un JDK 21 real. Hoy corren con JDK 24 compilando con `release 21`.
+
+## Hecho
+
+- **Rama 01 `feature/esqueleto-backend`** (T-01 a T-08, 8 de 8). Spring Boot 4.2.1 con Java 21, `ConfiguracionReloj` (bean `Clock`), `RelojFalso` y tests de constitución de C1, C2, C4, C5 y C11.
+  - Validada el 2026-12-21: `./mvnw test` pasa 18 tests con 0 fallos, y las pruebas de mutación de T-05 a T-08 fallan como deben.
+  - PR #3: entró directo a `main` por error, salteando `developer`.
+  - PR #4: `main` → `developer`, mergeado el 2026-12-22. Corrige lo anterior.
