@@ -8,13 +8,14 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,11 +34,11 @@ import ac.livetiming.soporte.RelojFalso;
 @ExtendWith(OutputCaptureExtension.class)
 class ReceptorUdpTest {
 
-	private static final InetAddress IP;
+	private static final InetSocketAddress IP;
 
 	static {
 		try {
-			IP = InetAddress.getByName("203.0.113.7");
+			IP = new InetSocketAddress(InetAddress.getByName("203.0.113.7"), 50000);
 		} catch (Exception e) {
 			throw new IllegalStateException(e);
 		}
@@ -53,7 +54,7 @@ class ReceptorUdpTest {
 		reloj = new RelojFalso(Instant.parse("2026-01-01T00:00:00Z"));
 		contadores = new ContadoresDiagnostico();
 		entregados = new ArrayList<>();
-		receptor = receptor(0, entregados::add);
+		receptor = receptor(0, (paquete, origen) -> entregados.add(paquete));
 	}
 
 	@AfterEach
@@ -72,7 +73,7 @@ class ReceptorUdpTest {
 	@Test
 	void recibeUnDatagramaPorLoopback() throws Exception {
 		CountDownLatch entregado = new CountDownLatch(1);
-		receptor = receptor(0, paquete -> entregado.countDown());
+		receptor = receptor(0, (paquete, origen) -> entregado.countDown());
 		receptor.start();
 
 		try (DatagramSocket cliente = new DatagramSocket()) {
@@ -132,7 +133,7 @@ class ReceptorUdpTest {
 	@Test
 	void noArrancaSiElPuertoEstaOcupado() throws Exception {
 		try (DatagramSocket ocupado = new DatagramSocket(0)) {
-			ReceptorUdp otro = receptor(ocupado.getLocalPort(), p -> {
+			ReceptorUdp otro = receptor(ocupado.getLocalPort(), (p, o) -> {
 			});
 
 			assertThatThrownBy(otro::start).isInstanceOf(IllegalStateException.class)
@@ -143,7 +144,7 @@ class ReceptorUdpTest {
 	@Test
 	void sigueRecibiendoTrasUnError() {
 		List<Paquete> recibidos = new ArrayList<>();
-		receptor = receptor(0, paquete -> {
+		receptor = receptor(0, (paquete, origen) -> {
 			if (recibidos.isEmpty()) {
 				recibidos.add(paquete);
 				throw new IllegalStateException("falla de prueba");
@@ -167,6 +168,18 @@ class ReceptorUdpTest {
 
 		assertThat(receptor.isRunning()).isFalse();
 		assertThat(salida.getOut()).contains("recibidos=1", "invalidos=0");
+	}
+
+	// ---------- T-46 ----------
+
+	@Test
+	void entregaElPaqueteConSuDireccionDeOrigen() {
+		List<InetSocketAddress> origenes = new ArrayList<>();
+		receptor = receptor(0, (paquete, origen) -> origenes.add(origen));
+
+		procesar(SESION);
+
+		assertThat(origenes).containsExactly(IP);
 	}
 
 	// ---------- T-21 ----------
@@ -217,7 +230,7 @@ class ReceptorUdpTest {
 		receptor.procesar(datos, datos.length, IP);
 	}
 
-	private ReceptorUdp receptor(int puerto, Consumer<Paquete> destino) {
+	private ReceptorUdp receptor(int puerto, BiConsumer<Paquete, InetSocketAddress> destino) {
 		return new ReceptorUdp(puerto, new ParserPaquetes(contadores), contadores, reloj, destino);
 	}
 
