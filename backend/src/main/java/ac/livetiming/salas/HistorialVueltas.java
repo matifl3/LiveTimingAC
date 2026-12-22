@@ -47,6 +47,10 @@ class HistorialVueltas {
 			if (pendiente != null) {
 				vueltas.add(pendiente);
 			}
+			// Las intermedias de un salto se registran sin tiempo.
+			for (int intermedia = vueltasContadas + 1; intermedia < numero; intermedia++) {
+				vueltas.add(new Vuelta(intermedia, null, ts));
+			}
 			vueltasContadas = numero;
 			pendiente = new Vuelta(numero, null, ts);
 			pendienteDesde = ahora;

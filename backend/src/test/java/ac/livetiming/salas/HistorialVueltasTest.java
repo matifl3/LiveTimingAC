@@ -131,6 +131,28 @@ class HistorialVueltasTest {
 				.containsExactly(tuple(2, null), tuple(3, 94_000));
 	}
 
+	// ---------- T-54 ----------
+
+	@Test
+	void noDuplicaPorAutoYNumero() {
+		timing(1, 95_000);
+		timing(2, 94_000);
+		timing(2, 94_000);
+		avanzar(3000);
+		timing(2, 93_000);
+
+		assertThat(auto.vueltas()).extracting(Vuelta::numero, Vuelta::tiempo).containsExactly(tuple(2, 94_000));
+	}
+
+	@Test
+	void saltoDejaLasIntermediasSinTiempo() {
+		timing(1, 95_000);
+		long tsSalto = timing(4, 94_000);
+
+		assertThat(auto.vueltas()).extracting(Vuelta::numero, Vuelta::tiempo, Vuelta::ts)
+				.containsExactly(tuple(2, null, tsSalto), tuple(3, null, tsSalto), tuple(4, 94_000, tsSalto));
+	}
+
 	// ---------- ayudas ----------
 
 	private long timing(Integer vueltas, Integer ultima) {
