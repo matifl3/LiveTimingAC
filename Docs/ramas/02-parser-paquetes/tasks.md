@@ -28,7 +28,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RNF-8, C7. *Hecho cuando:* un test incrementa dos contadores y el resumen muestra los dos valores.
 - [x] **T-18** Crear `LimitadorVentana` con una ventana fija de 1 s por clave.
   *Cubre:* RB-01, RNF-9. *Hecho cuando:* pasa `limitaADoscientosPaquetesPorSegundoPorIp`: con tope 200, el paquete 201 del mismo segundo se rechaza y, adelantando `RelojFalso` 1 s, vuelve a aceptarse.
-- [ ] **T-19** `LimitadorVentana`: borrar las claves vencidas cuando pasó 1 minuto desde la última limpieza.
+- [x] **T-19** `LimitadorVentana`: borrar las claves vencidas cuando pasó 1 minuto desde la última limpieza.
   *Cubre:* RB-01, RNF-9. *Hecho cuando:* pasa `limpiaLasClavesVencidas`: adelantando `RelojFalso` 1 minuto y registrando un paquete nuevo, la clave vieja ya no está en el mapa.
 - [ ] **T-20** `ReceptorUdp`: hilo con `DatagramSocket` en el puerto configurable (9600 por defecto, 0 en los tests), buffer de 2048 bytes, límite por IP, prefiltro `{`, descarte de los datagramas de 2048 bytes y entrega del texto al parser. Si no puede abrir el puerto, el backend no arranca. Un error con un datagrama se cuenta y el hilo sigue. Al cerrarse, cierra el socket y escribe el resumen en el log.
   *Cubre:* RB-01, RNF-5, C11. *Hecho cuando:* pasan `escuchaEnElPuerto9600ConBufferDe2048`, `recibeUnDatagramaPorLoopback`, `descartaDatagramaDe2048Bytes` y `escribeElResumenAlCerrar`; ningún test abre el 9600; y, a mano, con `correr_app.py` contra el backend en el 9600, el resumen al cerrar muestra `recibidos` mayor que 0 e `invalidos` en 0.

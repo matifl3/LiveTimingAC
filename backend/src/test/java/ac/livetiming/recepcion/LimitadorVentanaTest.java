@@ -72,6 +72,31 @@ class LimitadorVentanaTest {
 		}
 	}
 
+	// ---------- T-19 ----------
+
+	@Test
+	void limpiaLasClavesVencidas() {
+		LimitadorVentana limitador = new LimitadorVentana(reloj, 200);
+		limitador.permitir("vieja");
+
+		reloj.avanzar(Duration.ofMinutes(1));
+		limitador.permitir("nueva");
+
+		assertThat(limitador.tieneClave("vieja")).isFalse();
+		assertThat(limitador.tieneClave("nueva")).isTrue();
+	}
+
+	@Test
+	void noLimpiaAntesDeUnMinuto() {
+		LimitadorVentana limitador = new LimitadorVentana(reloj, 200);
+		limitador.permitir("vieja");
+
+		reloj.avanzar(Duration.ofSeconds(59));
+		limitador.permitir("nueva");
+
+		assertThat(limitador.tieneClave("vieja")).isTrue();
+	}
+
 	@Test
 	void noBorraLaClaveDeLaVentanaActual() {
 		LimitadorVentana limitador = new LimitadorVentana(reloj, 1);
