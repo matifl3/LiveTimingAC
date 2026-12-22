@@ -10,7 +10,7 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 
 ## Cómo trabajar
 
-- **Rutas de los skills SDD.** Los skills `/sdd-*` hablan de `specs/$1/`, pero acá las specs están en `Docs/ramas/NN-nombre/`. Por ejemplo: `/sdd-implements 02-parser-paquetes T-09`.
+- **Skills SDD.** Toman las rutas y el comando de tests de este repo (`CLAUDE.md` y esta sección). Uso: `/sdd-implements 05-vueltas T-51`.
 - **Validar el backend.** Donde los skills dicen `node --test`, acá se usa `cd backend && ./mvnw test`. Los «Hecho cuando» que piden «falla al agregar temporalmente…» se comprueban metiendo la violación en el proyecto real, corriendo los tests y revirtiendo. Al terminar, `git status` tiene que quedar limpio. Chrome DevTools, con la vista de 375 px, recién se usa en la rama 09 (frontend).
 - **Ramas y PRs (C15).** Cada rama sale de `developer` y vuelve a `developer`. El PR se abre siempre con `gh pr create --base developer`, porque `gh` usa `main` por defecto. `main` solo recibe PRs desde `developer`.
 - **Una tarea por vez.** Se tilda en el `tasks.md` de la rama recién cuando se cumple su «Hecho cuando» y los tests pasan. Al terminar cada tarea se hace un commit en la rama (`T-NN: descripción`), sin esperar a que lo pidan.
@@ -65,3 +65,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Rama 04, T-47 a T-50** (2026-12-22). `Clasificador.clasificar(sala)` devuelve las filas (auto, posición, nombre y `EstadoAuto`) según RB-12; `Auto` guarda la hora de su mejor vuelta. Todavía no lo llama nadie: lo usa la foto de la rama 07, desde el hilo escritor. `./mvnw clean test`: 219 tests en verde.
 - **Validación de la rama 04** (2026-12-22). Cumple RB-12; 219 tests en verde. Las cláusulas sin test se probaron con un test temporal.
 - **Cierre de la rama 04** (2026-12-22). Integrada a `developer` con el PR #10 (C15).
+- **Guías y CI** (2026-12-22). `.github/workflows/ci.yml` (tests del backend con JDK 21 y `check_py33.py`), `backend/mvnw` marcado como ejecutable, `CLAUDE.md` al día y skills `/sdd-*` corregidos (copia de los anteriores en `~/.claude/backups/skills-sdd-2026-12-22`).

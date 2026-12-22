@@ -6,12 +6,12 @@ Guía para Claude Code (claude.ai/code) al trabajar en este repositorio.
 
 Live timing para Assetto Corsa (AC): una página web que muestra en tiempo real posiciones, gaps y tiempos por vuelta de todos los pilotos de una sesión (práctica, qualy o carrera). El caso principal es un piloto que corre y un ingeniero que lo sigue desde otro PC y otra red, con solo abrir un link, sin instalar nada.
 
-La spec completa está en `Spec Live timing para Assetto Corsa.md`: leerla antes de diseñar cualquier cosa más allá de la app de Python. Los datos fluyen en un solo sentido: **app de Python en AC → UDP → backend (Spring Boot, salas en memoria) → navegador (Angular, STOMP/REST)**. Hoy solo existe la app de Python; el backend y el frontend están planificados pero sin escribir.
+La spec completa está en `Spec Live timing para Assetto Corsa.md`: leerla antes de diseñar cualquier cosa más allá de la app de Python. Los datos fluyen en un solo sentido: **app de Python en AC → UDP → backend (Spring Boot, salas en memoria) → navegador (Angular, STOMP/REST)**. La app de Python está terminada y el backend se construye por ramas (ver `MEMORY.md`); el frontend todavía no existe.
 
 ### Tecnología
 
 - **App de AC:** Python 3.3.5 x64 embebido en el juego, solo librería estándar.
-- **Backend (planificado):** Java 21, Spring Boot, WebSocket con STOMP, REST. Todo en memoria, sin base de datos ni login.
+- **Backend:** Java 21, Spring Boot 4, Jackson 3, JUnit y AssertJ. Todo en memoria, sin base de datos ni login. WebSocket con STOMP y REST llegan en la rama 07.
 - **Frontend (planificado):** Angular con TypeScript, solo lectura.
 - **Despliegue previsto:** un VPS con proxy (Caddy o nginx) y `wss`.
 
@@ -19,12 +19,14 @@ La spec completa está en `Spec Live timing para Assetto Corsa.md`: leerla antes
 
 - `AppPython/apps/python/LiveTiming/`: la app de Python (ya probada dentro de AC).
 - `AppPython/tests/`: scripts de prueba que usan un módulo `ac` falso en `tests/fake_ac/`.
-- `docs/`: constitución del proyecto y specs.
-- `backend/` y `frontend/`: se crean cuando empiece la implementación.
+- `backend/`: el backend, con los paquetes `recepcion` (UDP y parser), `salas` (estado y reglas) y `soporte`.
+- `Docs/`: constitución (`constitucion.md`), plan maestro (`plan.md`), índice (`task.md`) y una carpeta por rama (`ramas/NN-nombre/` con `spec.md`, `plan.md` y `tasks.md`). La spec general de la raíz prevalece sobre las de rama.
+- `frontend/`: se crea en la rama 09.
+- `.github/workflows/ci.yml`: corre los tests del backend y `check_py33.py` en cada pull request.
 
 ## Comandos
 
-Se ejecutan desde `AppPython/` con un Python moderno. Las pruebas están fuera de la carpeta de la app de AC y usan un módulo `ac` falso. No hay framework de tests unitarios, linter ni paso de build.
+Los de la app se ejecutan desde `AppPython/` con un Python moderno. Las pruebas están fuera de la carpeta de la app de AC y usan un módulo `ac` falso. No hay framework de tests unitarios, linter ni paso de build.
 
 ### Ejecutar
 
@@ -38,7 +40,7 @@ python tests/listener.py --sin-ack         # prueba el estado "Sin conexion"
 python tests/listener.py --completo        # imprime el JSON completo
 ```
 
-Backend y frontend (cuando existan, propuesto): `./mvnw spring-boot:run` y `ng serve`.
+Backend, desde `backend/`: `./mvnw spring-boot:run` (escucha UDP en el 9600, propiedad `livetiming.udp.puerto`). Frontend (cuando exista, propuesto): `ng serve`.
 
 ### Test
 
@@ -46,7 +48,7 @@ Backend y frontend (cuando existan, propuesto): `./mvnw spring-boot:run` y `ng s
 python tests/check_py33.py                 # chequeo estático de sintaxis que Python 3.3 no puede ejecutar: correrlo después de cada cambio en la app
 ```
 
-Backend y frontend (cuando existan, propuesto): `./mvnw test` y `ng test --watch=false`.
+Backend, desde `backend/`: `./mvnw -B clean test`. El `clean` evita errores de «Unresolved compilation problem» cuando el IDE compila en `target/`. Frontend (cuando exista, propuesto): `ng test --watch=false`.
 
 Los logs dentro del juego van a `Documentos\Assetto Corsa\logs\py_log.txt` (líneas con el prefijo `[LiveTiming]`). Con `diagnostico=1` en `config.ini` se vuelcan ahí los detalles de la API y de los autos.
 
@@ -96,7 +98,7 @@ Distribución: comprimir `apps/python/LiveTiming/` para Content Manager, con `sa
 
 ## Reglas
 
-- Antes de tocar código, leer `docs/constitucion.md`, `MEMORY.md` (cómo trabajar, pendientes y hecho; actualizarlo al terminar cada tarea) y la spec activa. Si el pedido las contradice, avisar y preguntar.
+- Antes de tocar código, leer `Docs/constitucion.md`, `MEMORY.md` (cómo trabajar, pendientes y hecho; actualizarlo al terminar cada tarea) y la spec activa. Si el pedido las contradice, avisar y preguntar.
 - Backend: un único hilo escribe el estado de las salas; los demás leen la foto inmutable `EstadoSala`. No agregar locks ni otros escritores.
 - La clave completa de la sala nunca sale del backend. Los espectadores usan el código y el PIN solo sirve para entrar a una sala.
 
@@ -105,7 +107,7 @@ Distribución: comprimir `apps/python/LiveTiming/` para Content Manager, con `sa
 - La app de Python, que ya está probada dentro de AC, solo se modifica cuando se pida. Los cambios pendientes son los de «Mejoras pendientes de la app» en la spec.
 - El formato de los paquetes UDP (campos, tipos, `null`, unidades). Cambiarlo rompe la app. Cualquier cambio de protocolo se acuerda antes y se actualiza en la spec y en el `README.md` de la app.
 - `stdlib64/_socket.pyd` y cualquier otro binario del repo.
-- Los documentos de `docs/` y la spec, salvo que el pedido sea editarlos.
+- Los documentos de `Docs/` y la spec, salvo que el pedido sea editarlos.
 - No subir claves de sala reales ni `link.txt`.
 
 ### Qué no agregar sin preguntar
