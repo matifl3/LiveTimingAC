@@ -18,6 +18,7 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 ## Pendientes
 
 - [ ] **Siguiente paso:** arrancar la rama 05 (`feature/vueltas`) desde `developer`, ya actualizado con el PR #10.
+- [ ] Rama 06: si la carrera se reinicia antes de la primera vuelta, `vueltas` no baja y RB-13 no borra los cruces viejos. Resolverlo en la clarificación de gaps.
 - [ ] Rama 07: al cambiar el piloto de un `i`, el auto conserva la mejor vuelta del anterior hasta el siguiente `timing` (unos 0,5 s) y una foto podría publicarla. La spec no lo define.
 - [ ] Decidir si un `sesion` válido atrasado, anterior a uno de tipo 3 a 6, puede reactivar la sala. Hoy la reactiva hasta el siguiente `sesion` (5 s como máximo), y cumple la letra de RB-07 y RB-11.
 - [ ] Rama 07: sumar a `Sala` el campo `version` del plan, que todavía no existe.
@@ -66,3 +67,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Validación de la rama 04** (2026-12-22). Cumple RB-12; 219 tests en verde. Las cláusulas sin test se probaron con un test temporal.
 - **Cierre de la rama 04** (2026-12-22). Integrada a `developer` con el PR #10 (C15).
 - **Guías y CI** (2026-12-22). `.github/workflows/ci.yml` (tests del backend con JDK 21 y `check_py33.py`), `backend/mvnw` marcado como ejecutable, `CLAUDE.md` al día y skills `/sdd-*` corregidos (copia de los anteriores en `~/.claude/backups/skills-sdd-2026-12-22`).
+- **Clarificación de la rama 05** (2026-12-22). Resueltos los 31 puntos de la revisión QA en RB-13 (spec general), la spec, el plan y las tareas de la rama 05 y el plan maestro. Decididos por el usuario: la rama se hace aunque el MVP no consuma el historial; si `ultima` no cambia en 2 s la vuelta queda sin tiempo; una baja de `vueltas` borra el historial solo si la confirman dos `timing` seguidos. Riesgo aceptado: si el piloto nuevo manda `timing` antes que su `sesion`, esa vuelta se anota al anterior y se borra con el cambio.
