@@ -2,7 +2,7 @@ package ac.livetiming.salas;
 
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
-import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,10 +25,17 @@ public class ProcesadorPaquetes {
 
 	private final BlockingQueue<Evento> cola = new ArrayBlockingQueue<>(CAPACIDAD);
 	private final ContadoresDiagnostico contadores;
-	private final Consumer<Evento> aplicar;
+	private final Predicate<Evento> aplicar;
 	private volatile Thread hilo;
 
-	ProcesadorPaquetes(ContadoresDiagnostico contadores, Consumer<Evento> aplicar) {
+	public ProcesadorPaquetes(ContadoresDiagnostico contadores, RegistroSalas registro) {
+		this(contadores, evento -> switch (evento) {
+			case PaqueteRecibido recibido -> registro.aplicar(recibido);
+			case Tick tick -> false;
+		});
+	}
+
+	ProcesadorPaquetes(ContadoresDiagnostico contadores, Predicate<Evento> aplicar) {
 		this.contadores = contadores;
 		this.aplicar = aplicar;
 	}
@@ -47,12 +54,20 @@ public class ProcesadorPaquetes {
 		}
 	}
 
-	/** Aplica un evento. Solo lo llama el hilo escritor (y los tests, sin arrancarlo). Un error no lo corta. */
-	void procesar(Evento evento) {
+	/**
+	 * Aplica un evento y dice si el paquete se aceptó (RB-02); la rama 7 pide el ack con eso. Solo lo llama
+	 * el hilo escritor (y los tests, sin arrancarlo). Un error no lo corta.
+	 */
+	boolean procesar(Evento evento) {
 		try {
-			aplicar.accept(evento);
+			boolean aceptado = aplicar.test(evento);
+			if (aceptado && evento instanceof PaqueteRecibido) {
+				contadores.incrementar(ContadoresDiagnostico.ACEPTADOS);
+			}
+			return aceptado;
 		} catch (RuntimeException e) {
 			LOG.warn("Error al procesar un evento: {}", e.toString());
+			return false;
 		}
 	}
 

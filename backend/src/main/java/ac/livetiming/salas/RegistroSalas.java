@@ -28,7 +28,7 @@ public class RegistroSalas {
 
 	private final Clock reloj;
 
-	RegistroSalas(ContadoresDiagnostico contadores, Clock reloj) {
+	public RegistroSalas(ContadoresDiagnostico contadores, Clock reloj) {
 		this.reloj = reloj;
 		this.contadores = contadores;
 	}

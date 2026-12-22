@@ -153,6 +153,9 @@ public class Sala {
 		if (reemplazo && timing.autos().stream().anyMatch(a -> plantel.containsKey(a.i()))) {
 			reemplazarEmisor();
 		}
+		if (timing.autos().isEmpty()) {
+			contadores.incrementar(ContadoresDiagnostico.AUTO_SIN_PLANTEL);
+		}
 		boolean aplicado = false;
 		for (AutoTiming datos : timing.autos()) {
 			Auto auto = plantel.get(datos.i());
