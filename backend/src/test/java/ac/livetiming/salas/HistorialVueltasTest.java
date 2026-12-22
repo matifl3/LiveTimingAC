@@ -56,11 +56,54 @@ class HistorialVueltasTest {
 		assertThat(auto.vueltas()).isEmpty();
 	}
 
+	// ---------- T-52 ----------
+
+	@Test
+	void registraVueltaCuandoSubeVueltasYCambiaUltima() {
+		timing(0, 0);
+		timing(1, 95_000);
+		long tsSegunda = timing(2, 95_000);
+		avanzar(1500);
+		timing(2, 94_000);
+
+		assertThat(auto.vueltas()).extracting(Vuelta::numero, Vuelta::tiempo)
+				.containsExactly(tuple(1, 95_000), tuple(2, 94_000));
+		assertThat(auto.vueltas().get(1).ts()).as("el ts es el de la subida").isEqualTo(tsSegunda);
+	}
+
+	@Test
+	void aceptaElOrdenInversoDeLasDosSenales() {
+		timing(1, 95_000);
+		timing(1, 93_000);
+		avanzar(500);
+		timing(1, 94_000);
+		avanzar(2000);
+		timing(2, 94_000);
+
+		assertThat(auto.vueltas()).as("vale el último cambio, hasta 2 s exactos")
+				.extracting(Vuelta::numero, Vuelta::tiempo).containsExactly(tuple(2, 94_000));
+	}
+
+	@Test
+	void descartaUltimaSinSubidaPasados2Segundos() {
+		timing(1, 95_000);
+		timing(1, 94_000);
+		avanzar(2001);
+		timing(2, 94_000);
+
+		assertThat(auto.vueltas()).isEmpty();
+	}
+
 	// ---------- ayudas ----------
 
-	private void timing(Integer vueltas, Integer ultima) {
+	private long timing(Integer vueltas, Integer ultima) {
 		auto.actualizar(new AutoTiming(0, 1, 1, vueltas, 0.5, 0.0, 0.0, 100.0, 1000, ultima, 0, false, true), ++ts,
 				reloj.instant());
+		return ts;
+	}
+
+	private void avanzar(long ms) {
+		reloj.avanzar(Duration.ofMillis(ms));
 	}
 
 	private void piloto(String nombre) {
