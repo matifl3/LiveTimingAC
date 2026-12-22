@@ -44,9 +44,9 @@ public class Sala {
 	private String referenciaLayout;
 	private String referenciaServidor;
 	private Integer referenciaTipo;
-	/** Emisor del último paquete aceptado. */
 	/** Por un tipo no soportado no se aplican los timing (RB-11). */
 	private boolean pausada;
+	/** Emisor del último paquete aceptado. */
 	private String emisorActivo;
 	private Instant ultimoPaqueteEmisorEn;
 	/** Ronda de sesion: las partes de un envío comparten {@code seq - parte}. Null si no hay. */

@@ -33,7 +33,7 @@ class Auto {
 		this.i = i;
 	}
 
-	/** Guarda lo que llego, tal cual: un null pisa el dato anterior (RB-09). */
+	/** Guarda lo que llegó, tal cual: un null pisa el dato anterior (RB-09). */
 	void actualizar(AutoSesion datos) {
 		piloto = datos.piloto();
 		if (piloto != null && !piloto.isEmpty()) {
