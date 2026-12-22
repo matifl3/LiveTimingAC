@@ -17,7 +17,7 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 
 ## Pendientes
 
-- [ ] **Siguiente paso:** seguir la rama 03 desde T-26 en `feature/salas-plantel` (commits sin subir).
+- [ ] **Siguiente paso:** validar la rama 03 (`/sdd-validate`), subir `feature/salas-plantel` y abrir el PR a `developer`.
 - [ ] Tildar el criterio «La rama entra a `developer` por pull request (C15)» en `Docs/ramas/01-esqueleto-backend/spec.md`. Ya se cumplió con el PR #4.
 - [ ] Verificar que `main` tenga activada la protección de rama que exige PR, porque así se verifica C15.
 - [ ] Rama 10: `Docs/task.md` dice T-99 a T-104 (6 tareas), pero su `tasks.md` tiene 7. Corregir una de las dos.
@@ -53,3 +53,5 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Rama 03, T-23** (2026-12-22). `ProcesadorPaquetes` con `ArrayBlockingQueue` de 10 000 e hilo `hilo-escritor`; `procesar` está separado para los tests. Un error en un evento se loguea y el hilo sigue. Todavía no es un bean ni está conectado al receptor (T-46). `./mvnw test`: 155 tests en verde.
 - **Rama 03, T-24** (2026-12-22). `ProcesadorPaquetes` descarta los `timing` con 8000 eventos o más en la cola y suma `timing_cola`; `sesion` y `Tick` nunca se descartan. `./mvnw clean test`: 157 tests en verde. Si fallan tests con «Unresolved compilation problem», el IDE está compilando en `target/`: usar `clean`.
 - **Rama 03, T-25** (2026-12-22). `Sala` (clave y código) y `RegistroSalas.salaPara`: solo un `sesion` de clave nueva crea la sala; un `timing` desconocido suma `sala_desconocida`. El procesador todavía no usa el registro. `./mvnw clean test`: 159 tests en verde.
+- **Rama 03, T-26 a T-46** (2026-12-22). Rama completa, con un commit por tarea: índice por clave y código, límites (200 salas, 5 por IP, código duplicado, 12 h), plantel, rondas de `sesion`, emisor, reinicio, tipos no soportados y receptor conectado al hilo escritor. `./mvnw clean test`: 204 tests en verde. Prueba manual de T-46: `recibidos=100 aceptados=100 invalidos=0`.
+- Un `timing` con `autos: []` se rechaza y se cuenta como `auto_sin_plantel`; la spec no define su contador.
