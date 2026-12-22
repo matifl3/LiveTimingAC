@@ -26,7 +26,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RB-05. *Hecho cuando:* `rechazaClaveNuevaConCodigoExistente` pasa y el contador `codigo_duplicado` sube.
 - [x] **T-30** Tope de 12 horas desde la creación: al llegar un paquete, la sala vencida se borra y el paquete se trata como de una clave desconocida.
   *Cubre:* RB-03, RNF-3. *Hecho cuando:* `cierraLaSalaALas12Horas` pasa adelantando `RelojFalso`.
-- [ ] **T-31** Cabecera y plantel: cada parte de `sesion` hace un upsert por `i`.
+- [x] **T-31** Cabecera y plantel: cada parte de `sesion` hace un upsert por `i`.
   *Cubre:* RB-09. *Hecho cuando:* `upsertPorIndice` pasa.
 - [ ] **T-32** Descartar el `sesion` de una ronda anterior y la parte repetida, aceptando las partes de una ronda en cualquier orden.
   *Cubre:* RB-07. *Hecho cuando:* `descartaSesionConSeqMenorOIgual` y `aceptaLaParteCeroDespuesDeLaUno` pasan y el contador `sesion_obsoletos` sube.

@@ -1,6 +1,15 @@
 package ac.livetiming.salas;
 
 import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+import ac.livetiming.recepcion.AutoSesion;
+import ac.livetiming.recepcion.Paquete;
+import ac.livetiming.recepcion.PaqueteSesion;
+import ac.livetiming.recepcion.PaqueteTiming;
+import ac.livetiming.soporte.ContadoresDiagnostico;
 
 /**
  * Estado de una sala. Solo lo toca el hilo escritor (C5). No es un record para que la clave no salga
@@ -18,7 +27,16 @@ public class Sala {
 
 	private final Instant creadaEn;
 
-	Sala(String clave, String ip, Instant creadaEn) {
+	private final ContadoresDiagnostico contadores;
+	private final Map<Integer, Auto> plantel = new TreeMap<>();
+	/** Cabecera tal como llegó en el último sesion. */
+	private String pista;
+	private String layout;
+	private String servidor;
+	private int tipo = -1;
+
+	Sala(String clave, String ip, Instant creadaEn, ContadoresDiagnostico contadores) {
+		this.contadores = contadores;
 		this.creadaEn = creadaEn;
 		this.ipEmisor = ip;
 		this.clave = clave;
@@ -35,6 +53,45 @@ public class Sala {
 
 	String ipEmisor() {
 		return ipEmisor;
+	}
+
+	/** Aplica un paquete de esta sala y dice si se aceptó (RB-02). */
+	boolean aplicar(Paquete paquete, String ip, Instant ahora) {
+		return switch (paquete) {
+			case PaqueteSesion sesion -> aplicarSesion(sesion);
+			case PaqueteTiming timing -> false;
+		};
+	}
+
+	private boolean aplicarSesion(PaqueteSesion sesion) {
+		pista = sesion.pista();
+		layout = sesion.layout();
+		servidor = sesion.servidor();
+		tipo = sesion.tipo();
+		upsert(sesion.autos());
+		return true;
+	}
+
+	private void upsert(List<AutoSesion> autos) {
+		for (AutoSesion datos : autos) {
+			plantel.computeIfAbsent(datos.i(), Auto::new).actualizar(datos);
+		}
+	}
+
+	List<Integer> indices() {
+		return List.copyOf(plantel.keySet());
+	}
+
+	Auto auto(int i) {
+		return plantel.get(i);
+	}
+
+	String pista() {
+		return pista;
+	}
+
+	int tipo() {
+		return tipo;
 	}
 
 	public String codigo() {

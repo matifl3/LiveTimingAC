@@ -66,11 +66,18 @@ public class RegistroSalas {
 			contadores.incrementar(ContadoresDiagnostico.SALAS_RECHAZADAS);
 			return Optional.empty();
 		}
-		Sala sala = new Sala(clave, ip, reloj.instant());
+		Sala sala = new Sala(clave, ip, reloj.instant(), contadores);
 		porClave.put(sala.clave(), sala);
 		porCodigo.put(sala.codigo(), sala);
 		LOG.info("Sala creada: {}", sala.codigo());
 		return Optional.of(sala);
+	}
+
+	/** Aplica un paquete recibido y dice si se aceptó (RB-02). */
+	boolean aplicar(PaqueteRecibido recibido) {
+		String ip = recibido.origen().getHostString();
+		Optional<Sala> sala = salaPara(recibido.paquete(), ip);
+		return sala.isPresent() && sala.get().aplicar(recibido.paquete(), ip, reloj.instant());
 	}
 
 	Optional<Sala> porClave(String clave) {

@@ -1,0 +1,82 @@
+package ac.livetiming.salas;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.net.InetSocketAddress;
+import java.time.Instant;
+import java.util.Arrays;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+
+import ac.livetiming.recepcion.AutoSesion;
+import ac.livetiming.recepcion.AutoTiming;
+import ac.livetiming.recepcion.Paquete;
+import ac.livetiming.recepcion.PaqueteSesion;
+import ac.livetiming.recepcion.PaqueteTiming;
+import ac.livetiming.soporte.ContadoresDiagnostico;
+import ac.livetiming.soporte.RelojFalso;
+
+/** Estado de una sala: plantel, orden, partes, emisor, reinicio y tipos (RB-06 a RB-11, RB-19). */
+class SalaTest {
+
+	private static final String CLAVE = "0123456789abcdeffedcba9876543210";
+	private static final String A = "aaaaaaaa";
+	private static final String B = "bbbbbbbb";
+	private static final InetSocketAddress ORIGEN = new InetSocketAddress("203.0.113.7", 50000);
+
+	private final ContadoresDiagnostico contadores = new ContadoresDiagnostico();
+	private final RelojFalso reloj = new RelojFalso(Instant.parse("2026-01-01T00:00:00Z"));
+	private final RegistroSalas registro = new RegistroSalas(contadores, reloj);
+
+	// ---------- T-31 ----------
+
+	@Test
+	void upsertPorIndice() {
+		assertThat(aplicar(sesion(A, 1, piloto(0, "Ana"), piloto(1, "Beto")))).isTrue();
+		assertThat(sala().indices()).containsExactly(0, 1);
+
+		aplicar(sesion(A, 2, piloto(0, "Ana"), piloto(1, "Beto"), piloto(2, "Ciro")));
+
+		assertThat(sala().indices()).containsExactly(0, 1, 2);
+		assertThat(sala().auto(2).piloto()).isEqualTo("Ciro");
+		assertThat(sala().pista()).isEqualTo("monza");
+		assertThat(sala().tipo()).isEqualTo(2);
+	}
+
+	// -- fin de los tests --
+
+	private boolean aplicar(Paquete paquete) {
+		return registro.aplicar(new PaqueteRecibido(paquete, ORIGEN));
+	}
+
+	private Sala sala() {
+		return registro.porClave(CLAVE).orElseThrow();
+	}
+
+	private static AutoSesion piloto(int i, String nombre) {
+		return new AutoSesion(i, nombre, "tcr", "");
+	}
+
+	/** Sesion de un solo datagrama: monza, carrera, sin servidor. */
+	private static PaqueteSesion sesion(String emisor, long seq, AutoSesion... autos) {
+		return cabecera(emisor, seq, "monza", "", 2, "", autos);
+	}
+
+	private static PaqueteSesion cabecera(String emisor, long seq, String pista, String layout, int tipo,
+			String servidor, AutoSesion... autos) {
+		return new PaqueteSesion(CLAVE, emisor, seq, null, null, pista, layout, tipo, servidor, Arrays.asList(autos));
+	}
+
+	private static PaqueteSesion parte(String emisor, long seq, int parte, int partes, AutoSesion... autos) {
+		return new PaqueteSesion(CLAVE, emisor, seq, parte, partes, "monza", "", 2, "", Arrays.asList(autos));
+	}
+
+	private static AutoTiming en(int i, double spline) {
+		return new AutoTiming(i, 1, 1, 0, spline, 0.0, 0.0, 100.0, 1000, 0, 0, false, true);
+	}
+
+	private static PaqueteTiming timing(String emisor, long ts, AutoTiming... autos) {
+		return new PaqueteTiming(CLAVE, emisor, ts, null, null, ts, List.of(autos));
+	}
+}
