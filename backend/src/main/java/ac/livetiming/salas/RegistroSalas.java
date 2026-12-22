@@ -15,6 +15,7 @@ import ac.livetiming.soporte.ContadoresDiagnostico;
 public class RegistroSalas {
 
 	static final int MAXIMO_SALAS = 200;
+	static final int MAXIMO_POR_IP = 5;
 
 	private static final Logger LOG = LoggerFactory.getLogger(RegistroSalas.class);
 
@@ -30,7 +31,7 @@ public class RegistroSalas {
 	 * La sala del paquete. Un {@code sesion} de una clave nueva la crea; un {@code timing} de una clave
 	 * desconocida se ignora y se cuenta como {@code sala_desconocida}.
 	 */
-	Optional<Sala> salaPara(Paquete paquete) {
+	Optional<Sala> salaPara(Paquete paquete, String ip) {
 		Sala sala = porClave.get(paquete.sala());
 		if (sala != null) {
 			return Optional.of(sala);
@@ -39,15 +40,17 @@ public class RegistroSalas {
 			contadores.incrementar(ContadoresDiagnostico.SALA_DESCONOCIDA);
 			return Optional.empty();
 		}
-		return crear(paquete.sala());
+		return crear(paquete.sala(), ip);
 	}
 
-	private Optional<Sala> crear(String clave) {
-		if (porClave.size() >= MAXIMO_SALAS) {
+	private Optional<Sala> crear(String clave, String ip) {
+		// Cuentan todas las salas que existen, activas o no, y solo se controla al crear (RB-03).
+		if (porClave.size() >= MAXIMO_SALAS
+				|| porClave.values().stream().filter(s -> ip.equals(s.ipEmisor())).count() >= MAXIMO_POR_IP) {
 			contadores.incrementar(ContadoresDiagnostico.SALAS_RECHAZADAS);
 			return Optional.empty();
 		}
-		Sala sala = new Sala(clave);
+		Sala sala = new Sala(clave, ip);
 		porClave.put(sala.clave(), sala);
 		porCodigo.put(sala.codigo(), sala);
 		LOG.info("Sala creada: {}", sala.codigo());

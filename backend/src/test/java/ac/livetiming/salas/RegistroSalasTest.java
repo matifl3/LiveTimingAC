@@ -19,26 +19,28 @@ class RegistroSalasTest {
 
 	private static final String CLAVE = "0123456789abcdeffedcba9876543210";
 
+	private static final String IP = "203.0.113.7";
+
 	private final ContadoresDiagnostico contadores = new ContadoresDiagnostico();
 	private final RegistroSalas registro = new RegistroSalas(contadores);
 
 	@Test
 	void creaSalaSoloConSesionDeClaveNueva() {
-		Sala sala = registro.salaPara(sesion(1)).orElseThrow();
+		Sala sala = registro.salaPara(sesion(1), IP).orElseThrow();
 
 		assertThat(sala.clave()).isEqualTo(CLAVE);
 		assertThat(sala.codigo()).as("los primeros 16 caracteres de la clave").isEqualTo("0123456789abcdef");
 		assertThat(registro.cantidad()).isEqualTo(1);
 
-		assertThat(registro.salaPara(sesion(2))).as("un sesion de una clave conocida no crea otra").containsSame(sala);
-		assertThat(registro.salaPara(timing())).as("un timing de una clave conocida va a su sala").containsSame(sala);
+		assertThat(registro.salaPara(sesion(2), IP)).as("un sesion de una clave conocida no crea otra").containsSame(sala);
+		assertThat(registro.salaPara(timing(), IP)).as("un timing de una clave conocida va a su sala").containsSame(sala);
 		assertThat(registro.cantidad()).isEqualTo(1);
 		assertThat(contadores.valor(ContadoresDiagnostico.SALA_DESCONOCIDA)).isZero();
 	}
 
 	@Test
 	void ignoraTimingDeClaveDesconocida() {
-		assertThat(registro.salaPara(timing())).isEmpty();
+		assertThat(registro.salaPara(timing(), IP)).isEmpty();
 
 		assertThat(registro.cantidad()).isZero();
 		assertThat(contadores.valor(ContadoresDiagnostico.SALA_DESCONOCIDA)).isEqualTo(1);
@@ -49,7 +51,7 @@ class RegistroSalasTest {
 
 	@Test
 	void indexaPorClaveYPorCodigo() {
-		Sala sala = registro.salaPara(sesion(1)).orElseThrow();
+		Sala sala = registro.salaPara(sesion(1), IP).orElseThrow();
 
 		assertThat(registro.porClave(CLAVE)).containsSame(sala);
 		assertThat(registro.porCodigo("0123456789abcdef")).containsSame(sala);
@@ -58,7 +60,7 @@ class RegistroSalasTest {
 
 	@Test
 	void claveCompletaNoApareceEnElLog(CapturedOutput salida) {
-		registro.salaPara(sesion(1));
+		registro.salaPara(sesion(1), IP);
 
 		assertThat(salida.getAll()).contains("Sala creada: 0123456789abcdef").doesNotContain(CLAVE)
 				.doesNotContain("fedcba9876543210");
@@ -69,13 +71,26 @@ class RegistroSalasTest {
 	@Test
 	void rechazaSalaNumeroDoscientosUno() {
 		for (int n = 1; n <= 200; n++) {
-			assertThat(registro.salaPara(sesionDe(clave(n)))).as("sala %d", n).isPresent();
+			assertThat(registro.salaPara(sesionDe(clave(n)), "10.0.0." + n)).as("sala %d", n).isPresent();
 		}
 
-		assertThat(registro.salaPara(sesionDe(clave(201)))).isEmpty();
+		assertThat(registro.salaPara(sesionDe(clave(201)), IP)).isEmpty();
 		assertThat(registro.cantidad()).isEqualTo(200);
 		assertThat(contadores.valor(ContadoresDiagnostico.SALAS_RECHAZADAS)).isEqualTo(1);
-		assertThat(registro.salaPara(sesionDe(clave(1)))).as("las que existen siguen entrando").isPresent();
+		assertThat(registro.salaPara(sesionDe(clave(1)), IP)).as("las que existen siguen entrando").isPresent();
+	}
+
+	// ---------- T-28 ----------
+
+	@Test
+	void rechazaSalaSextaDeLaMismaIp() {
+		for (int n = 1; n <= 5; n++) {
+			assertThat(registro.salaPara(sesionDe(clave(n)), IP)).as("sala %d", n).isPresent();
+		}
+
+		assertThat(registro.salaPara(sesionDe(clave(6)), IP)).as("cuentan todas las que existen").isEmpty();
+		assertThat(contadores.valor(ContadoresDiagnostico.SALAS_RECHAZADAS)).isEqualTo(1);
+		assertThat(registro.salaPara(sesionDe(clave(6)), "198.51.100.1")).as("otra IP sí puede").isPresent();
 	}
 
 	// -- fin de los tests --

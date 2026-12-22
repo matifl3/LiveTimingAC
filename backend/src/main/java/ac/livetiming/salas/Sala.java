@@ -11,13 +11,21 @@ public class Sala {
 	private final String clave;
 	private final String codigo;
 
-	Sala(String clave) {
+	/** IP del emisor (RB-19). Nunca se expone fuera del paquete. */
+	private String ipEmisor;
+
+	Sala(String clave, String ip) {
+		this.ipEmisor = ip;
 		this.clave = clave;
 		this.codigo = clave.substring(0, LARGO_CODIGO);
 	}
 
 	String clave() {
 		return clave;
+	}
+
+	String ipEmisor() {
+		return ipEmisor;
 	}
 
 	public String codigo() {

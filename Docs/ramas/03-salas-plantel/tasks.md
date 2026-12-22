@@ -20,7 +20,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RB-04, C8. *Hecho cuando:* `indexaPorClaveYPorCodigo` y `claveCompletaNoApareceEnElLog` pasan.
 - [x] **T-27** Máximo de 200 salas.
   *Cubre:* RB-03, RNF-3. *Hecho cuando:* `rechazaSalaNumeroDoscientosUno` pasa y el contador `salas_rechazadas` sube.
-- [ ] **T-28** Máximo de 5 salas por IP del emisor, contando todas las que existen.
+- [x] **T-28** Máximo de 5 salas por IP del emisor, contando todas las que existen.
   *Cubre:* RB-03, C7. *Hecho cuando:* `rechazaSalaSextaDeLaMismaIp` pasa, también con las 5 salas sin paquetes recientes, y el contador `salas_rechazadas` sube.
 - [ ] **T-29** Rechazar una clave nueva cuyo código ya existe.
   *Cubre:* RB-05. *Hecho cuando:* `rechazaClaveNuevaConCodigoExistente` pasa y el contador `codigo_duplicado` sube.
