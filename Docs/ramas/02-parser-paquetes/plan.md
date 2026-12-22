@@ -17,7 +17,7 @@
 
 ## Modelo de datos
 
-Los `record` de entrada (`PaqueteSesion`, `PaqueteTiming`, `AutoSesion`, `AutoTiming`) reproducen campo por campo la tabla «Paquetes» del protocolo. Son inmutables y no guardan estado. `null` queda como «sin dato».
+Los `record` de entrada (`PaqueteSesion`, `PaqueteTiming`, `AutoSesion`, `AutoTiming`) reproducen campo por campo la tabla «Paquetes» del protocolo. `PaqueteSesion` y `PaqueteTiming` implementan la `sealed interface Paquete`, con la cabecera común (`sala`, `emisor`, `seq`, `parte`, `partes`): es lo que devuelve el parser, y cumple C3 porque tiene dos implementaciones. Son inmutables y no guardan estado. `null` queda como «sin dato».
 
 ## Decisiones justificadas
 

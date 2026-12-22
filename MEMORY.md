@@ -17,7 +17,7 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 
 ## Pendientes
 
-- [ ] **Siguiente paso:** rama 02 `feature/parser-paquetes`, T-12 (parsear un `sesion` real): `/sdd-implements 02-parser-paquetes T-12`.
+- [ ] **Siguiente paso:** revisar y mergear el PR de la rama 02 a `developer`, tildar su criterio C15 y arrancar la rama 03 (`feature/salas-plantel`, T-22 a T-46) desde `developer`.
 - [ ] Tildar el criterio «La rama entra a `developer` por pull request (C15)» en `Docs/ramas/01-esqueleto-backend/spec.md`. Ya se cumplió con el PR #4.
 - [ ] Verificar que `main` tenga activada la protección de rama que exige PR, porque así se verifica C15.
 - [ ] Rama 10: `Docs/task.md` dice T-99 a T-104 (6 tareas), pero su `tasks.md` tiene 7. Corregir una de las dos.
@@ -40,3 +40,10 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Rama 02, T-09** (2026-12-22). Seis fixtures de una carrera de 20 autos en `backend/src/test/resources/datagramas/carrera_*.json` (`sesion` en 2 partes y `timing` en 4). La clave generada por la app se reemplazó por la clave de prueba `0123456789abcdef0123456789abcdef`, del mismo largo. Al capturar, la app escribe una clave en `config.ini` y crea `link.txt`: hay que restaurarlos después con `git checkout -- AppPython/apps/python/LiveTiming/config.ini` y `rm AppPython/apps/python/LiveTiming/link.txt`.
 - **Rama 02, T-10** (2026-12-22). 18 fixtures más: `practica_*` (tipo 0) y `qualy_*` (tipo 1), capturados con `--velocidad 4` para que traigan `ultima` y `mejor` mayores que 0, y `cambio_*` (`--cambio 6`: layout `junior` y «Piloto Nuevo» en el slot 19, dentro de `cambio_sesion_parte1.json`). Cada escenario tiene un envío completo de `sesion` (2 partes) y uno de `timing` (4 partes). Son 24 fixtures en total.
 - **Rama 02, T-11** (2026-12-22). Records `PaqueteSesion`, `PaqueteTiming`, `AutoSesion` y `AutoTiming` en `recepcion`, más la `sealed interface Paquete` con la cabecera común. Solo son primitivos los campos obligatorios (`seq`, `tipo`, `ts` e `i`); todo lo demás admite `null` («sin dato»). `PaquetesTest` comprueba por reflexión que los campos coincidan con el protocolo. `./mvnw test`: 26 tests en verde.
+- **Rama 02, T-12 a T-21** (2026-12-22). Rama completa: 149 tests en verde y un commit por tarea.
+  - `ParserPaquetes` aplica toda «Validación en el backend»: cabecera, autos, JSON estricto con Jackson 3 (`STRICT_DUPLICATE_DETECTION` y `FAIL_ON_TRAILING_TOKENS`) y largo de textos en caracteres.
+  - `LimitadorVentana`: ventana fija de 1 s y limpieza de claves vencidas cada minuto, dentro del propio limitador.
+  - `ReceptorUdp` es un `SmartLifecycle`: puerto `livetiming.udp.puerto` (9600 por defecto), 200/s por IP antes de los filtros y 60/s por (`sala`, `emisor`) después de parsear. Por ahora entrega el paquete a un destino vacío; la rama 03 lo conecta a la cola.
+  - `src/test/resources/config/application.properties` fija el puerto en 0 para todos los `@SpringBootTest` (C11).
+  - T-17 se hizo antes que T-14 porque el parser necesita los contadores.
+  - Prueba manual de T-20: con el backend real y `correr_app.py` durante 12 s, el resumen del cierre dio `recibidos=100 invalidos=0`.

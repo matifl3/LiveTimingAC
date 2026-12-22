@@ -99,9 +99,9 @@ Lo que no cumple estas reglas se descarta y se cuenta. Nunca se corrige ni se co
 
 ## Criterios de aceptación
 
-- [ ] Todas las tareas de `tasks.md` están tildadas (T-09 a T-21).
-- [ ] Pasa `cd backend && ./mvnw test`.
-- [ ] Cada regla de esta rama tiene su test con el nombre de la matriz del plan (C9), y cada caso de descarte de «Validación en el backend» tiene el suyo (C7).
-- [ ] Ningún test abre el puerto 9600: los `@SpringBootTest` usan el puerto 0 (C11).
-- [ ] No hay nada fuera de la lista «Entra en esta rama» (C3).
+- [x] Todas las tareas de `tasks.md` están tildadas (T-09 a T-21).
+- [x] Pasa `cd backend && ./mvnw test`.
+- [x] Cada regla de esta rama tiene su test con el nombre de la matriz del plan (C9), y cada caso de descarte de «Validación en el backend» tiene el suyo (C7).
+- [x] Ningún test abre el puerto 9600: los `@SpringBootTest` usan el puerto 0 (C11).
+- [x] No hay nada fuera de la lista «Entra en esta rama» (C3).
 - [ ] La rama entra a `developer` por pull request (C15).
