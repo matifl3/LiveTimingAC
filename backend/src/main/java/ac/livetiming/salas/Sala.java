@@ -1,0 +1,236 @@
+package ac.livetiming.salas;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+
+import ac.livetiming.recepcion.AutoSesion;
+import ac.livetiming.recepcion.AutoTiming;
+import ac.livetiming.recepcion.Paquete;
+import ac.livetiming.recepcion.PaqueteSesion;
+import ac.livetiming.recepcion.PaqueteTiming;
+import ac.livetiming.soporte.ContadoresDiagnostico;
+
+/**
+ * Estado de una sala. Solo lo toca el hilo escritor (C5). No es un record para que la clave no salga
+ * en un {@code toString} (C8).
+ */
+public class Sala {
+
+	static final int LARGO_CODIGO = 16;
+	static final Duration SILENCIO_DE_EMISOR = Duration.ofSeconds(5);
+
+	private final String clave;
+	private final String codigo;
+
+	/** IP del emisor (RB-19). Nunca se expone fuera del paquete. */
+	private String ipEmisor;
+
+	private final Instant creadaEn;
+
+	private final ContadoresDiagnostico contadores;
+	private final Map<Integer, Auto> plantel = new TreeMap<>();
+	/** Cabecera tal como llegó en el último sesion. */
+	private String pista;
+	private String layout;
+	private String servidor;
+	private int tipo = -1;
+	/** Último valor con dato, contra el que se decide el reinicio (RB-10). */
+	private String referenciaPista;
+	private String referenciaLayout;
+	private String referenciaServidor;
+	private Integer referenciaTipo;
+	/** Por un tipo no soportado no se aplican los timing (RB-11). */
+	private boolean pausada;
+	/** Emisor del último paquete aceptado. */
+	private String emisorActivo;
+	private Instant ultimoPaqueteEmisorEn;
+	/** Ronda de sesion: las partes de un envío comparten {@code seq - parte}. Null si no hay. */
+	private Long ultimaRonda;
+	private final Set<Integer> partesRonda = new HashSet<>();
+	private int totalPartes;
+	/** Los {@code i} que aparecieron en la ronda actual. */
+	private final Set<Integer> vistosRonda = new HashSet<>();
+
+	Sala(String clave, String ip, Instant creadaEn, ContadoresDiagnostico contadores) {
+		this.contadores = contadores;
+		this.creadaEn = creadaEn;
+		this.ipEmisor = ip;
+		this.clave = clave;
+		this.codigo = clave.substring(0, LARGO_CODIGO);
+	}
+
+	String clave() {
+		return clave;
+	}
+
+	Instant creadaEn() {
+		return creadaEn;
+	}
+
+	String ipEmisor() {
+		return ipEmisor;
+	}
+
+	/** -1 desconocido, 0 práctica, 1 qualy y 2 carrera. */
+	static boolean tipoSoportado(int tipo) {
+		return tipo >= -1 && tipo <= 2;
+	}
+
+	/** Aplica un paquete de esta sala y dice si se aceptó (RB-02). */
+	boolean aplicar(Paquete paquete, String ip, Instant ahora) {
+		boolean otroEmisor = emisorActivo != null && !paquete.emisor().equals(emisorActivo);
+		if (otroEmisor && Duration.between(ultimoPaqueteEmisorEn, ahora).compareTo(SILENCIO_DE_EMISOR) <= 0) {
+			contadores.incrementar(ContadoresDiagnostico.EMISOR_DUPLICADO);
+			return false;
+		}
+		boolean aceptado = switch (paquete) {
+			case PaqueteSesion sesion -> aplicarSesion(sesion, otroEmisor);
+			case PaqueteTiming timing -> aplicarTiming(timing, ahora, otroEmisor);
+		};
+		// Un paquete rechazado no cambia al emisor ni su hora (RB-02).
+		if (aceptado) {
+			emisorActivo = paquete.emisor();
+			ultimoPaqueteEmisorEn = ahora;
+			ipEmisor = ip;
+		}
+		return aceptado;
+	}
+
+	private boolean aplicarSesion(PaqueteSesion sesion, boolean reemplazo) {
+		int parte = sesion.parte() == null ? 0 : sesion.parte();
+		long ronda = sesion.seq() - parte;
+		if (!reemplazo && ultimaRonda != null
+				&& (ronda < ultimaRonda || ronda == ultimaRonda && partesRonda.contains(parte))) {
+			contadores.incrementar(ContadoresDiagnostico.SESION_OBSOLETOS);
+			return false;
+		}
+		if (!tipoSoportado(sesion.tipo())) {
+			pausada = true;
+			contadores.incrementar(ContadoresDiagnostico.TIPO_NO_SOPORTADO);
+			return false;
+		}
+		pausada = false;
+		if (reemplazo) {
+			reemplazarEmisor();
+		}
+		if (ultimaRonda == null || ronda != ultimaRonda) {
+			if (partesRonda.size() < totalPartes) {
+				contadores.incrementar(ContadoresDiagnostico.RONDAS_INCOMPLETAS);
+			}
+			partesRonda.clear();
+			vistosRonda.clear();
+			totalPartes = sesion.partes() == null ? 1 : sesion.partes();
+			ultimaRonda = ronda;
+			// La primera parte que llega de la ronda decide: todas repiten la cabecera (RB-08).
+			evaluarReinicio(sesion);
+		}
+		partesRonda.add(parte);
+		pista = sesion.pista();
+		layout = sesion.layout();
+		servidor = sesion.servidor();
+		tipo = sesion.tipo();
+		upsert(sesion.autos());
+		sesion.autos().forEach(a -> vistosRonda.add(a.i()));
+		// Un piloto se borra solo tras una ronda completa en la que ya no aparece (RB-09).
+		if (partesRonda.size() == totalPartes) {
+			plantel.keySet().retainAll(vistosRonda);
+		}
+		return true;
+	}
+
+	/** Se acepta si actualiza al menos un auto (RB-02). */
+	private boolean aplicarTiming(PaqueteTiming timing, Instant ahora, boolean reemplazo) {
+		if (pausada) {
+			contadores.incrementar(ContadoresDiagnostico.TIPO_NO_SOPORTADO);
+			return false;
+		}
+		// Solo reemplaza si va a quedar aceptado.
+		if (reemplazo && timing.autos().stream().anyMatch(a -> plantel.containsKey(a.i()))) {
+			reemplazarEmisor();
+		}
+		if (timing.autos().isEmpty()) {
+			contadores.incrementar(ContadoresDiagnostico.AUTO_SIN_PLANTEL);
+		}
+		boolean aplicado = false;
+		for (AutoTiming datos : timing.autos()) {
+			Auto auto = plantel.get(datos.i());
+			if (auto == null) {
+				contadores.incrementar(ContadoresDiagnostico.AUTO_SIN_PLANTEL);
+				continue;
+			}
+			if (auto.ultimoTs() != null && timing.ts() < auto.ultimoTs()) {
+				contadores.incrementar(ContadoresDiagnostico.TIMING_VIEJO);
+				continue;
+			}
+			auto.actualizar(datos, timing.ts(), ahora);
+			aplicado = true;
+		}
+		return aplicado;
+	}
+
+	/** Borra plantel, historial y cruces; conserva código y clave (RB-10). */
+	private void evaluarReinicio(PaqueteSesion sesion) {
+		String nuevoServidor = sesion.servidor() == null || sesion.servidor().isEmpty() ? null : sesion.servidor();
+		// El -1 (desconocido) no es un valor con dato.
+		Integer nuevoTipo = sesion.tipo() >= 0 ? sesion.tipo() : null;
+		if (cambio(referenciaTipo, nuevoTipo) || cambio(referenciaPista, sesion.pista()) || cambio(referenciaLayout, sesion.layout())
+				|| cambio(referenciaServidor, nuevoServidor)) {
+			plantel.clear();
+		}
+		referenciaPista = sesion.pista() != null ? sesion.pista() : referenciaPista;
+		referenciaLayout = sesion.layout() != null ? sesion.layout() : referenciaLayout;
+		referenciaServidor = nuevoServidor != null ? nuevoServidor : referenciaServidor;
+		referenciaTipo = nuevoTipo != null ? nuevoTipo : referenciaTipo;
+	}
+
+	private static boolean cambio(Object anterior, Object nuevo) {
+		return anterior != null && nuevo != null && !anterior.equals(nuevo);
+	}
+
+	/** El emisor nuevo arranca sus ts y sus rondas de cero; las vueltas se conservan (RB-06). */
+	private void reemplazarEmisor() {
+		ultimaRonda = null;
+		plantel.values().forEach(Auto::reiniciarSeguimiento);
+	}
+
+	private void upsert(List<AutoSesion> autos) {
+		for (AutoSesion datos : autos) {
+			plantel.computeIfAbsent(datos.i(), Auto::new).actualizar(datos);
+		}
+	}
+
+	/** El último 0, 1 o 2 que se recibió; -1 si nunca hubo uno (RB-12). */
+	int tipoConfirmado() {
+		return referenciaTipo == null ? -1 : referenciaTipo;
+	}
+
+	Collection<Auto> autos() {
+		return plantel.values();
+	}
+
+	List<Integer> indices() {
+		return List.copyOf(plantel.keySet());
+	}
+
+	Auto auto(int i) {
+		return plantel.get(i);
+	}
+
+	String pista() {
+		return pista;
+	}
+
+	int tipo() {
+		return tipo;
+	}
+
+	public String codigo() {
+		return codigo;
+	}
+}

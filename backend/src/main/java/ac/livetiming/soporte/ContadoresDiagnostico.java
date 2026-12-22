@@ -20,10 +20,30 @@ public class ContadoresDiagnostico {
 	public static final String AUTOS_DESCARTADOS = "autos_descartados";
 	public static final String LIMITADOS_IP = "limitados_ip";
 	public static final String LIMITADOS_EMISOR = "limitados_emisor";
+	public static final String TIMING_COLA = "timing_cola";
+	public static final String SALA_DESCONOCIDA = "sala_desconocida";
+	public static final String SALAS_RECHAZADAS = "salas_rechazadas";
+	public static final String CODIGO_DUPLICADO = "codigo_duplicado";
+	public static final String SESION_OBSOLETOS = "sesion_obsoletos";
+	public static final String TIMING_VIEJO = "timing_viejo";
+	public static final String RONDAS_INCOMPLETAS = "rondas_incompletas";
+	public static final String AUTO_SIN_PLANTEL = "auto_sin_plantel";
+	public static final String EMISOR_DUPLICADO = "emisor_duplicado";
+	public static final String TIPO_NO_SOPORTADO = "tipo_no_soportado";
+	public static final String ACEPTADOS = "aceptados";
 
 	/** Siempre aparecen en el resumen, en este orden, aunque valgan 0. */
 	private static final List<String> FIJOS = List.of(RECIBIDOS, INVALIDOS, AUTOS_DESCARTADOS, LIMITADOS_IP,
-			LIMITADOS_EMISOR);
+			LIMITADOS_EMISOR, TIMING_COLA, SALA_DESCONOCIDA,
+			SALAS_RECHAZADAS,
+			CODIGO_DUPLICADO,
+			SESION_OBSOLETOS,
+			TIMING_VIEJO,
+			RONDAS_INCOMPLETAS,
+			AUTO_SIN_PLANTEL,
+			EMISOR_DUPLICADO,
+			TIPO_NO_SOPORTADO,
+			ACEPTADOS);
 
 	private final Map<String, AtomicLong> contadores = new ConcurrentHashMap<>();
 
