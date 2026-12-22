@@ -42,6 +42,9 @@ public class Sala {
 	/** Ronda de sesion: las partes de un envío comparten {@code seq - parte}. Null si no hay. */
 	private Long ultimaRonda;
 	private final Set<Integer> partesRonda = new HashSet<>();
+	private int totalPartes;
+	/** Los {@code i} que aparecieron en la ronda actual. */
+	private final Set<Integer> vistosRonda = new HashSet<>();
 
 	Sala(String clave, String ip, Instant creadaEn, ContadoresDiagnostico contadores) {
 		this.contadores = contadores;
@@ -81,7 +84,12 @@ public class Sala {
 			return false;
 		}
 		if (!mismoEmisor || ultimaRonda == null || ronda != ultimaRonda) {
+			if (partesRonda.size() < totalPartes) {
+				contadores.incrementar(ContadoresDiagnostico.RONDAS_INCOMPLETAS);
+			}
 			partesRonda.clear();
+			vistosRonda.clear();
+			totalPartes = sesion.partes() == null ? 1 : sesion.partes();
 			ultimaRonda = ronda;
 		}
 		partesRonda.add(parte);
@@ -91,6 +99,11 @@ public class Sala {
 		servidor = sesion.servidor();
 		tipo = sesion.tipo();
 		upsert(sesion.autos());
+		sesion.autos().forEach(a -> vistosRonda.add(a.i()));
+		// Un piloto se borra solo tras una ronda completa en la que ya no aparece (RB-09).
+		if (partesRonda.size() == totalPartes) {
+			plantel.keySet().retainAll(vistosRonda);
+		}
 		return true;
 	}
 

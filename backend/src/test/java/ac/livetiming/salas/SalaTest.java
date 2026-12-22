@@ -107,6 +107,34 @@ class SalaTest {
 		assertThat(sala().indices()).containsExactly(0, 1);
 	}
 
+	// ---------- T-35 ----------
+
+	@Test
+	void borraPilotoSoloTrasRondaCompleta() {
+		aplicar(sesion(A, 1, piloto(0, "Ana"), piloto(1, "Beto"), piloto(2, "Ciro")));
+
+		aplicar(parte(A, 2, 0, 2, piloto(0, "Ana")));
+		assertThat(sala().indices()).as("falta una parte").containsExactly(0, 1, 2);
+
+		aplicar(parte(A, 3, 1, 2, piloto(2, "Ciro")));
+		assertThat(sala().indices()).containsExactly(0, 2);
+
+		aplicar(sesion(A, 4, piloto(2, "Ciro")));
+		assertThat(sala().indices()).as("un sesion sin partes es una ronda completa").containsExactly(2);
+		assertThat(contadores.valor(ContadoresDiagnostico.RONDAS_INCOMPLETAS)).isZero();
+	}
+
+	@Test
+	void rondaIncompletaNoBorra() {
+		aplicar(sesion(A, 1, piloto(0, "Ana"), piloto(1, "Beto")));
+		aplicar(parte(A, 2, 0, 2, piloto(0, "Ana")));
+
+		aplicar(parte(A, 4, 0, 2, piloto(0, "Ana")));
+
+		assertThat(sala().indices()).containsExactly(0, 1);
+		assertThat(contadores.valor(ContadoresDiagnostico.RONDAS_INCOMPLETAS)).isEqualTo(1);
+	}
+
 	// -- fin de los tests --
 
 	private boolean aplicar(Paquete paquete) {
