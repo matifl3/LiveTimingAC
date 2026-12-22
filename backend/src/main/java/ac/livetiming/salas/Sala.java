@@ -39,6 +39,10 @@ public class Sala {
 	private String layout;
 	private String servidor;
 	private int tipo = -1;
+	/** Último valor con dato, contra el que se decide el reinicio (RB-10). */
+	private String referenciaPista;
+	private String referenciaLayout;
+	private String referenciaServidor;
 	/** Emisor del último paquete aceptado. */
 	private String emisorActivo;
 	private Instant ultimoPaqueteEmisorEn;
@@ -107,6 +111,8 @@ public class Sala {
 			vistosRonda.clear();
 			totalPartes = sesion.partes() == null ? 1 : sesion.partes();
 			ultimaRonda = ronda;
+			// La primera parte que llega de la ronda decide: todas repiten la cabecera (RB-08).
+			evaluarReinicio(sesion);
 		}
 		partesRonda.add(parte);
 		pista = sesion.pista();
@@ -143,6 +149,22 @@ public class Sala {
 			aplicado = true;
 		}
 		return aplicado;
+	}
+
+	/** Borra plantel, historial y cruces; conserva código y clave (RB-10). */
+	private void evaluarReinicio(PaqueteSesion sesion) {
+		String nuevoServidor = sesion.servidor() == null || sesion.servidor().isEmpty() ? null : sesion.servidor();
+		if (cambio(referenciaPista, sesion.pista()) || cambio(referenciaLayout, sesion.layout())
+				|| cambio(referenciaServidor, nuevoServidor)) {
+			plantel.clear();
+		}
+		referenciaPista = sesion.pista() != null ? sesion.pista() : referenciaPista;
+		referenciaLayout = sesion.layout() != null ? sesion.layout() : referenciaLayout;
+		referenciaServidor = nuevoServidor != null ? nuevoServidor : referenciaServidor;
+	}
+
+	private static boolean cambio(Object anterior, Object nuevo) {
+		return anterior != null && nuevo != null && !anterior.equals(nuevo);
 	}
 
 	/** El emisor nuevo arranca sus ts y sus rondas de cero; las vueltas se conservan (RB-06). */

@@ -252,7 +252,45 @@ class SalaTest {
 		assertThat(sala().auto(1).vueltas()).hasSize(1);
 	}
 
+	// ---------- T-40 ----------
+
+	@Test
+	void reiniciaPorCambioDePista() {
+		assertThat(reinicia(conCabecera("monza", "", 2, ""), conCabecera("imola", "", 2, ""))).isTrue();
+		assertThat(sala().pista()).isEqualTo("imola");
+	}
+
+	@Test
+	void reiniciaPorCambioDeLayout() {
+		assertThat(reinicia(conCabecera("monza", "", 2, ""), conCabecera("monza", "junior", 2, ""))).isTrue();
+	}
+
+	@Test
+	void reiniciaPorCambioDeServidor() {
+		assertThat(reinicia(conCabecera("monza", "", 2, "uno"), conCabecera("monza", "", 2, "dos"))).isTrue();
+	}
+
 	// -- fin de los tests --
+
+	private record Cabecera(String pista, String layout, int tipo, String servidor) {
+	}
+
+	private static Cabecera conCabecera(String pista, String layout, int tipo, String servidor) {
+		return new Cabecera(pista, layout, tipo, servidor);
+	}
+
+	/**
+	 * Manda las cabeceras en orden, cada una como parte 0 de 2 con un piloto distinto. Sin reinicio,
+	 * los pilotos anteriores siguen en el plantel.
+	 */
+	private boolean reinicia(Cabecera... cabeceras) {
+		for (int k = 0; k < cabeceras.length; k++) {
+			Cabecera c = cabeceras[k];
+			assertThat(aplicar(new PaqueteSesion(CLAVE, A, 10L * (k + 1), 0, 2, c.pista(), c.layout(), c.tipo(),
+					c.servidor(), List.of(piloto(k, "P" + k))))).isTrue();
+		}
+		return sala().indices().equals(List.of(cabeceras.length - 1));
+	}
 
 	/** El historial lo llenan las ramas 5 y 6; acá se carga a mano. */
 	private void cargarHistorial(int i) {

@@ -44,7 +44,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RB-06. *Hecho cuando:* `descartaEmisorNuevoSiElActivoEnvioHace5Segundos` y `unPaqueteRechazadoNoRenuevaAlEmisor` pasan y el contador `emisor_duplicado` sube.
 - [x] **T-39** Reemplazar al emisor callado: borrar los `ts` y los cruces, y conservar las vueltas.
   *Cubre:* RB-06. *Hecho cuando:* `reemplazaEmisorCallado`, `unTimingTambienReemplazaAlEmisorCallado` y `reemplazoBorraTsYCrucesPeroConservaVueltas` (con vueltas y cruces cargados por el test) pasan.
-- [ ] **T-40** Reinicio de sala por cambio de pista, layout o servidor.
+- [x] **T-40** Reinicio de sala por cambio de pista, layout o servidor.
   *Cubre:* RB-10. *Hecho cuando:* `reiniciaPorCambioDePista`, `reiniciaPorCambioDeLayout` y `reiniciaPorCambioDeServidor` pasan.
 - [ ] **T-41** Reinicio por cambio de `tipo`, comparando contra el último valor con dato, y los casos que no reinician.
   *Cubre:* RB-10. *Hecho cuando:* `reiniciaPorCambioDeTipoEntreValidos`, `reiniciaAunquePasePorMenosUnoOServidorVacio`, `noReiniciaDeMenosUnoATipoReal` y `noReiniciaDeServidorVacioAServidor` pasan.
