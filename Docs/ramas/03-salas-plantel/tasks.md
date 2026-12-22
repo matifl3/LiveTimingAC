@@ -52,7 +52,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RB-08, RB-10. *Hecho cuando:* `reinicioSeEvaluaConLaPrimeraParteDeLaRonda` y `reinicioConservaCodigoYClave` pasan.
 - [x] **T-43** Rechazar `tipo` de 3 a 6 y fuera de -1 a 6, y dejar de aplicar los `timing` de esa sala.
   *Cubre:* RB-11. *Hecho cuando:* `rechazaTipoTresASeis`, `rechazaTipoFueraDeRango` y `tipoNoSoportadoPausaLosTiming` pasan y el contador `tipo_no_soportado` sube.
-- [ ] **T-44** Guardar la IP del último paquete aceptado y no exponerla.
+- [x] **T-44** Guardar la IP del último paquete aceptado y no exponerla.
   *Cubre:* RB-19. *Hecho cuando:* `guardaLaIpDelUltimoPaqueteAceptado` pasa.
 - [ ] **T-45** Que `ProcesadorPaquetes` devuelva si aceptó o rechazó cada paquete.
   *Cubre:* RB-02, RNF-8. *Hecho cuando:* `informaAceptadoORechazado` pasa (aceptado: un `sesion` válido y un `timing` que actualiza un auto; rechazado: código duplicado y un `timing` sin autos aplicables) y el contador `aceptados` sube solo en los aceptados.

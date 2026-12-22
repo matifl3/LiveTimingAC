@@ -96,6 +96,7 @@ public class Sala {
 		if (aceptado) {
 			emisorActivo = paquete.emisor();
 			ultimoPaqueteEmisorEn = ahora;
+			ipEmisor = ip;
 		}
 		return aceptado;
 	}

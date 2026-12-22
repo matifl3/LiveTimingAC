@@ -363,6 +363,22 @@ class SalaTest {
 		assertThat(aplicar(timing(A, 2000, en(0, 0.9)))).isTrue();
 	}
 
+	// ---------- T-44 ----------
+
+	@Test
+	void guardaLaIpDelUltimoPaqueteAceptado() {
+		aplicar(sesion(A, 1, piloto(0, "Ana")));
+		assertThat(sala().ipEmisor()).isEqualTo("203.0.113.7");
+
+		registro.aplicar(new PaqueteRecibido(sesion(A, 2, piloto(0, "Ana")),
+				new InetSocketAddress("198.51.100.1", 40000)));
+		assertThat(sala().ipEmisor()).isEqualTo("198.51.100.1");
+
+		registro.aplicar(new PaqueteRecibido(sesion(A, 1, piloto(0, "Ana")),
+				new InetSocketAddress("192.0.2.9", 40000)));
+		assertThat(sala().ipEmisor()).as("un rechazado no la cambia").isEqualTo("198.51.100.1");
+	}
+
 	// -- fin de los tests --
 
 	private record Cabecera(String pista, String layout, int tipo, String servidor) {
