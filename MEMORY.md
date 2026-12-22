@@ -17,7 +17,7 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 
 ## Pendientes
 
-- [ ] **Siguiente paso:** arrancar la rama 04 (`feature/clasificador`, T-47 a T-50) desde `developer`, ya actualizado con el PR #9.
+- [ ] **Siguiente paso:** implementar la rama 04 desde T-47 en `feature/clasificador`, ya creada y con la clarificación commiteada (sin subir).
 - [ ] Decidir si un `sesion` válido atrasado, anterior a uno de tipo 3 a 6, puede reactivar la sala. Hoy la reactiva hasta el siguiente `sesion` (5 s como máximo), y cumple la letra de RB-07 y RB-11.
 - [ ] Rama 07: sumar a `Sala` el campo `version` del plan, que todavía no existe.
 - [ ] Un error del hilo escritor se loguea pero no suma ningún contador (C7).
@@ -60,3 +60,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - Un `timing` con `autos: []` se rechaza y se cuenta como `auto_sin_plantel`; la spec no define su contador.
 - **Validación de la rama 03** (2026-12-22). Se agregó `ReceptorASalasTest`, que prueba receptor → hilo escritor → sala con un datagrama real. 205 tests en verde.
 - **Cierre de la rama 03** (2026-12-22). Integrada a `developer` con el PR #9 (C15).
+- **Clarificación de la rama 04** (2026-12-22). Resueltos los 24 puntos de la revisión QA en RB-12, el plan y las tareas de la rama 04, y RB-14 (rama 06). Decididos por el usuario: un desconectado sin nombre se muestra al final con el último que tuvo; un -1 pasajero mantiene el último tipo confirmado; los desconectados llevan número de posición.
