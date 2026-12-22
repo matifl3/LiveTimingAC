@@ -8,7 +8,7 @@
 
 Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hecho cuando». Los comandos de backend se corren en `backend/`, los de frontend en `frontend/` y los de Python en `AppPython/`.
 
-- [ ] **T-22** Crear `Evento` (`sealed`) con `PaqueteRecibido` (paquete y dirección de origen) y `Tick`.
+- [x] **T-22** Crear `Evento` (`sealed`) con `PaqueteRecibido` (paquete y dirección de origen) y `Tick`.
   *Cubre:* RB-03, C3. *Hecho cuando:* un test con `switch` sobre `Evento` compila sin rama `default`.
 - [ ] **T-23** `ProcesadorPaquetes`: cola acotada de 10 000 y hilo escritor, con el procesamiento de un evento separado en un método que los tests llaman directo.
   *Cubre:* RB-03, C5. *Hecho cuando:* un test procesa tres eventos en orden sin arrancar el hilo.
