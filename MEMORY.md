@@ -17,7 +17,7 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 
 ## Pendientes
 
-- [ ] **Siguiente paso:** revisar y mergear el PR de la rama 03 a `developer`, tildar su criterio C15 y arrancar la rama 04 (`feature/clasificador`, T-47 a T-50).
+- [ ] **Siguiente paso:** arrancar la rama 04 (`feature/clasificador`, T-47 a T-50) desde `developer`, ya actualizado con el PR #9.
 - [ ] Decidir si un `sesion` válido atrasado, anterior a uno de tipo 3 a 6, puede reactivar la sala. Hoy la reactiva hasta el siguiente `sesion` (5 s como máximo), y cumple la letra de RB-07 y RB-11.
 - [ ] Rama 07: sumar a `Sala` el campo `version` del plan, que todavía no existe.
 - [ ] Un error del hilo escritor se loguea pero no suma ningún contador (C7).
@@ -59,3 +59,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Rama 03, T-26 a T-46** (2026-12-22). Rama completa, con un commit por tarea: índice por clave y código, límites (200 salas, 5 por IP, código duplicado, 12 h), plantel, rondas de `sesion`, emisor, reinicio, tipos no soportados y receptor conectado al hilo escritor. `./mvnw clean test`: 204 tests en verde. Prueba manual de T-46: `recibidos=100 aceptados=100 invalidos=0`.
 - Un `timing` con `autos: []` se rechaza y se cuenta como `auto_sin_plantel`; la spec no define su contador.
 - **Validación de la rama 03** (2026-12-22). Se agregó `ReceptorASalasTest`, que prueba receptor → hilo escritor → sala con un datagrama real. 205 tests en verde.
+- **Cierre de la rama 03** (2026-12-22). Integrada a `developer` con el PR #9 (C15).
