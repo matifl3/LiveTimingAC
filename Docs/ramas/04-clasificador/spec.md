@@ -8,7 +8,7 @@
 
 ## Objetivo
 
-Ordenar los autos de una sala según el tipo de sesión y decidir qué se oculta o se muestra atenuado.
+Ordenar los autos de una sala según el tipo de sesión y decidir qué se oculta y con qué número, nombre y estado se muestra cada uno.
 
 ## Entra en esta rama
 
