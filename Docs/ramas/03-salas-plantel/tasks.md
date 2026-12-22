@@ -12,7 +12,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RB-03, C3. *Hecho cuando:* un test con `switch` sobre `Evento` compila sin rama `default`.
 - [x] **T-23** `ProcesadorPaquetes`: cola acotada de 10 000 y hilo escritor, con el procesamiento de un evento separado en un método que los tests llaman directo.
   *Cubre:* RB-03, C5. *Hecho cuando:* un test procesa tres eventos en orden sin arrancar el hilo.
-- [ ] **T-24** Descartar `timing` con la cola al 80 % y nunca descartar `sesion` ni comandos.
+- [x] **T-24** Descartar `timing` con la cola al 80 % y nunca descartar `sesion` ni comandos.
   *Cubre:* RB-03, RNF-8. *Hecho cuando:* `descartaTimingConLaColaAl80PorCiento` y `nuncaDescartaSesionNiComandos` pasan y el contador `timing_cola` sube.
 - [ ] **T-25** `Sala` y `RegistroSalas`: crear la sala con un `sesion` válido de una clave nueva. El código son los primeros 16 caracteres.
   *Cubre:* RF-1, RB-03, RB-04, C7. *Hecho cuando:* `creaSalaSoloConSesionDeClaveNueva` y `ignoraTimingDeClaveDesconocida` pasan y el contador `sala_desconocida` sube.

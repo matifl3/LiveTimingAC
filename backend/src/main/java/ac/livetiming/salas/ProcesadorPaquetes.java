@@ -7,26 +7,39 @@ import java.util.function.Consumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import ac.livetiming.recepcion.PaqueteTiming;
+import ac.livetiming.soporte.ContadoresDiagnostico;
+
 /**
  * Único hilo escritor (RB-03, C5, D1): consume una sola cola de eventos, de a uno y en orden.
- * Si la cola está llena, quien encola espera. Todavía no está conectado al receptor.
+ * Con la cola al 80 % se descartan los {@code timing}; el resto nunca se descarta y, si la cola está llena,
+ * quien encola espera. Todavía no está conectado al receptor.
  */
 public class ProcesadorPaquetes {
 
 	static final int CAPACIDAD = 10_000;
+	/** El 80 % de la capacidad. */
+	static final int TOPE_TIMING = CAPACIDAD * 8 / 10;
 
 	private static final Logger LOG = LoggerFactory.getLogger(ProcesadorPaquetes.class);
 
 	private final BlockingQueue<Evento> cola = new ArrayBlockingQueue<>(CAPACIDAD);
+	private final ContadoresDiagnostico contadores;
 	private final Consumer<Evento> aplicar;
 	private volatile Thread hilo;
 
-	ProcesadorPaquetes(Consumer<Evento> aplicar) {
+	ProcesadorPaquetes(ContadoresDiagnostico contadores, Consumer<Evento> aplicar) {
+		this.contadores = contadores;
 		this.aplicar = aplicar;
 	}
 
-	/** Deja el evento en la cola. Lo pueden llamar varios hilos. */
+	/** Deja el evento en la cola, salvo un {@code timing} con la cola al 80 %. Lo pueden llamar varios hilos. */
 	public void encolar(Evento evento) {
+		if (cola.size() >= TOPE_TIMING && evento instanceof PaqueteRecibido recibido
+				&& recibido.paquete() instanceof PaqueteTiming) {
+			contadores.incrementar(ContadoresDiagnostico.TIMING_COLA);
+			return;
+		}
 		try {
 			cola.put(evento);
 		} catch (InterruptedException e) {
