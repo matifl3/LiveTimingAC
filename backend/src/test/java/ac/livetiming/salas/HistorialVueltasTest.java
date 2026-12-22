@@ -153,6 +153,55 @@ class HistorialVueltasTest {
 				.containsExactly(tuple(2, null, tsSalto), tuple(3, null, tsSalto), tuple(4, 94_000, tsSalto));
 	}
 
+	// ---------- T-55 ----------
+
+	@Test
+	void bajaAisladaSeIgnora() {
+		timing(4, 95_000);
+		timing(5, 94_000);
+		timing(0, 80_000);
+		timing(5, 94_000);
+		timing(null, null);
+
+		assertThat(auto.historial().vueltasContadas()).isEqualTo(5);
+		assertThat(auto.historial().ultimaContada()).as("la ultima del dato suelto no cuenta").isEqualTo(94_000);
+		assertThat(auto.vueltas()).extracting(Vuelta::numero).containsExactly(5);
+	}
+
+	@Test
+	void bajaConfirmadaReiniciaHistorialYCruces() {
+		timing(4, 95_000);
+		timing(5, 94_000);
+		auto.cruces()[0] = 500L;
+		timing(0, 0);
+		timing(null, null);
+		assertThat(auto.vueltas()).hasSize(1);
+		timing(1, 0);
+
+		assertThat(auto.vueltas()).isEmpty();
+		assertThat(auto.cruces()).containsOnlyNulls();
+		assertThat(auto.historial().vueltasContadas()).as("el segundo timing es la línea base").isEqualTo(1);
+		timing(2, 90_000);
+		assertThat(auto.vueltas()).extracting(Vuelta::numero, Vuelta::tiempo).containsExactly(tuple(2, 90_000));
+	}
+
+	@Test
+	void guardaComoMaximo200Vueltas() {
+		timing(0, 0);
+		for (int vuelta = 1; vuelta <= 201; vuelta++) {
+			timing(vuelta, 90_000 + vuelta);
+		}
+		assertThat(auto.vueltas()).hasSize(200);
+		assertThat(auto.vueltas().get(0).numero()).as("se borra la más vieja").isEqualTo(2);
+
+		// Un salto enorme no puede trabar al hilo escritor.
+		timing(Integer.MAX_VALUE, 80_000);
+
+		assertThat(auto.vueltas()).hasSize(200);
+		assertThat(auto.vueltas().get(199).numero()).isEqualTo(Integer.MAX_VALUE);
+		assertThat(auto.vueltas().get(0).numero()).isEqualTo(Integer.MAX_VALUE - 199);
+	}
+
 	// ---------- ayudas ----------
 
 	private long timing(Integer vueltas, Integer ultima) {

@@ -8,6 +8,7 @@ import java.util.List;
 /** Las vueltas de un auto (RB-13). Solo lo toca el hilo escritor (C5). */
 class HistorialVueltas {
 
+	static final int MAXIMO = 200;
 	/** Cuánto se esperan entre sí las dos señales de una vuelta. */
 	private static final Duration ESPERA = Duration.ofSeconds(2);
 
@@ -22,9 +23,28 @@ class HistorialVueltas {
 	/** Cambio de {@code ultima} que todavía no se usó, y cuándo llegó; null si no hay. */
 	private Integer ultimaNueva;
 	private Instant ultimaNuevaEn;
+	/** El último {@code vueltas} con dato fue menor que el contado. */
+	private boolean bajaSinConfirmar;
 
-	/** Procesa un timing del auto. Un null es sin dato y un {@code ultima} 0, sin tiempo. */
-	void aplicar(Integer numero, Integer ultima, long ts, Instant ahora) {
+	/**
+	 * Procesa un timing del auto. Un null es sin dato y un {@code ultima} 0, sin tiempo. Devuelve true si
+	 * una baja confirmada reinició el historial, para que el auto borre sus cruces.
+	 */
+	boolean aplicar(Integer numero, Integer ultima, long ts, Instant ahora) {
+		boolean reiniciado = false;
+		if (numero != null && vueltasContadas != null) {
+			if (numero >= vueltasContadas) {
+				bajaSinConfirmar = false;
+			} else if (bajaSinConfirmar) {
+				// Dos seguidos menores: se empieza de nuevo y este timing es la línea base.
+				reiniciar();
+				reiniciado = true;
+			} else {
+				// Puede ser un dato suelto: se ignora entero hasta ver el siguiente.
+				bajaSinConfirmar = true;
+				return false;
+			}
+		}
 		boolean cambio = ultima != null && ultima > 0 && !ultima.equals(ultimaContada);
 		if (cambio) {
 			ultimaContada = ultima;
@@ -32,7 +52,7 @@ class HistorialVueltas {
 		// Hasta la línea base solo se toman las referencias.
 		if (vueltasContadas == null) {
 			vueltasContadas = numero;
-			return;
+			return reiniciado;
 		}
 		if (cambio) {
 			ultimaNueva = ultima;
@@ -45,24 +65,34 @@ class HistorialVueltas {
 			}
 			// La que seguía pendiente ya no puede tener tiempo.
 			if (pendiente != null) {
-				vueltas.add(pendiente);
+				agregar(pendiente);
 			}
 			// Las intermedias de un salto se registran sin tiempo.
-			for (int intermedia = vueltasContadas + 1; intermedia < numero; intermedia++) {
-				vueltas.add(new Vuelta(intermedia, null, ts));
+			// Solo las que entran en el tope: un salto enorme no traba al hilo escritor.
+			for (int intermedia = Math.max(vueltasContadas + 1, numero - MAXIMO + 1); intermedia < numero; intermedia++) {
+				agregar(new Vuelta(intermedia, null, ts));
 			}
 			vueltasContadas = numero;
 			pendiente = new Vuelta(numero, null, ts);
 			pendienteDesde = ahora;
 		}
 		if (pendiente != null && ultimaNueva != null) {
-			vueltas.add(new Vuelta(pendiente.numero(), ultimaNueva, pendiente.ts()));
+			agregar(new Vuelta(pendiente.numero(), ultimaNueva, pendiente.ts()));
 			pendiente = null;
 			ultimaNueva = null;
 		} else if (pendiente != null && Duration.between(pendienteDesde, ahora).compareTo(ESPERA) >= 0) {
 			// Sin ultima nueva no se repite la anterior: la vuelta queda sin tiempo (C7).
-			vueltas.add(pendiente);
+			agregar(pendiente);
 			pendiente = null;
+		}
+		return reiniciado;
+	}
+
+	/** Al pasar el tope se borra la más vieja. */
+	private void agregar(Vuelta vuelta) {
+		vueltas.add(vuelta);
+		if (vueltas.size() > MAXIMO) {
+			vueltas.remove(0);
 		}
 	}
 
@@ -73,6 +103,7 @@ class HistorialVueltas {
 		ultimaContada = null;
 		pendiente = null;
 		ultimaNueva = null;
+		bajaSinConfirmar = false;
 	}
 
 	List<Vuelta> vueltas() {

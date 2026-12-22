@@ -55,7 +55,9 @@ class Auto {
 		ultimoTs = ts;
 		ultimoTiming = datos;
 		actualizadoEn = ahora;
-		historial.aplicar(datos.vueltas(), datos.ultima(), ts, ahora);
+		if (historial.aplicar(datos.vueltas(), datos.ultima(), ts, ahora)) {
+			borrarCruces();
+		}
 		Integer mejor = datos.mejor();
 		if (mejor != null && mejor > 0 && !mejor.equals(ultimoMejor)) {
 			ultimoMejor = mejor;
