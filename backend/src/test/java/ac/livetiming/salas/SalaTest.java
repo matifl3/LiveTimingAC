@@ -217,6 +217,41 @@ class SalaTest {
 		assertThat(aplicar(sesion(B, 1, piloto(0, "Beto")))).isTrue();
 	}
 
+	// ---------- T-39 ----------
+
+	@Test
+	void reemplazaEmisorCallado() {
+		aplicar(sesion(A, 50, piloto(0, "Ana")));
+		reloj.avanzar(Duration.ofSeconds(5).plusMillis(1));
+
+		assertThat(aplicar(sesion(B, 1, piloto(0, "Ana")))).as("su seq arranca de nuevo").isTrue();
+		assertThat(aplicar(sesion(A, 51, piloto(0, "Ana")))).as("ahora el duplicado es A").isFalse();
+	}
+
+	@Test
+	void unTimingTambienReemplazaAlEmisorCallado() {
+		aplicar(sesion(A, 1, piloto(0, "Ana")));
+		aplicar(timing(A, 90_000, en(0, 0.5)));
+		reloj.avanzar(Duration.ofSeconds(6));
+
+		assertThat(aplicar(timing(B, 100, en(0, 0.1)))).as("el ts de B arranca de nuevo").isTrue();
+		assertThat(aplicar(timing(A, 90_500, en(0, 0.6)))).isFalse();
+	}
+
+	@Test
+	void reemplazoBorraTsYCrucesPeroConservaVueltas() {
+		aplicar(sesion(A, 1, piloto(0, "Ana"), piloto(1, "Beto")));
+		aplicar(timing(A, 90_000, en(0, 0.5), en(1, 0.4)));
+		cargarHistorial(1);
+		reloj.avanzar(Duration.ofSeconds(6));
+
+		aplicar(timing(B, 100, en(0, 0.1)));
+
+		assertThat(sala().auto(1).ultimoTs()).isNull();
+		assertThat(sala().auto(1).cruces()).containsOnlyNulls();
+		assertThat(sala().auto(1).vueltas()).hasSize(1);
+	}
+
 	// -- fin de los tests --
 
 	/** El historial lo llenan las ramas 5 y 6; acá se carga a mano. */

@@ -53,6 +53,11 @@ class Auto {
 		actualizadoEn = ahora;
 	}
 
+	void reiniciarSeguimiento() {
+		ultimoTs = null;
+		borrarCruces();
+	}
+
 	void borrarCruces() {
 		Arrays.fill(cruces, null);
 		Arrays.fill(crucesAnteriores, null);

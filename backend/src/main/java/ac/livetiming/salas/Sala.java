@@ -77,8 +77,8 @@ public class Sala {
 			return false;
 		}
 		boolean aceptado = switch (paquete) {
-			case PaqueteSesion sesion -> aplicarSesion(sesion);
-			case PaqueteTiming timing -> aplicarTiming(timing, ahora);
+			case PaqueteSesion sesion -> aplicarSesion(sesion, otroEmisor);
+			case PaqueteTiming timing -> aplicarTiming(timing, ahora, otroEmisor);
 		};
 		// Un paquete rechazado no cambia al emisor ni su hora (RB-02).
 		if (aceptado) {
@@ -88,16 +88,18 @@ public class Sala {
 		return aceptado;
 	}
 
-	private boolean aplicarSesion(PaqueteSesion sesion) {
+	private boolean aplicarSesion(PaqueteSesion sesion, boolean reemplazo) {
 		int parte = sesion.parte() == null ? 0 : sesion.parte();
 		long ronda = sesion.seq() - parte;
-		boolean mismoEmisor = sesion.emisor().equals(emisorActivo);
-		if (mismoEmisor && ultimaRonda != null
+		if (!reemplazo && ultimaRonda != null
 				&& (ronda < ultimaRonda || ronda == ultimaRonda && partesRonda.contains(parte))) {
 			contadores.incrementar(ContadoresDiagnostico.SESION_OBSOLETOS);
 			return false;
 		}
-		if (!mismoEmisor || ultimaRonda == null || ronda != ultimaRonda) {
+		if (reemplazo) {
+			reemplazarEmisor();
+		}
+		if (ultimaRonda == null || ronda != ultimaRonda) {
 			if (partesRonda.size() < totalPartes) {
 				contadores.incrementar(ContadoresDiagnostico.RONDAS_INCOMPLETAS);
 			}
@@ -121,7 +123,11 @@ public class Sala {
 	}
 
 	/** Se acepta si actualiza al menos un auto (RB-02). */
-	private boolean aplicarTiming(PaqueteTiming timing, Instant ahora) {
+	private boolean aplicarTiming(PaqueteTiming timing, Instant ahora, boolean reemplazo) {
+		// Solo reemplaza si va a quedar aceptado.
+		if (reemplazo && timing.autos().stream().anyMatch(a -> plantel.containsKey(a.i()))) {
+			reemplazarEmisor();
+		}
 		boolean aplicado = false;
 		for (AutoTiming datos : timing.autos()) {
 			Auto auto = plantel.get(datos.i());
@@ -137,6 +143,12 @@ public class Sala {
 			aplicado = true;
 		}
 		return aplicado;
+	}
+
+	/** El emisor nuevo arranca sus ts y sus rondas de cero; las vueltas se conservan (RB-06). */
+	private void reemplazarEmisor() {
+		ultimaRonda = null;
+		plantel.values().forEach(Auto::reiniciarSeguimiento);
 	}
 
 	private void upsert(List<AutoSesion> autos) {
