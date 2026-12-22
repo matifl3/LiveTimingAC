@@ -8,6 +8,7 @@ import java.util.Set;
 import java.util.TreeMap;
 
 import ac.livetiming.recepcion.AutoSesion;
+import ac.livetiming.recepcion.AutoTiming;
 import ac.livetiming.recepcion.Paquete;
 import ac.livetiming.recepcion.PaqueteSesion;
 import ac.livetiming.recepcion.PaqueteTiming;
@@ -66,7 +67,7 @@ public class Sala {
 	boolean aplicar(Paquete paquete, String ip, Instant ahora) {
 		return switch (paquete) {
 			case PaqueteSesion sesion -> aplicarSesion(sesion);
-			case PaqueteTiming timing -> false;
+			case PaqueteTiming timing -> aplicarTiming(timing, ahora);
 		};
 	}
 
@@ -91,6 +92,27 @@ public class Sala {
 		tipo = sesion.tipo();
 		upsert(sesion.autos());
 		return true;
+	}
+
+	/** Se acepta si actualiza al menos un auto (RB-02). */
+	private boolean aplicarTiming(PaqueteTiming timing, Instant ahora) {
+		boolean aplicado = false;
+		for (AutoTiming datos : timing.autos()) {
+			Auto auto = plantel.get(datos.i());
+			if (auto == null) {
+				continue;
+			}
+			if (auto.ultimoTs() != null && timing.ts() < auto.ultimoTs()) {
+				contadores.incrementar(ContadoresDiagnostico.TIMING_VIEJO);
+				continue;
+			}
+			auto.actualizar(datos, timing.ts(), ahora);
+			aplicado = true;
+		}
+		if (aplicado) {
+			emisorActivo = timing.emisor();
+		}
+		return aplicado;
 	}
 
 	private void upsert(List<AutoSesion> autos) {

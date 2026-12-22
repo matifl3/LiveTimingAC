@@ -30,7 +30,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RB-09. *Hecho cuando:* `upsertPorIndice` pasa.
 - [x] **T-32** Descartar el `sesion` de una ronda anterior y la parte repetida, aceptando las partes de una ronda en cualquier orden.
   *Cubre:* RB-07. *Hecho cuando:* `descartaSesionConSeqMenorOIgual` y `aceptaLaParteCeroDespuesDeLaUno` pasan y el contador `sesion_obsoletos` sube.
-- [ ] **T-33** Descartar por auto el `timing` con `ts` menor y aplicar el de `ts` igual.
+- [x] **T-33** Descartar por auto el `timing` con `ts` menor y aplicar el de `ts` igual.
   *Cubre:* RB-07, C7. *Hecho cuando:* `descartaTimingMasViejoPorAuto` y `toleraDesordenChicoConMismoTs` pasan y el contador `timing_viejo` sube.
 - [ ] **T-34** Aplicar cada parte al llegar, sin esperar a las demás.
   *Cubre:* RB-08. *Hecho cuando:* `aplicaCadaParteAlLlegar` pasa con la parte 1 llegando antes que la 0.

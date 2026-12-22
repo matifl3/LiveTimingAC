@@ -68,6 +68,32 @@ class SalaTest {
 		assertThat(contadores.valor(ContadoresDiagnostico.SESION_OBSOLETOS)).isEqualTo(1);
 	}
 
+	// ---------- T-33 ----------
+
+	@Test
+	void descartaTimingMasViejoPorAuto() {
+		aplicar(sesion(A, 1, piloto(0, "Ana"), piloto(1, "Beto")));
+		aplicar(timing(A, 2000, en(0, 0.5)));
+
+		assertThat(aplicar(timing(A, 1500, en(0, 0.1), en(1, 0.2)))).as("el auto 1 sí se actualiza").isTrue();
+
+		assertThat(sala().auto(0).ultimoTiming().spline()).isEqualTo(0.5);
+		assertThat(sala().auto(1).ultimoTiming().spline()).isEqualTo(0.2);
+		assertThat(contadores.valor(ContadoresDiagnostico.TIMING_VIEJO)).isEqualTo(1);
+		assertThat(aplicar(timing(A, 1000, en(0, 0.1)))).as("ningún auto aplicado").isFalse();
+	}
+
+	@Test
+	void toleraDesordenChicoConMismoTs() {
+		aplicar(sesion(A, 1, piloto(0, "Ana")));
+		aplicar(timing(A, 2000, en(0, 0.5)));
+
+		assertThat(aplicar(timing(A, 2000, en(0, 0.6)))).isTrue();
+
+		assertThat(sala().auto(0).ultimoTiming().spline()).isEqualTo(0.6);
+		assertThat(contadores.valor(ContadoresDiagnostico.TIMING_VIEJO)).isZero();
+	}
+
 	// -- fin de los tests --
 
 	private boolean aplicar(Paquete paquete) {
