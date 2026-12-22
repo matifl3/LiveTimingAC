@@ -148,7 +148,57 @@ class SalaTest {
 		assertThat(contadores.valor(ContadoresDiagnostico.AUTO_SIN_PLANTEL)).isEqualTo(2);
 	}
 
+	// ---------- T-37 ----------
+
+	@Test
+	void cambioDePilotoReiniciaHistorialDelAuto() {
+		aplicar(sesion(A, 1, piloto(0, "Ana"), piloto(1, "Beto")));
+		cargarHistorial(0);
+		cargarHistorial(1);
+
+		aplicar(sesion(A, 2, piloto(0, "Otro"), piloto(1, "Beto")));
+
+		assertThat(sala().auto(0).vueltas()).isEmpty();
+		assertThat(sala().auto(0).cruces()).containsOnlyNulls();
+		assertThat(sala().auto(1).vueltas()).hasSize(1);
+	}
+
+	@Test
+	void nombreVacioConservaElHistorial() {
+		aplicar(sesion(A, 1, piloto(0, "Ana")));
+		cargarHistorial(0);
+
+		aplicar(sesion(A, 2, piloto(0, "")));
+		aplicar(sesion(A, 3, piloto(0, null)));
+		aplicar(sesion(A, 4, piloto(0, "Ana")));
+		assertThat(sala().auto(0).vueltas()).hasSize(1);
+
+		aplicar(sesion(A, 5, piloto(0, "")));
+		aplicar(sesion(A, 6, piloto(0, "Otro")));
+		assertThat(sala().auto(0).vueltas()).as("se compara con el último nombre que tuvo").isEmpty();
+	}
+
+	@Test
+	void unNullPisaElDatoAnterior() {
+		aplicar(sesion(A, 1, piloto(0, "Ana")));
+		aplicar(timing(A, 1000, en(0, 0.5)));
+
+		aplicar(cabecera(A, 2, null, "", 2, "", new AutoSesion(0, null, null, null)));
+		aplicar(timing(A, 1500, new AutoTiming(0, null, null, null, null, null, null, null, null, null, null, null,
+				null)));
+
+		assertThat(sala().pista()).isNull();
+		assertThat(sala().auto(0).piloto()).isNull();
+		assertThat(sala().auto(0).ultimoTiming().spline()).isNull();
+	}
+
 	// -- fin de los tests --
+
+	/** El historial lo llenan las ramas 5 y 6; acá se carga a mano. */
+	private void cargarHistorial(int i) {
+		sala().auto(i).vueltas().add(new Vuelta(1, 90_000, 1000));
+		sala().auto(i).cruces()[0] = 500L;
+	}
 
 	private boolean aplicar(Paquete paquete) {
 		return registro.aplicar(new PaqueteRecibido(paquete, ORIGEN));

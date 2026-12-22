@@ -38,7 +38,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RB-09, RNF-8. *Hecho cuando:* `borraPilotoSoloTrasRondaCompleta` y `rondaIncompletaNoBorra` pasan y el contador `rondas_incompletas` sube.
 - [x] **T-36** Ignorar `timing` de un auto que no está en el plantel.
   *Cubre:* RB-09, C7. *Hecho cuando:* `ignoraTimingDeAutoFueraDelPlantel` pasa y el contador `auto_sin_plantel` sube.
-- [ ] **T-37** Si en un `i` aparece otro `piloto`, reiniciar el historial de ese auto; un nombre vacío o `null` no cuenta.
+- [x] **T-37** Si en un `i` aparece otro `piloto`, reiniciar el historial de ese auto; un nombre vacío o `null` no cuenta.
   *Cubre:* RB-09, C7. *Hecho cuando:* `cambioDePilotoReiniciaHistorialDelAuto`, `nombreVacioConservaElHistorial` y `unNullPisaElDatoAnterior` pasan.
 - [ ] **T-38** Emisor activo: descartar al emisor nuevo si el activo tuvo un paquete aceptado hace 5 s o menos.
   *Cubre:* RB-06. *Hecho cuando:* `descartaEmisorNuevoSiElActivoEnvioHace5Segundos` y `unPaqueteRechazadoNoRenuevaAlEmisor` pasan y el contador `emisor_duplicado` sube.
