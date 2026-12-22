@@ -8,12 +8,14 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
 
 import ac.livetiming.recepcion.Paquete;
 import ac.livetiming.recepcion.PaqueteSesion;
 import ac.livetiming.soporte.ContadoresDiagnostico;
 
 /** Las salas en memoria (RB-03, RB-04). Solo las crea y las busca el hilo escritor (C5). */
+@Component
 public class RegistroSalas {
 
 	static final int MAXIMO_SALAS = 200;

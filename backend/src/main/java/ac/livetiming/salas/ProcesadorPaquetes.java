@@ -6,6 +6,9 @@ import java.util.function.Predicate;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.SmartLifecycle;
+import org.springframework.stereotype.Component;
 
 import ac.livetiming.recepcion.PaqueteTiming;
 import ac.livetiming.soporte.ContadoresDiagnostico;
@@ -13,9 +16,10 @@ import ac.livetiming.soporte.ContadoresDiagnostico;
 /**
  * Único hilo escritor (RB-03, C5, D1): consume una sola cola de eventos, de a uno y en orden.
  * Con la cola al 80 % se descartan los {@code timing}; el resto nunca se descarta y, si la cola está llena,
- * quien encola espera. Todavía no está conectado al receptor.
+ * quien encola espera.
  */
-public class ProcesadorPaquetes {
+@Component
+public class ProcesadorPaquetes implements SmartLifecycle {
 
 	static final int CAPACIDAD = 10_000;
 	/** El 80 % de la capacidad. */
@@ -28,6 +32,7 @@ public class ProcesadorPaquetes {
 	private final Predicate<Evento> aplicar;
 	private volatile Thread hilo;
 
+	@Autowired
 	public ProcesadorPaquetes(ContadoresDiagnostico contadores, RegistroSalas registro) {
 		this(contadores, evento -> switch (evento) {
 			case PaqueteRecibido recibido -> registro.aplicar(recibido);
@@ -71,14 +76,16 @@ public class ProcesadorPaquetes {
 		}
 	}
 
-	public void iniciar() {
+	@Override
+	public void start() {
 		hilo = new Thread(this::consumir, "hilo-escritor");
 		hilo.setDaemon(true);
 		hilo.start();
 	}
 
 	/** Interrumpe el hilo y lo espera. Lo que quede en la cola se pierde, como las salas al apagar. */
-	public void detener() {
+	@Override
+	public void stop() {
 		Thread actual = hilo;
 		if (actual == null) {
 			return;
@@ -92,7 +99,14 @@ public class ProcesadorPaquetes {
 		hilo = null;
 	}
 
-	boolean estaCorriendo() {
+	/** Arranca antes que el receptor y se detiene después. */
+	@Override
+	public int getPhase() {
+		return SmartLifecycle.DEFAULT_PHASE - 1;
+	}
+
+	@Override
+	public boolean isRunning() {
 		return hilo != null && hilo.isAlive();
 	}
 

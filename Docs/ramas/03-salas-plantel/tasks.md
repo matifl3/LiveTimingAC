@@ -56,5 +56,5 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RB-19. *Hecho cuando:* `guardaLaIpDelUltimoPaqueteAceptado` pasa.
 - [x] **T-45** Que `ProcesadorPaquetes` devuelva si aceptó o rechazó cada paquete.
   *Cubre:* RB-02, RNF-8. *Hecho cuando:* `informaAceptadoORechazado` pasa (aceptado: un `sesion` válido y un `timing` que actualiza un auto; rechazado: código duplicado y un `timing` sin autos aplicables) y el contador `aceptados` sube solo en los aceptados.
-- [ ] **T-46** Conectar `ReceptorUdp` con la cola (con la dirección de origen) y arrancar el hilo escritor.
+- [x] **T-46** Conectar `ReceptorUdp` con la cola (con la dirección de origen) y arrancar el hilo escritor.
   *Cubre:* RF-1, RB-03, RB-19. *Hecho cuando:* con `correr_app.py` corriendo, el log muestra «sala creada» con el código (nunca la clave) y, al cerrar, el resumen tiene `aceptados` mayor que 0.

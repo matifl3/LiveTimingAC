@@ -64,16 +64,16 @@ class ProcesadorPaquetesTest {
 		procesador.encolar(timing(2));
 		procesador.encolar(timing(3));
 
-		procesador.iniciar();
+		procesador.start();
 		try {
 			assertThat(listos.await(5, TimeUnit.SECONDS)).isTrue();
 		} finally {
-			procesador.detener();
+			procesador.stop();
 		}
 
 		assertThat(aplicados).containsExactly(timing(1), timing(2), timing(3));
 		assertThat(hilos).containsOnly("hilo-escritor");
-		assertThat(procesador.estaCorriendo()).isFalse();
+		assertThat(procesador.isRunning()).isFalse();
 	}
 
 	@Test
@@ -86,14 +86,14 @@ class ProcesadorPaquetesTest {
 			segundo.countDown();
 			return true;
 		});
-		procesador.iniciar();
+		procesador.start();
 		try {
 			procesador.encolar(new Tick());
 			procesador.encolar(timing(1));
 
 			assertThat(segundo.await(5, TimeUnit.SECONDS)).isTrue();
 		} finally {
-			procesador.detener();
+			procesador.stop();
 		}
 	}
 
@@ -133,11 +133,11 @@ class ProcesadorPaquetesTest {
 		llenar(procesador, procesador.lugaresLibres());
 		Thread productor = new Thread(() -> procesador.encolar(sesion));
 		productor.start();
-		procesador.iniciar();
+		procesador.start();
 		try {
 			assertThat(aplicada.await(5, TimeUnit.SECONDS)).isTrue();
 		} finally {
-			procesador.detener();
+			procesador.stop();
 			productor.join(5_000);
 		}
 		assertThat(contadores.valor(ContadoresDiagnostico.TIMING_COLA)).isZero();

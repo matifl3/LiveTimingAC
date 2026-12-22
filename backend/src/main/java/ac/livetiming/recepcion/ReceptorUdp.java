@@ -3,13 +3,12 @@ package ac.livetiming.recepcion;
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
-import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.SocketException;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.util.Optional;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,13 +17,15 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.SmartLifecycle;
 import org.springframework.stereotype.Component;
 
+import ac.livetiming.salas.PaqueteRecibido;
+import ac.livetiming.salas.ProcesadorPaquetes;
 import ac.livetiming.soporte.ContadoresDiagnostico;
 
 /**
  * Receptor UDP (RB-01): un hilo propio con un {@link DatagramSocket} (D2). Por cada datagrama, en este
  * orden: lo cuenta, aplica el límite por IP, descarta el de 2048 bytes (truncado) y lo que no empieza con
- * {@code {}, entrega el texto al parser y, si es válido, aplica el límite por emisor. No toca las salas: en esta rama el paquete no va a ningún lado,
- * y la rama 3 lo conecta a la cola de eventos.
+ * {@code {}, entrega el texto al parser y, si es válido, aplica el límite por emisor. No toca las salas: deja el paquete en la
+ * cola del hilo escritor.
  */
 @Component
 public class ReceptorUdp implements SmartLifecycle {
@@ -39,7 +40,7 @@ public class ReceptorUdp implements SmartLifecycle {
 	private final int puerto;
 	private final ParserPaquetes parser;
 	private final ContadoresDiagnostico contadores;
-	private final Consumer<Paquete> destino;
+	private final BiConsumer<Paquete, InetSocketAddress> destino;
 	private final LimitadorVentana limitePorIp;
 	/** Clave: sala y emisor, porque varios pilotos pueden compartir la IP pública. */
 	private final LimitadorVentana limitePorEmisor;
@@ -49,13 +50,13 @@ public class ReceptorUdp implements SmartLifecycle {
 
 	@Autowired
 	public ReceptorUdp(@Value("${livetiming.udp.puerto:" + PUERTO_POR_DEFECTO + "}") int puerto,
-			ParserPaquetes parser, ContadoresDiagnostico contadores, Clock reloj) {
-		this(puerto, parser, contadores, reloj, paquete -> {
-		});
+			ParserPaquetes parser, ContadoresDiagnostico contadores, Clock reloj, ProcesadorPaquetes procesador) {
+		this(puerto, parser, contadores, reloj,
+				(paquete, origen) -> procesador.encolar(new PaqueteRecibido(paquete, origen)));
 	}
 
 	ReceptorUdp(int puerto, ParserPaquetes parser, ContadoresDiagnostico contadores, Clock reloj,
-			Consumer<Paquete> destino) {
+			BiConsumer<Paquete, InetSocketAddress> destino) {
 		this.puerto = puerto;
 		this.parser = parser;
 		this.contadores = contadores;
@@ -113,7 +114,8 @@ public class ReceptorUdp implements SmartLifecycle {
 			try {
 				datagrama.setLength(buffer.length);
 				abierto.receive(datagrama);
-				procesar(datagrama.getData(), datagrama.getLength(), datagrama.getAddress());
+				procesar(datagrama.getData(), datagrama.getLength(),
+						(InetSocketAddress) datagrama.getSocketAddress());
 			} catch (IOException e) {
 				if (!abierto.isClosed()) {
 					LOG.warn("Error al leer del socket UDP: {}", e.toString());
@@ -123,10 +125,10 @@ public class ReceptorUdp implements SmartLifecycle {
 	}
 
 	/** Procesa un datagrama. Un error se cuenta como inválido y nunca corta el hilo. */
-	void procesar(byte[] datos, int largo, InetAddress origen) {
+	void procesar(byte[] datos, int largo, InetSocketAddress origen) {
 		try {
 			contadores.incrementar(ContadoresDiagnostico.RECIBIDOS);
-			if (!limitePorIp.permitir(origen.getHostAddress())) {
+			if (!limitePorIp.permitir(origen.getAddress().getHostAddress())) {
 				contadores.incrementar(ContadoresDiagnostico.LIMITADOS_IP);
 				return;
 			}
@@ -142,7 +144,7 @@ public class ReceptorUdp implements SmartLifecycle {
 				contadores.incrementar(ContadoresDiagnostico.LIMITADOS_EMISOR);
 				return;
 			}
-			destino.accept(paquete.get());
+			destino.accept(paquete.get(), origen);
 		} catch (RuntimeException e) {
 			contadores.incrementar(ContadoresDiagnostico.INVALIDOS);
 			LOG.warn("Error al procesar un datagrama de {}: {}", origen, e.toString());
