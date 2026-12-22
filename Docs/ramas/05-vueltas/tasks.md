@@ -8,7 +8,7 @@
 
 Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hecho cuando». Los comandos de backend se corren en `backend/`, los de frontend en `frontend/` y los de Python en `AppPython/`.
 
-- [ ] **T-51** `HistorialVueltas`, conectado al `timing` de cada auto: línea base sin registrar vuelta; `null` y `ultima` 0 no la cambian; un cambio de piloto la reinicia.
+- [x] **T-51** `HistorialVueltas`, conectado al `timing` de cada auto: línea base sin registrar vuelta; `null` y `ultima` 0 no la cambian; un cambio de piloto la reinicia.
   *Cubre:* RB-13. *Hecho cuando:* `primerTimingEsLineaBase`, `datoNuloOCeroNoCambiaLaReferencia` y `cambioDePilotoReiniciaLaLineaBase` pasan.
 - [ ] **T-52** Registrar una vuelta cuando sube `vueltas` y cambia `ultima`, en cualquier orden; una `ultima` anterior vale solo 2 s.
   *Cubre:* RB-13. *Hecho cuando:* `registraVueltaCuandoSubeVueltasYCambiaUltima`, `aceptaElOrdenInversoDeLasDosSenales` y `descartaUltimaSinSubidaPasados2Segundos` pasan con `RelojFalso`.

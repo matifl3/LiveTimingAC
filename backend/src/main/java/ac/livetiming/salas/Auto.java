@@ -1,7 +1,6 @@
 package ac.livetiming.salas;
 
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -19,8 +18,8 @@ class Auto {
 	private String equipo;
 	/** Último piloto no vacío, para saber si cambió (RB-09). */
 	private String ultimoNombre;
-	/** Historial y cruces: los llenan las ramas 5 y 6. */
-	private final List<Vuelta> vueltas = new ArrayList<>();
+	private final HistorialVueltas historial = new HistorialVueltas();
+	/** Los cruces los llena la rama 6. */
 	private final Long[] cruces = new Long[MINI_SECTORES];
 	private final Long[] crucesAnteriores = new Long[MINI_SECTORES];
 	/** {@code ts} del último timing aplicado; null si todavía no hubo (RB-07). */
@@ -41,7 +40,7 @@ class Auto {
 		piloto = datos.piloto();
 		if (piloto != null && !piloto.isEmpty()) {
 			if (ultimoNombre != null && !ultimoNombre.equals(piloto)) {
-				vueltas.clear();
+				historial.reiniciar();
 				borrarCruces();
 				ultimoMejor = null;
 				horaDelMejor = null;
@@ -56,6 +55,7 @@ class Auto {
 		ultimoTs = ts;
 		ultimoTiming = datos;
 		actualizadoEn = ahora;
+		historial.aplicar(datos.vueltas(), datos.ultima());
 		Integer mejor = datos.mejor();
 		if (mejor != null && mejor > 0 && !mejor.equals(ultimoMejor)) {
 			ultimoMejor = mejor;
@@ -74,7 +74,11 @@ class Auto {
 	}
 
 	List<Vuelta> vueltas() {
-		return vueltas;
+		return historial.vueltas();
+	}
+
+	HistorialVueltas historial() {
+		return historial;
 	}
 
 	Long[] cruces() {
