@@ -24,7 +24,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* PU, RNF-9, C7. *Hecho cuando:* pasan `descartaAutoFueraDeRangoSinTirarElPaquete` (y el resto de los autos se conserva), `exigeEnterosSinDecimales`, `descartaIRepetidoConservandoElPrimero`, `descartaPaqueteSiSeDescartanTodosLosAutos`, `aceptaAutosVacio`, `cuentaLosCaracteresDespuesDeDecodificar` y `cuentaAutosDescartados`.
 - [ ] **T-16** Rechazar lo que no empieza con `{` o no es JSON válido (incluido el texto después del objeto y las claves repetidas), e ignorar los campos desconocidos.
   *Cubre:* RB-01, C7. *Hecho cuando:* pasan `descartaLoQueNoEmpiezaConLlave`, `descartaJsonConBasuraOClavesRepetidas` e `ignoraCamposDesconocidos`.
-- [ ] **T-17** Crear `ContadoresDiagnostico`, con contadores atómicos por nombre y un método que arma el resumen.
+- [x] **T-17** Crear `ContadoresDiagnostico`, con contadores atómicos por nombre y un método que arma el resumen.
   *Cubre:* RNF-8, C7. *Hecho cuando:* un test incrementa dos contadores y el resumen muestra los dos valores.
 - [ ] **T-18** Crear `LimitadorVentana` con una ventana fija de 1 s por clave.
   *Cubre:* RB-01, RNF-9. *Hecho cuando:* pasa `limitaADoscientosPaquetesPorSegundoPorIp`: con tope 200, el paquete 201 del mismo segundo se rechaza y, adelantando `RelojFalso` 1 s, vuelve a aceptarse.
