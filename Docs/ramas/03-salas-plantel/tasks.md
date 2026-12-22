@@ -16,7 +16,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RB-03, RNF-8. *Hecho cuando:* `descartaTimingConLaColaAl80PorCiento` y `nuncaDescartaSesionNiComandos` pasan y el contador `timing_cola` sube.
 - [x] **T-25** `Sala` y `RegistroSalas`: crear la sala con un `sesion` válido de una clave nueva. El código son los primeros 16 caracteres.
   *Cubre:* RF-1, RB-03, RB-04, C7. *Hecho cuando:* `creaSalaSoloConSesionDeClaveNueva` y `ignoraTimingDeClaveDesconocida` pasan y el contador `sala_desconocida` sube.
-- [ ] **T-26** Indexar por clave y por código, y que el log use solo el código.
+- [x] **T-26** Indexar por clave y por código, y que el log use solo el código.
   *Cubre:* RB-04, C8. *Hecho cuando:* `indexaPorClaveYPorCodigo` y `claveCompletaNoApareceEnElLog` pasan.
 - [ ] **T-27** Máximo de 200 salas.
   *Cubre:* RB-03, RNF-3. *Hecho cuando:* `rechazaSalaNumeroDoscientosUno` pasa y el contador `salas_rechazadas` sube.

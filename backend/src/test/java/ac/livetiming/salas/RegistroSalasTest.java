@@ -5,12 +5,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 
 import ac.livetiming.recepcion.PaqueteSesion;
 import ac.livetiming.recepcion.PaqueteTiming;
 import ac.livetiming.soporte.ContadoresDiagnostico;
 
 /** T-25: creación de salas (RF-1, RB-03, RB-04). */
+@ExtendWith(OutputCaptureExtension.class)
 class RegistroSalasTest {
 
 	private static final String CLAVE = "0123456789abcdeffedcba9876543210";
@@ -40,6 +44,27 @@ class RegistroSalasTest {
 		assertThat(contadores.valor(ContadoresDiagnostico.SALA_DESCONOCIDA)).isEqualTo(1);
 		assertThat(contadores.resumen()).contains("sala_desconocida=1");
 	}
+
+	// ---------- T-26 ----------
+
+	@Test
+	void indexaPorClaveYPorCodigo() {
+		Sala sala = registro.salaPara(sesion(1)).orElseThrow();
+
+		assertThat(registro.porClave(CLAVE)).containsSame(sala);
+		assertThat(registro.porCodigo("0123456789abcdef")).containsSame(sala);
+		assertThat(registro.porCodigo("ffffffffffffffff")).isEmpty();
+	}
+
+	@Test
+	void claveCompletaNoApareceEnElLog(CapturedOutput salida) {
+		registro.salaPara(sesion(1));
+
+		assertThat(salida.getAll()).contains("Sala creada: 0123456789abcdef").doesNotContain(CLAVE)
+				.doesNotContain("fedcba9876543210");
+	}
+
+	// -- fin de los tests --
 
 	private static PaqueteSesion sesion(long seq) {
 		return new PaqueteSesion(CLAVE, "e1e48c61", seq, null, null, "monza", "", 2, "", List.of());
