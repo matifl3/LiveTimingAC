@@ -1,0 +1,32 @@
+# Verificaciones de cada pull request (constitución, C12: nada entra en rojo).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [developer, main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: ./mvnw -B clean test
+        working-directory: backend
+
+  app-python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python AppPython/tests/check_py33.py
