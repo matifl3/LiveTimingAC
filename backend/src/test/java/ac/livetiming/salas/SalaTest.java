@@ -44,6 +44,30 @@ class SalaTest {
 		assertThat(sala().tipo()).isEqualTo(2);
 	}
 
+	// ---------- T-32 ----------
+
+	@Test
+	void descartaSesionConSeqMenorOIgual() {
+		aplicar(sesion(A, 5, piloto(0, "Ana")));
+
+		assertThat(aplicar(sesion(A, 5, piloto(0, "Repetido")))).isFalse();
+		assertThat(aplicar(sesion(A, 4, piloto(0, "Viejo")))).isFalse();
+
+		assertThat(sala().auto(0).piloto()).isEqualTo("Ana");
+		assertThat(contadores.valor(ContadoresDiagnostico.SESION_OBSOLETOS)).isEqualTo(2);
+		assertThat(aplicar(sesion(A, 6, piloto(0, "Beto")))).isTrue();
+	}
+
+	@Test
+	void aceptaLaParteCeroDespuesDeLaUno() {
+		assertThat(aplicar(parte(A, 11, 1, 2, piloto(1, "Beto")))).isTrue();
+		assertThat(aplicar(parte(A, 10, 0, 2, piloto(0, "Ana")))).isTrue();
+
+		assertThat(sala().indices()).containsExactly(0, 1);
+		assertThat(aplicar(parte(A, 10, 0, 2, piloto(0, "Ana")))).as("parte ya aplicada").isFalse();
+		assertThat(contadores.valor(ContadoresDiagnostico.SESION_OBSOLETOS)).isEqualTo(1);
+	}
+
 	// -- fin de los tests --
 
 	private boolean aplicar(Paquete paquete) {

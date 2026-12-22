@@ -1,8 +1,10 @@
 package ac.livetiming.salas;
 
 import java.time.Instant;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 import ac.livetiming.recepcion.AutoSesion;
@@ -34,6 +36,11 @@ public class Sala {
 	private String layout;
 	private String servidor;
 	private int tipo = -1;
+	/** Emisor del último paquete aceptado. */
+	private String emisorActivo;
+	/** Ronda de sesion: las partes de un envío comparten {@code seq - parte}. Null si no hay. */
+	private Long ultimaRonda;
+	private final Set<Integer> partesRonda = new HashSet<>();
 
 	Sala(String clave, String ip, Instant creadaEn, ContadoresDiagnostico contadores) {
 		this.contadores = contadores;
@@ -64,6 +71,20 @@ public class Sala {
 	}
 
 	private boolean aplicarSesion(PaqueteSesion sesion) {
+		int parte = sesion.parte() == null ? 0 : sesion.parte();
+		long ronda = sesion.seq() - parte;
+		boolean mismoEmisor = sesion.emisor().equals(emisorActivo);
+		if (mismoEmisor && ultimaRonda != null
+				&& (ronda < ultimaRonda || ronda == ultimaRonda && partesRonda.contains(parte))) {
+			contadores.incrementar(ContadoresDiagnostico.SESION_OBSOLETOS);
+			return false;
+		}
+		if (!mismoEmisor || ultimaRonda == null || ronda != ultimaRonda) {
+			partesRonda.clear();
+			ultimaRonda = ronda;
+		}
+		partesRonda.add(parte);
+		emisorActivo = sesion.emisor();
 		pista = sesion.pista();
 		layout = sesion.layout();
 		servidor = sesion.servidor();
