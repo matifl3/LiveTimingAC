@@ -94,6 +94,19 @@ class SalaTest {
 		assertThat(contadores.valor(ContadoresDiagnostico.TIMING_VIEJO)).isZero();
 	}
 
+	// ---------- T-34 ----------
+
+	@Test
+	void aplicaCadaParteAlLlegar() {
+		aplicar(parte(A, 11, 1, 2, piloto(1, "Beto")));
+
+		assertThat(sala().indices()).as("sin esperar a la parte 0").containsExactly(1);
+		assertThat(aplicar(timing(A, 1000, en(1, 0.3)))).isTrue();
+
+		aplicar(parte(A, 10, 0, 2, piloto(0, "Ana")));
+		assertThat(sala().indices()).containsExactly(0, 1);
+	}
+
 	// -- fin de los tests --
 
 	private boolean aplicar(Paquete paquete) {
