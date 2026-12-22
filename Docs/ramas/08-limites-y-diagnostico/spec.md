@@ -12,6 +12,7 @@ Cerrar los límites de abuso del backend y el diagnóstico por contadores.
 
 ## Entra en esta rama
 
+- Ventana de 1 minuto en `LimitadorVentana` (la rama 2 deja solo la de 1 s).
 - Límite de 60 pedidos por minuto por IP en REST, con 429.
 - IP del navegador detrás del proxy.
 - Máximo de 3 espectadores STOMP por sala.

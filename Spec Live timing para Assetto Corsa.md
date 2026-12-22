@@ -107,12 +107,13 @@ La app lee a todos los autos con el módulo `ac` y manda los datos por UDP al ba
 3. Validar que los acks vengan del backend: misma IP y puerto configurados, formato JSON con `t` igual a `ack`, y `seq` que la app ya haya enviado. Cualquier otro se descarta.
 4. Entregar con `diagnostico=0` y el host real.
 5. Alargar el código del link a 16 caracteres.
+6. Validar la clave `sala` al arrancar: si no tiene exactamente 32 caracteres `0-9a-f` en minúscula (por ejemplo, porque falló `os.urandom` y se usó el respaldo de `aleatorio_hex`, o porque se cargó a mano en `config.ini`), generar una nueva y avisarlo en el log. Si no, el backend la rechaza siempre y el piloto ve «Sin conexión» sin saber por qué.
 
 En V2 la app además lee el campo `pin` del ack y lo muestra en la ventana.
 
 ## Protocolo UDP
 
-Cada datagrama es un objeto JSON ASCII de hasta 1200 bytes, sin conexión ni garantía de entrega.
+Cada datagrama es un objeto JSON ASCII de hasta 1200 bytes (el `max_bytes` de la app), sin conexión ni garantía de entrega.
 
 **Campos comunes**
 
@@ -120,9 +121,9 @@ Cada datagrama es un objeto JSON ASCII de hasta 1200 bytes, sin conexión ni gar
 | --- | --- |
 | `t` | Tipo de paquete: `sesion`, `timing` o `ack` |
 | `sala` | Clave de la sala, 128 bits en hexadecimal (32 caracteres) |
-| `emisor` | Id aleatorio generado en cada arranque de la app |
-| `seq` | Contador que sube de a 1 por datagrama |
-| `parte`, `partes` | Cuando el paquete se parte: parte actual (desde 0) y total. Cada parte lleva su propio `seq` (consecutivo dentro del mismo envío) y los campos de cabecera compartidos |
+| `emisor` | Id aleatorio generado en cada arranque de la app: 8 caracteres hexadecimales en minúscula |
+| `seq` | Contador que arranca en 1 y sube de a 1 por datagrama |
+| `parte`, `partes` | Solo cuando el paquete se parte en 2 o más datagramas: parte actual (desde 0) y total. Cada parte lleva su propio `seq` (consecutivo dentro del mismo envío) y los campos de cabecera compartidos |
 
 **Paquetes**
 
@@ -142,13 +143,42 @@ Cada datagrama es un objeto JSON ASCII de hasta 1200 bytes, sin conexión ni gar
 - El link público usa solo los primeros 16 caracteres de la clave (el código); la clave completa nunca sale del backend.
 - Rangos válidos: `i` de 0 a 63; `spline` de 0 a 1; `vel`, `vueltas` y los tiempos mayores o iguales a 0 (o `null`); `piloto`, `auto`, `equipo`, `pista`, `layout` y `servidor` hasta 64 caracteres. Un auto con un campo fuera de rango se descarta, no el paquete entero.
 
+**Validación en el backend**
+
+Lo que no cumple estas reglas se descarta y se cuenta. Nunca se corrige ni se completa (C7).
+
+- **Datagrama.** Se procesa solo si su primer byte es `{`, sin espacios ni BOM antes, y si mide menos de 2048 bytes. Uno de 2048 bytes llenó el buffer y se considera truncado. Se aceptan los que superan 1200 bytes, por si la app tiene un `max_bytes` mayor. El JSON tiene que ser válido, sin texto después del objeto y sin claves repetidas. Los campos desconocidos se ignoran.
+- **Cabecera.** Si falla, se descarta el paquete entero y se cuenta como inválido.
+  - `t`: `sesion` o `timing`. `ack` o cualquier otro valor es inválido.
+  - `sala`: exactamente 32 caracteres `0-9a-f`, en minúscula.
+  - `emisor`: exactamente 8 caracteres `0-9a-f`, en minúscula.
+  - `seq`: entero de 1 a 2^63 − 1.
+  - `parte` y `partes`: vienen las dos o ninguna. `partes` va de 2 a 64 y `parte` de 0 a `partes − 1`.
+  - `sesion`: `pista`, `layout` y `servidor` son texto de hasta 64 caracteres o `null`. `tipo` es un entero; el rango -1 a 6 lo controla la regla «Tipos no soportados», no el parser. `autos` es un arreglo.
+  - `timing`: `ts` es un entero mayor o igual a 0 y `autos` es un arreglo.
+  - Un campo de cabecera ausente, o con otro tipo de dato, hace inválido el paquete.
+- **Autos.** Si falla, se descarta solo ese auto y se cuenta en `autos_descartados`.
+  - `i` es obligatorio: un entero de 0 a 63, nunca `null`.
+  - Los demás campos pueden faltar o venir en `null`, y ambas cosas significan «sin dato». Si vienen, deben cumplir esto:
+    - `piloto`, `auto` y `equipo`: texto de hasta 64 caracteres.
+    - `pos`, `posVivo` y `vueltas`: enteros mayores o iguales a 0.
+    - `actual`, `ultima` y `mejor`: enteros mayores o iguales a 0.
+    - `spline`: número de 0 a 1.
+    - `vel`: número mayor o igual a 0.
+    - `x` y `z`: cualquier número.
+    - `boxes` y `conectado`: booleanos.
+  - «Entero» quiere decir un número JSON sin parte decimal ni exponente: `3.0` no cuenta como entero.
+  - Si un `i` se repite dentro del mismo paquete, se conserva el primero y se descartan los siguientes.
+  - Si el paquete traía autos y se descartaron todos, se descarta el paquete entero como inválido, para que una parte vacía no borre pilotos. Un `autos: []` enviado así por la app es válido.
+- **Textos.** El largo se cuenta en caracteres, después de decodificar los escapes `\uXXXX`.
+
 ## Reglas del backend
 
 El backend Spring Boot recibe los datagramas, mantiene una sala en memoria por cada clave y publica una foto inmutable de cada sala cada 250 ms (solo si hubo cambios).
 
 | Pieza | Regla |
 | --- | --- |
-| Receptor UDP | Escucha en el puerto 9600 con un buffer de 2048 bytes. Descarta lo que no empieza con `{` y limita a 100 paquetes por segundo por IP antes de parsear; una vez parseado, limita a 30 por segundo por emisor, porque varios pilotos pueden compartir la IP pública. Exige `t`, `sala`, `emisor` y `seq` con el formato y los rangos del protocolo. |
+| Receptor UDP | Escucha en el puerto 9600 (configurable) con un buffer de 2048 bytes. Limita a 200 paquetes por segundo por IP antes de cualquier filtro, y cuenta todo lo que llega de esa IP. Después descarta lo que no empieza con `{`. Una vez parseado, limita a 60 paquetes por segundo por emisor, con el par (`sala`, `emisor`) como clave, porque varios pilotos pueden compartir la IP pública y una app con 64 autos manda unos 33 datagramas en el segundo del latido de `sesion`. Los límites usan una ventana fija de 1 s: en el borde entre dos ventanas pueden pasar hasta el doble, y eso se acepta. Valida cabecera y autos según «Validación en el backend». El propio limitador borra las claves vencidas cuando pasó 1 minuto desde la última limpieza. Si no puede abrir el puerto, el backend no arranca y lo dice en el log. Un error al procesar un datagrama se cuenta como inválido y el hilo sigue. Al cerrarse, el receptor cierra el socket y escribe el resumen de contadores en el log. |
 | Acks | Un componente aparte solo envía acks: el hilo escritor le pide uno después de aceptar un paquete. Un paquete válido pero rechazado (límite de salas, tipo no soportado, código duplicado, `timing` de una clave desconocida) no recibe ack y se cuenta. |
 | Salas | Se crean solo con un `sesion` válido de una clave desconocida, hasta 200 salas en total y 5 salas activas por IP del emisor. Un `timing` con clave desconocida se ignora. Un único hilo escritor modifica el estado y recibe todo por una sola cola de eventos de 10 000 lugares: paquetes y comandos internos, como la baja de una sala vencida. Con la cola al 80 % se descartan los `timing`; los `sesion` y los comandos internos siguen entrando y nunca se descartan. Una sala vive como máximo 12 horas seguidas; después se cierra y se recrea con el siguiente `sesion`. |
 | Índices | Por clave completa (lo usa el hilo escritor) y por código (lo leen los espectadores, a través del mapa de fotos). Son mapas concurrentes del JDK que solo escribe el hilo escritor. Los contadores de límites (por IP, por emisor, PIN, espectadores) son estructuras atómicas del JDK, hechas a mano y sin librerías. Las salas solo las modifica el hilo escritor. La clave completa nunca se expone ni se escribe entera en el log. |
@@ -222,7 +252,7 @@ El objetivo es menos de 1 s de latencia entre la pista y el navegador, sobre un 
 | Red | VPS con IP pública y UDP 9600 abierto. Un PaaS que solo expone HTTP no sirve. |
 | HTTPS | Caddy o nginx delante, con `wss` para el WebSocket. El mismo dominio sirve el frontend compilado como archivos estáticos y reenvía `/api` y `/ws` al backend, así que no hay CORS. |
 | Versiones | Java 21, Spring Boot 4.x (la versión estable más nueva que ofrezca Spring Initializr), empaquetado como jar, y la versión LTS vigente de Angular. |
-| Diagnóstico | Contadores en el log, con un resumen cada 60 s: recibidos, inválidos, sala desconocida, `sesion` obsoletos por `seq`, limitados por IP y por emisor, salas rechazadas por límite, códigos duplicados, emisores duplicados, tipos no soportados, rondas incompletas y, en V2, intentos de PIN fallidos. Sin librerías de métricas. |
+| Diagnóstico | Contadores en el log, con un resumen cada 60 s: recibidos, inválidos, autos descartados, sala desconocida, `sesion` obsoletos por `seq`, limitados por IP y por emisor, salas rechazadas por límite, códigos duplicados, emisores duplicados, tipos no soportados, rondas incompletas y, en V2, intentos de PIN fallidos. Sin librerías de métricas. |
 | Seguridad | La clave viaja sin cifrar por UDP: quien capture el tráfico podría inyectar datos a esa sala. Quien tiene el link conoce los primeros 16 caracteres de la clave (64 de 128 bits). Ambos son riesgos aceptados por ahora. La sala finalizada conserva su código 10 minutos, lo que limita que otro lo ocupe. El endpoint público limita pedidos por IP y la clave completa nunca sale al navegador. |
 
 ## Fuera de alcance
@@ -257,4 +287,4 @@ Estas dieciséis decisiones están cerradas.
 13. **El tiempo restante queda para V2.** La cabecera del MVP muestra pista, tipo de sesión y estado de la sala; el protocolo y la app de Python no cambian.
 14. **Los pilotos desconectados se muestran atenuados al final de la tabla,** con el estado “desconectado”, en vez de desaparecer.
 15. **Al terminar la sesión la sala queda finalizada 10 minutos** con el último estado visible. El backend no sabe cuándo termina la sesión: se considera finalizada cuando pasan 2 minutos sin paquetes.
-16. **Los valores de los límites quedan fijados** en las reglas del backend (100 paquetes por segundo por IP, 30 por emisor, 5 salas por IP, 200 salas, 60 pedidos por minuto por IP en REST), para poder probarlos.
+16. **Los valores de los límites quedan fijados** en las reglas del backend (200 paquetes por segundo por IP, 60 por emisor, 5 salas por IP, 200 salas, 60 pedidos por minuto por IP en REST), para poder probarlos.

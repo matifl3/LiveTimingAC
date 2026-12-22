@@ -22,6 +22,7 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - [ ] Verificar que `main` tenga activada la protección de rama que exige PR, porque así se verifica C15.
 - [ ] Rama 10: `Docs/task.md` dice T-99 a T-104 (6 tareas), pero su `tasks.md` tiene 7. Corregir una de las dos.
 - [ ] Correr alguna vez los tests con un JDK 21 real. Hoy corren con JDK 24 compilando con `release 21`.
+- [ ] Rama 10: sumar una tarea para la mejora 6 de la app («validar la clave `sala` al arrancar»), agregada a la spec general en la clarificación de la rama 02.
 
 ## Hecho
 
@@ -29,3 +30,10 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
   - Validada el 2026-12-21: `./mvnw test` pasa 18 tests con 0 fallos, y las pruebas de mutación de T-05 a T-08 fallan como deben.
   - PR #3: entró directo a `main` por error, salteando `developer`.
   - PR #4: `main` → `developer`, mergeado el 2026-12-22. Corrige lo anterior.
+- **Clarificación de la rama 02** (2026-12-22). Se resolvieron los 37 puntos de la revisión QA:
+  - Validación completa en «Validación en el backend» de la spec general: cabecera, autos, tamaños y JSON.
+  - Límites subidos a 200/s por IP y 60/s por emisor, con el par (`sala`, `emisor`) como clave. Se cambió la decisión 16.
+  - Se aceptan datagramas de hasta 2047 bytes; el de 2048 se considera truncado.
+  - Puerto configurable, con 0 en los tests; se aclaró en C11 que el loopback no cuenta como red real.
+  - La ventana de 1 minuto del limitador pasó a la rama 08 (T-75). En la rama 02, T-19 ahora es la limpieza de claves vencidas.
+  - Nuevo contador `autos_descartados` (RNF-8).
