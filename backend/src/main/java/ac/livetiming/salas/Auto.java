@@ -89,6 +89,10 @@ class Auto {
 		return ultimoTiming;
 	}
 
+	String ultimoNombre() {
+		return ultimoNombre;
+	}
+
 	Instant horaDelMejor() {
 		return horaDelMejor;
 	}

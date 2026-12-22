@@ -14,5 +14,5 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RF-6, RB-12. *Hecho cuando:* `practicaOrdenaPorMejorMayorACero` y `sinVueltaVaAlFinalPorIndice` pasan.
 - [x] **T-49** Guardar en cada auto la hora de su mejor vuelta y desempatar con ella.
   *Cubre:* RB-12. *Hecho cuando:* `empateLoGanaQuienMarcoPrimero`, `laHoraDelMejorSobreviveAlReemplazoDelEmisor` y `cambioDePilotoBorraLaHoraDelMejor` pasan.
-- [ ] **T-50** Tipo confirmado, desconectados, slots sin piloto y estado.
+- [x] **T-50** Tipo confirmado, desconectados, slots sin piloto y estado.
   *Cubre:* RF-3, RB-12. *Hecho cuando:* `sinTipoConfirmadoOrdenaPorPosVivo`, `tipoMenosUnoMantieneElUltimoTipoConfirmado`, `desconectadoVaAlFinalConEstado`, `desconectadoSinNombreSeMuestraConElUltimo`, `ocultaSlotsSinPiloto` y `estadoBoxesOEnPista` pasan.

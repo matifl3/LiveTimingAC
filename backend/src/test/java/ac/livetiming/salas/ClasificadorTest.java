@@ -125,6 +125,70 @@ class ClasificadorTest {
 		assertThat(nombres()).containsExactly("Beto", "Otro");
 	}
 
+	// ---------- T-50 ----------
+
+	@Test
+	void sinTipoConfirmadoOrdenaPorPosVivo() {
+		sesion(-1, piloto(0, "Ana"), piloto(1, "Beto"));
+		timing(auto(0, 2, 90_000, false, true), auto(1, 1, 95_000, false, true));
+
+		assertThat(nombres()).containsExactly("Beto", "Ana");
+	}
+
+	@Test
+	void tipoMenosUnoMantieneElUltimoTipoConfirmado() {
+		sesion(QUALY, piloto(0, "Ana"), piloto(1, "Beto"));
+		timing(auto(0, 2, 90_000, false, true), auto(1, 1, 95_000, false, true));
+		sesion(-1, piloto(0, "Ana"), piloto(1, "Beto"));
+
+		assertThat(nombres()).containsExactly("Ana", "Beto");
+	}
+
+	@Test
+	void desconectadoVaAlFinalConEstado() {
+		sesion(QUALY, piloto(0, "Ana"), piloto(1, "Beto"), piloto(2, "Ciro"), piloto(3, "Dani"));
+		timing(auto(0, 1, 90_000, false, false), auto(1, 2, 95_000, false, true), auto(2, 3, 91_000, true, false),
+				auto(3, 4, 0, false, null));
+
+		assertThat(nombres()).as("cada grupo con el mismo criterio; null cuenta como conectado")
+				.containsExactly("Beto", "Dani", "Ana", "Ciro");
+		assertThat(filas()).extracting(Fila::posicion).containsExactly(1, 2, 3, 4);
+		assertThat(filas()).extracting(Fila::estado).containsExactly(EstadoAuto.EN_PISTA, EstadoAuto.EN_PISTA,
+				EstadoAuto.DESCONECTADO, EstadoAuto.DESCONECTADO);
+	}
+
+	@Test
+	void desconectadoSinNombreSeMuestraConElUltimo() {
+		sesion(CARRERA, piloto(0, "Ana"), piloto(1, "Beto"));
+		timing(enCarrera(0, 1), auto(1, 2, 0, false, false));
+		sesion(CARRERA, piloto(0, "Ana"), piloto(1, ""));
+
+		assertThat(nombres()).containsExactly("Ana", "Beto");
+		assertThat(filas().getLast().estado()).isEqualTo(EstadoAuto.DESCONECTADO);
+	}
+
+	@Test
+	void ocultaSlotsSinPiloto() {
+		sesion(CARRERA, piloto(0, ""), piloto(1, "Beto"), piloto(2, null), piloto(3, ""), piloto(4, "Eli"));
+		timing(enCarrera(0, 1), enCarrera(1, 2), auto(3, 3, 0, false, false), enCarrera(4, 4));
+
+		assertThat(nombres()).as("sin nombre y sin haberlo tenido no se muestra, ni desconectado")
+				.containsExactly("Beto", "Eli");
+		assertThat(filas()).extracting(Fila::posicion).containsExactly(1, 2);
+
+		sesion(CARRERA, piloto(1, ""), piloto(4, "Eli"));
+		assertThat(nombres()).as("conectado y sin nombre: oculto").containsExactly("Eli");
+	}
+
+	@Test
+	void estadoBoxesOEnPista() {
+		sesion(CARRERA, piloto(0, "Ana"), piloto(1, "Beto"), piloto(2, "Ciro"), piloto(3, "Dani"));
+		timing(auto(0, 1, 0, true, true), auto(1, 2, 0, false, true), auto(2, 3, 0, null, true));
+
+		assertThat(filas()).extracting(Fila::estado).containsExactly(EstadoAuto.BOXES, EstadoAuto.EN_PISTA,
+				EstadoAuto.EN_PISTA, EstadoAuto.EN_PISTA);
+	}
+
 	// -- fin de los tests --
 
 	private List<Fila> filas() {

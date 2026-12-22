@@ -19,7 +19,10 @@ final class Clasificador {
 		boolean porMejorVuelta = sala.tipoConfirmado() == PRACTICA || sala.tipoConfirmado() == QUALY;
 		Function<Auto, Integer> dato = porMejorVuelta ? Clasificador::mejor : Clasificador::posVivo;
 		List<Auto> ordenados = sala.autos().stream()
-				.sorted(Comparator.comparing(dato, Comparator.nullsLast(Comparator.<Integer>naturalOrder()))
+				.filter(Clasificador::visible)
+				// Los desconectados al final; cada grupo con el mismo criterio.
+				.sorted(Comparator.comparing(Clasificador::desconectado)
+						.thenComparing(dato, Comparator.nullsLast(Comparator.<Integer>naturalOrder()))
 						// Sin el dato no hay hora que comparar: esos van solo por i.
 						.thenComparing(a -> porMejorVuelta && mejor(a) != null ? a.horaDelMejor() : null,
 								Comparator.nullsLast(Comparator.<Instant>naturalOrder()))
@@ -27,9 +30,32 @@ final class Clasificador {
 				.toList();
 		List<Fila> filas = new ArrayList<>();
 		for (Auto auto : ordenados) {
-			filas.add(new Fila(auto, filas.size() + 1, auto.piloto()));
+			String nombre = tieneNombre(auto) ? auto.piloto() : auto.ultimoNombre();
+			filas.add(new Fila(auto, filas.size() + 1, nombre, estado(auto)));
 		}
 		return List.copyOf(filas);
+	}
+
+	/** Sin piloto se oculta, salvo un desconectado que alguna vez tuvo nombre. */
+	private static boolean visible(Auto auto) {
+		return tieneNombre(auto) || desconectado(auto) && auto.ultimoNombre() != null;
+	}
+
+	private static boolean tieneNombre(Auto auto) {
+		return auto.piloto() != null && !auto.piloto().isEmpty();
+	}
+
+	/** Solo {@code conectado=false}: null cuenta como conectado. */
+	private static boolean desconectado(Auto auto) {
+		return auto.ultimoTiming() != null && Boolean.FALSE.equals(auto.ultimoTiming().conectado());
+	}
+
+	private static EstadoAuto estado(Auto auto) {
+		if (desconectado(auto)) {
+			return EstadoAuto.DESCONECTADO;
+		}
+		boolean enBoxes = auto.ultimoTiming() != null && Boolean.TRUE.equals(auto.ultimoTiming().boxes());
+		return enBoxes ? EstadoAuto.BOXES : EstadoAuto.EN_PISTA;
 	}
 
 	/** Null si no hay dato: sin timing, null o 0. */
