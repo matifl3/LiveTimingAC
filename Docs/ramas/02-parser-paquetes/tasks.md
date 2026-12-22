@@ -8,7 +8,7 @@
 
 Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hecho cuando». Los comandos de backend se corren en `backend/`, los de frontend en `frontend/` y los de Python en `AppPython/`.
 
-- [ ] **T-09** Capturar datagramas reales de una carrera de 20 autos: correr `tests/listener.py --completo` y `tests/correr_app.py`, y guardar en `backend/src/test/resources/datagramas/` un `sesion` y un `timing` por cada parte.
+- [x] **T-09** Capturar datagramas reales de una carrera de 20 autos: correr `tests/listener.py --completo` y `tests/correr_app.py`, y guardar en `backend/src/test/resources/datagramas/` un `sesion` y un `timing` por cada parte.
   *Cubre:* C6, PU. *Hecho cuando:* los archivos existen, cada uno es un JSON válido y pesa 1200 bytes o menos (`wc -c`).
 - [ ] **T-10** Capturar datagramas de práctica (`--tipo 0`), de qualy (`--tipo 1`) y de un cambio de sesión (`--cambio 6`). Los datagramas con `tipo` -1 del arranque se descartan, porque la app los manda hasta que avanza `packetId`; se captura hasta que aparezca el tipo pedido.
   *Cubre:* C6, PU. *Hecho cuando:* hay archivos con `tipo` 0, 1 y 2, y otro con un layout nuevo y un piloto que entra.
