@@ -14,6 +14,8 @@ import ac.livetiming.soporte.ContadoresDiagnostico;
 /** Las salas en memoria (RB-03, RB-04). Solo las crea y las busca el hilo escritor (C5). */
 public class RegistroSalas {
 
+	static final int MAXIMO_SALAS = 200;
+
 	private static final Logger LOG = LoggerFactory.getLogger(RegistroSalas.class);
 
 	private final Map<String, Sala> porClave = new ConcurrentHashMap<>();
@@ -30,16 +32,26 @@ public class RegistroSalas {
 	 */
 	Optional<Sala> salaPara(Paquete paquete) {
 		Sala sala = porClave.get(paquete.sala());
-		if (sala == null && paquete instanceof PaqueteSesion) {
-			sala = new Sala(paquete.sala());
-			porClave.put(sala.clave(), sala);
-			porCodigo.put(sala.codigo(), sala);
-			LOG.info("Sala creada: {}", sala.codigo());
+		if (sala != null) {
+			return Optional.of(sala);
 		}
-		if (sala == null) {
+		if (!(paquete instanceof PaqueteSesion)) {
 			contadores.incrementar(ContadoresDiagnostico.SALA_DESCONOCIDA);
+			return Optional.empty();
 		}
-		return Optional.ofNullable(sala);
+		return crear(paquete.sala());
+	}
+
+	private Optional<Sala> crear(String clave) {
+		if (porClave.size() >= MAXIMO_SALAS) {
+			contadores.incrementar(ContadoresDiagnostico.SALAS_RECHAZADAS);
+			return Optional.empty();
+		}
+		Sala sala = new Sala(clave);
+		porClave.put(sala.clave(), sala);
+		porCodigo.put(sala.codigo(), sala);
+		LOG.info("Sala creada: {}", sala.codigo());
+		return Optional.of(sala);
 	}
 
 	Optional<Sala> porClave(String clave) {

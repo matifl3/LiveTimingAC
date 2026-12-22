@@ -22,10 +22,12 @@ public class ContadoresDiagnostico {
 	public static final String LIMITADOS_EMISOR = "limitados_emisor";
 	public static final String TIMING_COLA = "timing_cola";
 	public static final String SALA_DESCONOCIDA = "sala_desconocida";
+	public static final String SALAS_RECHAZADAS = "salas_rechazadas";
 
 	/** Siempre aparecen en el resumen, en este orden, aunque valgan 0. */
 	private static final List<String> FIJOS = List.of(RECIBIDOS, INVALIDOS, AUTOS_DESCARTADOS, LIMITADOS_IP,
-			LIMITADOS_EMISOR, TIMING_COLA, SALA_DESCONOCIDA);
+			LIMITADOS_EMISOR, TIMING_COLA, SALA_DESCONOCIDA,
+			SALAS_RECHAZADAS);
 
 	private final Map<String, AtomicLong> contadores = new ConcurrentHashMap<>();
 

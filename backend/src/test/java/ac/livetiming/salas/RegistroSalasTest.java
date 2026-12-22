@@ -64,10 +64,33 @@ class RegistroSalasTest {
 				.doesNotContain("fedcba9876543210");
 	}
 
+	// ---------- T-27 ----------
+
+	@Test
+	void rechazaSalaNumeroDoscientosUno() {
+		for (int n = 1; n <= 200; n++) {
+			assertThat(registro.salaPara(sesionDe(clave(n)))).as("sala %d", n).isPresent();
+		}
+
+		assertThat(registro.salaPara(sesionDe(clave(201)))).isEmpty();
+		assertThat(registro.cantidad()).isEqualTo(200);
+		assertThat(contadores.valor(ContadoresDiagnostico.SALAS_RECHAZADAS)).isEqualTo(1);
+		assertThat(registro.salaPara(sesionDe(clave(1)))).as("las que existen siguen entrando").isPresent();
+	}
+
 	// -- fin de los tests --
 
 	private static PaqueteSesion sesion(long seq) {
 		return new PaqueteSesion(CLAVE, "e1e48c61", seq, null, null, "monza", "", 2, "", List.of());
+	}
+
+	/** Cada n da un código distinto. */
+	private static String clave(int n) {
+		return "%016x".formatted(n) + "0".repeat(16);
+	}
+
+	private static PaqueteSesion sesionDe(String clave) {
+		return new PaqueteSesion(clave, "e1e48c61", 1, null, null, "monza", "", 2, "", List.of());
 	}
 
 	private static PaqueteTiming timing() {
