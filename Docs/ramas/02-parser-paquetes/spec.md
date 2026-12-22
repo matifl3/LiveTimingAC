@@ -104,4 +104,4 @@ Lo que no cumple estas reglas se descarta y se cuenta. Nunca se corrige ni se co
 - [x] Cada regla de esta rama tiene su test con el nombre de la matriz del plan (C9), y cada caso de descarte de «Validación en el backend» tiene el suyo (C7).
 - [x] Ningún test abre el puerto 9600: los `@SpringBootTest` usan el puerto 0 (C11).
 - [x] No hay nada fuera de la lista «Entra en esta rama» (C3).
-- [ ] La rama entra a `developer` por pull request (C15).
+- [x] La rama entra a `developer` por pull request (C15).
