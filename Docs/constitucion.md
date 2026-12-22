@@ -66,7 +66,8 @@ este documento antes, explicar el motivo y que lo apruebe el responsable del pro
     *Se verifica:* el commit del arreglo incluye el test.
 
 11. **Tests deterministas.** No dependen de la red real, de la hora real ni de `sleep`.
-    El tiempo se inyecta con `Clock`.
+    El tiempo se inyecta con `Clock`. Un socket en `127.0.0.1` con un puerto que elige el
+    sistema (puerto 0) no cuenta como red real; nunca se abre un puerto fijo en los tests.
     *Se verifica:* buscar `Thread.sleep` y `Instant.now()` en `src/test` devuelve 0
     resultados, y en `src/main` solo aparece `Clock`.
 

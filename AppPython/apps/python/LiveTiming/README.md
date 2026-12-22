@@ -57,7 +57,7 @@ El log queda en `Documentos\Assetto Corsa\logs\py_log.txt` (líneas `[LiveTiming
 ## Protocolo
 
 Un datagrama UDP = un objeto JSON ASCII de como máximo `max_bytes` (1200).
-Campos comunes: `t`, `sala`, `emisor` (id aleatorio por arranque), `seq` (sube de
+Campos comunes: `t`, `sala`, `emisor` (id aleatorio por arranque, 8 hexadecimales en minúscula), `seq` (sube de
 a 1 por datagrama). Si los autos no entran en uno, se parten en varios con
 `parte` (desde 0) y `partes` (total); cada parte tiene su propio `seq` y los
 mismos campos de cabecera (`ts`, `pista`, etc.). Con 10 autos `timing` va en 2
