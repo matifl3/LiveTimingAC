@@ -12,6 +12,8 @@ import org.springframework.stereotype.Component;
 
 import ac.livetiming.soporte.ContadoresDiagnostico;
 import tools.jackson.core.JacksonException;
+import tools.jackson.core.StreamReadFeature;
+import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -29,7 +31,11 @@ public class ParserPaquetes {
 	private static final Pattern SALA = Pattern.compile("[0-9a-f]{32}");
 	private static final Pattern EMISOR = Pattern.compile("[0-9a-f]{8}");
 
-	private final JsonMapper json = JsonMapper.builder().build();
+	/** Rechaza claves repetidas y texto después del objeto. Los campos desconocidos se ignoran. */
+	private final JsonMapper json = JsonMapper.builder()
+			.enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+			.enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+			.build();
 	private final ContadoresDiagnostico contadores;
 
 	public ParserPaquetes(ContadoresDiagnostico contadores) {
@@ -39,6 +45,9 @@ public class ParserPaquetes {
 	/** Devuelve el paquete, o vacío si es inválido (y en ese caso suma a {@code invalidos}). */
 	public Optional<Paquete> parsear(String texto) {
 		try {
+			if (texto.isEmpty() || texto.charAt(0) != '{') {
+				throw new PaqueteInvalido();
+			}
 			JsonNode raiz = json.readTree(texto);
 			if (!raiz.isObject()) {
 				throw new PaqueteInvalido();

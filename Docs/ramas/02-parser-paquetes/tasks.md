@@ -22,7 +22,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* PU, RB-01, C7. *Hecho cuando:* pasan `exigeTSalaEmisorYSeq`, `rechazaTAckODesconocido`, `validaParteYPartes`, `exigeCamposDeCabeceraDeSesionYTiming` y `descartaTextoDeCabeceraDeMasDe64`, uno por cada campo ausente, con otro tipo de dato o fuera de formato, y el contador `invalidos` sube en cada caso.
 - [x] **T-15** Validar cada auto: `i` obligatorio de 0 a 63, rangos y tipos de los demás campos, enteros sin decimales, `i` repetido, paquete con todos los autos descartados, `autos: []` y largo de los textos después de decodificar.
   *Cubre:* PU, RNF-9, C7. *Hecho cuando:* pasan `descartaAutoFueraDeRangoSinTirarElPaquete` (y el resto de los autos se conserva), `exigeEnterosSinDecimales`, `descartaIRepetidoConservandoElPrimero`, `descartaPaqueteSiSeDescartanTodosLosAutos`, `aceptaAutosVacio`, `cuentaLosCaracteresDespuesDeDecodificar` y `cuentaAutosDescartados`.
-- [ ] **T-16** Rechazar lo que no empieza con `{` o no es JSON válido (incluido el texto después del objeto y las claves repetidas), e ignorar los campos desconocidos.
+- [x] **T-16** Rechazar lo que no empieza con `{` o no es JSON válido (incluido el texto después del objeto y las claves repetidas), e ignorar los campos desconocidos.
   *Cubre:* RB-01, C7. *Hecho cuando:* pasan `descartaLoQueNoEmpiezaConLlave`, `descartaJsonConBasuraOClavesRepetidas` e `ignoraCamposDesconocidos`.
 - [x] **T-17** Crear `ContadoresDiagnostico`, con contadores atómicos por nombre y un método que arma el resumen.
   *Cubre:* RNF-8, C7. *Hecho cuando:* un test incrementa dos contadores y el resumen muestra los dos valores.
