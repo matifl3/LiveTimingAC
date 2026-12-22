@@ -1,0 +1,98 @@
+package ac.livetiming.salas;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.net.InetSocketAddress;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Arrays;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+
+import ac.livetiming.recepcion.AutoSesion;
+import ac.livetiming.recepcion.AutoTiming;
+import ac.livetiming.recepcion.Paquete;
+import ac.livetiming.recepcion.PaqueteSesion;
+import ac.livetiming.recepcion.PaqueteTiming;
+import ac.livetiming.soporte.ContadoresDiagnostico;
+import ac.livetiming.soporte.RelojFalso;
+
+/** Orden, visibilidad, número, nombre y estado de cada fila (RB-12). */
+class ClasificadorTest {
+
+	private static final String CLAVE = "0123456789abcdeffedcba9876543210";
+	private static final String A = "aaaaaaaa";
+	private static final int PRACTICA = 0;
+	private static final int QUALY = 1;
+	private static final int CARRERA = 2;
+
+	private final RelojFalso reloj = new RelojFalso(Instant.parse("2026-01-01T00:00:00Z"));
+	private final RegistroSalas registro = new RegistroSalas(new ContadoresDiagnostico(), reloj);
+	private long seq;
+	private long ts;
+
+	// ---------- T-47 ----------
+
+	@Test
+	void carreraOrdenaPorPosVivo() {
+		sesion(CARRERA, piloto(0, "Ana"), piloto(1, "Beto"), piloto(2, "Ciro"));
+		timing(enCarrera(0, 3), enCarrera(1, 1), enCarrera(2, 2));
+
+		assertThat(nombres()).containsExactly("Beto", "Ciro", "Ana");
+	}
+
+	@Test
+	void sinPosVivoVaAlFinalPorIndice() {
+		sesion(CARRERA, piloto(0, "Ana"), piloto(1, "Beto"), piloto(2, "Ciro"), piloto(3, "Dani"));
+		timing(enCarrera(0, 0), enCarrera(2, 1), enCarrera(3, null));
+
+		assertThat(nombres()).as("0, null y sin ningún timing van después, por i")
+				.containsExactly("Ciro", "Ana", "Beto", "Dani");
+	}
+
+	@Test
+	void numeraSinHuecos() {
+		sesion(CARRERA, piloto(0, "Ana"), piloto(3, "Beto"), piloto(7, "Ciro"));
+		timing(enCarrera(0, 9), enCarrera(3, 4), enCarrera(7, 20));
+
+		assertThat(filas()).extracting(Fila::posicion).containsExactly(1, 2, 3);
+		assertThat(filas()).extracting(f -> f.auto().i()).containsExactly(3, 0, 7);
+	}
+
+	// -- fin de los tests --
+
+	private List<Fila> filas() {
+		return Clasificador.clasificar(registro.porClave(CLAVE).orElseThrow());
+	}
+
+	private List<String> nombres() {
+		return filas().stream().map(Fila::piloto).toList();
+	}
+
+	private static AutoSesion piloto(int i, String nombre) {
+		return new AutoSesion(i, nombre, "tcr", "");
+	}
+
+	private static AutoTiming auto(int i, Integer posVivo, Integer mejor, Boolean boxes, Boolean conectado) {
+		return new AutoTiming(i, posVivo, posVivo, 0, 0.5, 0.0, 0.0, 100.0, 1000, 0, mejor, boxes, conectado);
+	}
+
+	private static AutoTiming enCarrera(int i, Integer posVivo) {
+		return auto(i, posVivo, 0, false, true);
+	}
+
+	private void sesion(int tipo, AutoSesion... autos) {
+		aplicar(new PaqueteSesion(CLAVE, A, ++seq, null, null, "monza", "", tipo, "", Arrays.asList(autos)));
+	}
+
+	private void timing(AutoTiming... autos) {
+		ts += 500;
+		aplicar(new PaqueteTiming(CLAVE, A, ++seq, null, null, ts, List.of(autos)));
+	}
+
+	private void aplicar(Paquete paquete) {
+		assertThat(registro.aplicar(new PaqueteRecibido(paquete, new InetSocketAddress("203.0.113.7", 50000))))
+				.isTrue();
+	}
+}

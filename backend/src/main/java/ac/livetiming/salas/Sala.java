@@ -2,6 +2,7 @@ package ac.livetiming.salas;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -202,6 +203,10 @@ public class Sala {
 		for (AutoSesion datos : autos) {
 			plantel.computeIfAbsent(datos.i(), Auto::new).actualizar(datos);
 		}
+	}
+
+	Collection<Auto> autos() {
+		return plantel.values();
 	}
 
 	List<Integer> indices() {
