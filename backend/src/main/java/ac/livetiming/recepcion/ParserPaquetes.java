@@ -3,6 +3,7 @@ package ac.livetiming.recepcion;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 import org.springframework.stereotype.Component;
 
@@ -18,6 +19,12 @@ import tools.jackson.databind.json.JsonMapper;
 @Component
 public class ParserPaquetes {
 
+	static final int LARGO_MAXIMO_TEXTO = 64;
+	static final int PARTES_MAXIMAS = 64;
+
+	private static final Pattern SALA = Pattern.compile("[0-9a-f]{32}");
+	private static final Pattern EMISOR = Pattern.compile("[0-9a-f]{8}");
+
 	private final JsonMapper json = JsonMapper.builder().build();
 	private final ContadoresDiagnostico contadores;
 
@@ -29,9 +36,13 @@ public class ParserPaquetes {
 	public Optional<Paquete> parsear(String texto) {
 		try {
 			JsonNode raiz = json.readTree(texto);
-			return Optional.of(switch (raiz.get("t").stringValue()) {
-				case "sesion" -> sesion(raiz);
-				case "timing" -> timing(raiz);
+			if (!raiz.isObject()) {
+				throw new PaqueteInvalido();
+			}
+			Cabecera cabecera = cabecera(raiz);
+			return Optional.of(switch (textoExacto(raiz, "t")) {
+				case "sesion" -> sesion(raiz, cabecera);
+				case "timing" -> timing(raiz, cabecera);
 				default -> throw new PaqueteInvalido();
 			});
 		} catch (PaqueteInvalido | JacksonException e) {
@@ -40,29 +51,108 @@ public class ParserPaquetes {
 		}
 	}
 
-	private PaqueteSesion sesion(JsonNode raiz) {
+	// ---------- cabecera ----------
+
+	private record Cabecera(String sala, String emisor, long seq, Integer parte, Integer partes) {
+	}
+
+	private static Cabecera cabecera(JsonNode raiz) {
+		String sala = conPatron(raiz.get("sala"), SALA);
+		String emisor = conPatron(raiz.get("emisor"), EMISOR);
+		long seq = enteroEntre(raiz.get("seq"), 1, Long.MAX_VALUE);
+		JsonNode parte = raiz.get("parte");
+		JsonNode partes = raiz.get("partes");
+		if (parte == null && partes == null) {
+			return new Cabecera(sala, emisor, seq, null, null);
+		}
+		int total = (int) enteroEntre(partes, 2, PARTES_MAXIMAS);
+		return new Cabecera(sala, emisor, seq, (int) enteroEntre(parte, 0, total - 1), total);
+	}
+
+	private PaqueteSesion sesion(JsonNode raiz, Cabecera c) {
+		String pista = textoDeCabecera(raiz, "pista");
+		String layout = textoDeCabecera(raiz, "layout");
+		String servidor = textoDeCabecera(raiz, "servidor");
+		int tipo = (int) enteroEntre(raiz.get("tipo"), Integer.MIN_VALUE, Integer.MAX_VALUE);
 		List<AutoSesion> autos = new ArrayList<>();
-		for (JsonNode auto : raiz.get("autos").values()) {
+		for (JsonNode auto : arreglo(raiz, "autos")) {
 			autos.add(new AutoSesion(auto.get("i").intValue(), texto(auto, "piloto"), texto(auto, "auto"),
 					texto(auto, "equipo")));
 		}
-		return new PaqueteSesion(raiz.get("sala").stringValue(), raiz.get("emisor").stringValue(),
-				raiz.get("seq").longValue(), entero(raiz, "parte"), entero(raiz, "partes"), texto(raiz, "pista"),
-				texto(raiz, "layout"), raiz.get("tipo").intValue(), texto(raiz, "servidor"), autos);
+		return new PaqueteSesion(c.sala(), c.emisor(), c.seq(), c.parte(), c.partes(), pista, layout, tipo, servidor,
+				autos);
 	}
 
-	private PaqueteTiming timing(JsonNode raiz) {
+	private PaqueteTiming timing(JsonNode raiz, Cabecera c) {
+		long ts = enteroEntre(raiz.get("ts"), 0, Long.MAX_VALUE);
 		List<AutoTiming> autos = new ArrayList<>();
-		for (JsonNode auto : raiz.get("autos").values()) {
+		for (JsonNode auto : arreglo(raiz, "autos")) {
 			autos.add(new AutoTiming(auto.get("i").intValue(), entero(auto, "pos"), entero(auto, "posVivo"),
 					entero(auto, "vueltas"), numero(auto, "spline"), numero(auto, "x"), numero(auto, "z"),
 					numero(auto, "vel"), entero(auto, "actual"), entero(auto, "ultima"), entero(auto, "mejor"),
 					booleano(auto, "boxes"), booleano(auto, "conectado")));
 		}
-		return new PaqueteTiming(raiz.get("sala").stringValue(), raiz.get("emisor").stringValue(),
-				raiz.get("seq").longValue(), entero(raiz, "parte"), entero(raiz, "partes"), raiz.get("ts").longValue(),
-				autos);
+		return new PaqueteTiming(c.sala(), c.emisor(), c.seq(), c.parte(), c.partes(), ts, autos);
 	}
+
+	// ---------- validaciones de la cabecera: si fallan, el paquete entero es inválido ----------
+
+	private static String textoExacto(JsonNode raiz, String campo) {
+		JsonNode valor = raiz.get(campo);
+		if (valor == null || !valor.isString()) {
+			throw new PaqueteInvalido();
+		}
+		return valor.stringValue();
+	}
+
+	private static String conPatron(JsonNode valor, Pattern patron) {
+		if (valor == null || !valor.isString() || !patron.matcher(valor.stringValue()).matches()) {
+			throw new PaqueteInvalido();
+		}
+		return valor.stringValue();
+	}
+
+	/** Entero JSON (sin parte decimal ni exponente) dentro del rango, ambos extremos incluidos. */
+	private static long enteroEntre(JsonNode valor, long minimo, long maximo) {
+		if (valor == null || !valor.isIntegralNumber() || !valor.canConvertToLong()) {
+			throw new PaqueteInvalido();
+		}
+		long numero = valor.longValue();
+		if (numero < minimo || numero > maximo) {
+			throw new PaqueteInvalido();
+		}
+		return numero;
+	}
+
+	/** Campo obligatorio: texto de hasta 64 caracteres, o null. */
+	private static String textoDeCabecera(JsonNode raiz, String campo) {
+		JsonNode valor = raiz.get(campo);
+		if (valor == null) {
+			throw new PaqueteInvalido();
+		}
+		if (valor.isNull()) {
+			return null;
+		}
+		if (!valor.isString() || largo(valor.stringValue()) > LARGO_MAXIMO_TEXTO) {
+			throw new PaqueteInvalido();
+		}
+		return valor.stringValue();
+	}
+
+	private static Iterable<JsonNode> arreglo(JsonNode raiz, String campo) {
+		JsonNode valor = raiz.get(campo);
+		if (valor == null || !valor.isArray()) {
+			throw new PaqueteInvalido();
+		}
+		return valor.values();
+	}
+
+	/** Largo en caracteres (puntos de código), ya decodificados los escapes \\uXXXX. */
+	private static int largo(String texto) {
+		return texto.codePointCount(0, texto.length());
+	}
+
+	// ---------- campos de los autos ----------
 
 	private static Double numero(JsonNode nodo, String campo) {
 		JsonNode valor = nodo.get(campo);
