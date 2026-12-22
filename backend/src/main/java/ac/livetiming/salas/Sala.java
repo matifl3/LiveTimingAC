@@ -43,6 +43,7 @@ public class Sala {
 	private String referenciaPista;
 	private String referenciaLayout;
 	private String referenciaServidor;
+	private Integer referenciaTipo;
 	/** Emisor del último paquete aceptado. */
 	private String emisorActivo;
 	private Instant ultimoPaqueteEmisorEn;
@@ -154,13 +155,16 @@ public class Sala {
 	/** Borra plantel, historial y cruces; conserva código y clave (RB-10). */
 	private void evaluarReinicio(PaqueteSesion sesion) {
 		String nuevoServidor = sesion.servidor() == null || sesion.servidor().isEmpty() ? null : sesion.servidor();
-		if (cambio(referenciaPista, sesion.pista()) || cambio(referenciaLayout, sesion.layout())
+		// El -1 (desconocido) no es un valor con dato.
+		Integer nuevoTipo = sesion.tipo() >= 0 ? sesion.tipo() : null;
+		if (cambio(referenciaTipo, nuevoTipo) || cambio(referenciaPista, sesion.pista()) || cambio(referenciaLayout, sesion.layout())
 				|| cambio(referenciaServidor, nuevoServidor)) {
 			plantel.clear();
 		}
 		referenciaPista = sesion.pista() != null ? sesion.pista() : referenciaPista;
 		referenciaLayout = sesion.layout() != null ? sesion.layout() : referenciaLayout;
 		referenciaServidor = nuevoServidor != null ? nuevoServidor : referenciaServidor;
+		referenciaTipo = nuevoTipo != null ? nuevoTipo : referenciaTipo;
 	}
 
 	private static boolean cambio(Object anterior, Object nuevo) {

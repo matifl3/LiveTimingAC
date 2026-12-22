@@ -46,7 +46,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RB-06. *Hecho cuando:* `reemplazaEmisorCallado`, `unTimingTambienReemplazaAlEmisorCallado` y `reemplazoBorraTsYCrucesPeroConservaVueltas` (con vueltas y cruces cargados por el test) pasan.
 - [x] **T-40** Reinicio de sala por cambio de pista, layout o servidor.
   *Cubre:* RB-10. *Hecho cuando:* `reiniciaPorCambioDePista`, `reiniciaPorCambioDeLayout` y `reiniciaPorCambioDeServidor` pasan.
-- [ ] **T-41** Reinicio por cambio de `tipo`, comparando contra el último valor con dato, y los casos que no reinician.
+- [x] **T-41** Reinicio por cambio de `tipo`, comparando contra el último valor con dato, y los casos que no reinician.
   *Cubre:* RB-10. *Hecho cuando:* `reiniciaPorCambioDeTipoEntreValidos`, `reiniciaAunquePasePorMenosUnoOServidorVacio`, `noReiniciaDeMenosUnoATipoReal` y `noReiniciaDeServidorVacioAServidor` pasan.
 - [ ] **T-42** Evaluar el reinicio con la primera parte que llega de cada ronda, y conservar código y clave al reiniciar.
   *Cubre:* RB-08, RB-10. *Hecho cuando:* `reinicioSeEvaluaConLaPrimeraParteDeLaRonda` y `reinicioConservaCodigoYClave` pasan.

@@ -270,6 +270,35 @@ class SalaTest {
 		assertThat(reinicia(conCabecera("monza", "", 2, "uno"), conCabecera("monza", "", 2, "dos"))).isTrue();
 	}
 
+	// ---------- T-41 ----------
+
+	@Test
+	void reiniciaPorCambioDeTipoEntreValidos() {
+		assertThat(reinicia(conCabecera("monza", "", 0, ""), conCabecera("monza", "", 1, ""))).isTrue();
+	}
+
+	@Test
+	void reiniciaAunquePasePorMenosUnoOServidorVacio() {
+		assertThat(reinicia(conCabecera("monza", "", 0, ""), conCabecera("monza", "", -1, ""),
+				conCabecera("monza", "", 1, ""))).as("práctica, -1, qualy").isTrue();
+	}
+
+	@Test
+	void reiniciaAlPasarDeUnServidorAOtroConUnoVacioEnElMedio() {
+		assertThat(reinicia(conCabecera("monza", "", 2, "uno"), conCabecera("monza", "", 2, ""),
+				conCabecera("monza", "", 2, "dos"))).isTrue();
+	}
+
+	@Test
+	void noReiniciaDeMenosUnoATipoReal() {
+		assertThat(reinicia(conCabecera("monza", "", -1, ""), conCabecera("monza", "", 2, ""))).isFalse();
+	}
+
+	@Test
+	void noReiniciaDeServidorVacioAServidor() {
+		assertThat(reinicia(conCabecera("monza", "", 2, ""), conCabecera("monza", "", 2, "uno"))).isFalse();
+	}
+
 	// -- fin de los tests --
 
 	private record Cabecera(String pista, String layout, int tipo, String servidor) {
