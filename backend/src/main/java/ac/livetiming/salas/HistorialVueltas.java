@@ -67,8 +67,8 @@ class HistorialVueltas {
 			if (pendiente != null) {
 				agregar(pendiente);
 			}
-			// Las intermedias de un salto se registran sin tiempo.
-			// Solo las que entran en el tope: un salto enorme no traba al hilo escritor.
+			// Las intermedias de un salto van sin tiempo. Solo las que entran en el tope, para que un salto
+			// enorme no trabe al hilo escritor.
 			for (int intermedia = Math.max(vueltasContadas + 1, numero - MAXIMO + 1); intermedia < numero; intermedia++) {
 				agregar(new Vuelta(intermedia, null, ts));
 			}
