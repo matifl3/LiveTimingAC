@@ -9,3 +9,12 @@ export function formatearTiempo(ms: number | null): string {
   const segundos = ((ms % 60_000) / 1000).toFixed(3).padStart(6, '0');
   return `${minutos}:${segundos}`;
 }
+
+/** Segundos con un decimal (`+1.2`). Un auto doblado muestra las vueltas en lugar del tiempo (RF-9, RF-3). */
+export function formatearGap(ms: number | null, vueltasDoblado: number | null = null): string {
+  if (vueltasDoblado !== null) {
+    return TEXTOS.vueltasDoblado(vueltasDoblado);
+  }
+  // Se redondea en décimas enteras: (1250 / 1000).toFixed(1) daría 1.3, pero 1150 daría 1.1.
+  return ms === null ? TEXTOS.sinDato : `+${(Math.round(ms / 100) / 10).toFixed(1)}`;
+}

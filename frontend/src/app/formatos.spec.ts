@@ -1,4 +1,4 @@
-import { formatearTiempo } from './formatos';
+import { formatearGap, formatearTiempo } from './formatos';
 import { TEXTOS } from './textos';
 
 describe('formateaTiempos', () => {
@@ -14,5 +14,27 @@ describe('formateaTiempos', () => {
 
   it.each([null, 0])('%s es sin dato', (ms) => {
     expect(formatearTiempo(ms)).toBe(TEXTOS.sinDato);
+  });
+});
+
+describe('formateaGaps', () => {
+  it.each([
+    [1234, '+1.2'],
+    [1250, '+1.3'],
+    [83400, '+83.4'],
+    [0, '+0.0'],
+  ])('%i ms es %s', (ms, texto) => {
+    expect(formatearGap(ms)).toBe(texto);
+  });
+
+  it('sin dato', () => {
+    expect(formatearGap(null)).toBe(TEXTOS.sinDato);
+  });
+
+  it.each([
+    [1, '+1 vuelta'],
+    [2, '+2 vueltas'],
+  ])('doblado %i es %s, en lugar del tiempo', (vueltas, texto) => {
+    expect(formatearGap(null, vueltas)).toBe(texto);
   });
 });
