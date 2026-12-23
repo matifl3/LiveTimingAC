@@ -184,6 +184,20 @@ class FotoTest {
 		assertThat(json).contains(CODIGO).doesNotContain(CLAVE).doesNotContain(CLAVE.substring(16)).doesNotContain(IP);
 	}
 
+	// ---------- T-66 ----------
+
+	@Test
+	void marcaMejorGlobalYPersonal() {
+		sesion("Ana", "Beto", "Ciro", "Dani");
+		timing(1000, auto(0, 3, 0.5, 89_000, 89_000), auto(1, 3, 0.4, 92_000, 89_000), auto(2, 3, 0.3, 90_000, 90_000),
+				auto(3, 0, 0.2, 0, 0));
+
+		assertThat(foto().autos())
+				.extracting(AutoEstado::piloto, AutoEstado::mejorGlobal, AutoEstado::mejorPersonal)
+				.containsExactly(tuple("Ana", true, true), tuple("Beto", true, false), tuple("Ciro", false, true),
+						tuple("Dani", false, false));
+	}
+
 	// ---------- ayudas ----------
 
 	private EstadoSala.Estado estado() {

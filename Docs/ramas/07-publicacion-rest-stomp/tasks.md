@@ -20,7 +20,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RF-3, RB-14. *Hecho cuando:* `laFotoDeCarreraLlevaLosGaps` pasa.
 - [x] **T-65c** Descartar el último `timing` de un auto al cambiar de piloto, y comprobar con una foto armada desde una `Sala` real que no salen la clave ni la IP.
   *Cubre:* RB-09, C8. *Hecho cuando:* `cambioDePilotoNoPublicaDatosDelAnterior` y `laFotoNoContieneLaClaveNiLaIp` pasan.
-- [ ] **T-66** Calcular `mejorGlobal` (menor `mejor` de las filas visibles, con empates) y `mejorPersonal` (`ultima` igual a `mejor`, con dato).
+- [x] **T-66** Calcular `mejorGlobal` (menor `mejor` de las filas visibles, con empates) y `mejorPersonal` (`ultima` igual a `mejor`, con dato).
   *Cubre:* RF-7. *Hecho cuando:* `marcaMejorGlobalYPersonal` pasa.
 - [ ] **T-67** `Tick` programado con 250 ms entre uno y otro: borrar la sala a los 10 minutos, también si antes llega un paquete, y publicar `inactiva` una vez cuando una sala con foto ya no existe.
   *Cubre:* RB-17, RB-21. *Hecho cuando:* `borraLaSalaALos10Minutos`, `paqueteTrasDiezMinutosCreaSalaNueva`, `publicaInactivaAlBorrar`, `publicaInactivaAlCerrarPorDoceHoras` y `publicaEnElTickDe250ms` pasan.

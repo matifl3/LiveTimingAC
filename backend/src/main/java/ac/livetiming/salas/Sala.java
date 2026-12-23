@@ -7,6 +7,7 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 
@@ -130,23 +131,31 @@ public class Sala {
 		Long sinDatosMs = estado == EstadoSala.Estado.ACTIVA ? null : silencio(ahora).toMillis();
 		List<Fila> filas = Clasificador.clasificar(this);
 		List<Gap> gaps = CalculadorGaps.calcular(filas, tipoConfirmado());
+		// La mejor de las filas visibles; con empate se marcan todas.
+		Integer mejorGlobal = filas.stream().map(fila -> mejor(fila.auto())).filter(Objects::nonNull)
+				.min(Integer::compare).orElse(null);
 		List<AutoEstado> autos = new ArrayList<>();
 		for (int n = 0; n < filas.size(); n++) {
-			autos.add(enLaFoto(filas.get(n), gaps.get(n), ahora));
+			autos.add(enLaFoto(filas.get(n), gaps.get(n), mejorGlobal, ahora));
 		}
 		return new EstadoSala(codigo, estado, sinDatosMs, referenciaPista, referenciaLayout, tipoConfirmado(), autos);
 	}
 
 	/** Las vueltas y los tiempos son los del juego; un tiempo 0 es «sin tiempo». */
-	private static AutoEstado enLaFoto(Fila fila, Gap gap, Instant ahora) {
+	private static AutoEstado enLaFoto(Fila fila, Gap gap, Integer mejorGlobal, Instant ahora) {
 		Auto auto = fila.auto();
 		AutoTiming datos = auto.ultimoTiming();
 		boolean viejo = auto.actualizadoEn() == null
 				|| Duration.between(auto.actualizadoEn(), ahora).compareTo(DATO_VIEJO) > 0;
+		Integer ultima = datos == null ? null : tiempo(datos.ultima());
+		Integer mejor = mejor(auto);
 		return new AutoEstado(auto.i(), fila.posicion(), fila.piloto(), auto.auto(),
-				datos == null ? null : datos.vueltas(), datos == null ? null : tiempo(datos.ultima()),
-				datos == null ? null : tiempo(datos.mejor()), gap.gapLider(), gap.intervalo(), gap.vueltasDoblado(),
-				fila.estado(), viejo, false, false);
+				datos == null ? null : datos.vueltas(), ultima, mejor, gap.gapLider(), gap.intervalo(), gap.vueltasDoblado(),
+				fila.estado(), viejo, mejor != null && mejor.equals(mejorGlobal), ultima != null && ultima.equals(mejor));
+	}
+
+	private static Integer mejor(Auto auto) {
+		return auto.ultimoTiming() == null ? null : tiempo(auto.ultimoTiming().mejor());
 	}
 
 	private static Integer tiempo(Integer ms) {
