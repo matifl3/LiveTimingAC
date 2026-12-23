@@ -17,7 +17,7 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 
 ## Pendientes
 
-- [ ] **Siguiente paso:** implementar la rama 10, sigue T-103 (`/sdd-implements 10-app-python-mejoras T-103`).
+- [ ] **Siguiente paso:** implementar la rama 10, sigue T-103b (`/sdd-implements 10-app-python-mejoras T-103b`).
 - [ ] T-113, sin rama asignada: que `tests/listener.py` devuelva un código distinto de 0 si recibió paquetes inválidos (C12).
 - [ ] RB-18: que una conexión muerta libere su lugar en 40 s como máximo no tiene test (el broker usa la hora real, C11). Se midió a mano en la rama 08.
 - [ ] Frontend sin verificar en Firefox ni en Safari (decisión del usuario al cerrar la rama 09). Probarlo antes del despliegue si aparece un equipo.
@@ -127,3 +127,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Rama 10, T-100** (2026-12-23). La clave vive en `%APPDATA%\LiveTiming\sala.txt` y se migra desde `config.ini`. `correr_app.py` usa un `sala.txt` en la carpeta temporal (`--archivo-sala`) y ya no toca `config.ini`: después de correrlo solo hay que borrar `link.txt`. Los tests pasan `archivo_sala` por `overrides` para no tocar el `%APPDATA%` real. Si la migración no se puede escribir, se sigue con la clave de `config.ini` y la ventana avisa «link temporal». 17 tests de la app en verde.
 - **Rama 10, T-101** (2026-12-23). La app solo acepta acks de la IP y el puerto de destino, con `t` `ack` y un `seq` enviado y mayor que el último aceptado; el resto se cuenta (`acks_descartados`) y se loguea el primero y cada 500. 25 tests de la app en verde y Conectado contra `listener.py`. Falta confirmar en AC que `json` se importa (T-104).
 - **Rama 10, T-102** (2026-12-23). Si el socket no abre, `Emisor.reintentar()` (en cada tick) lo intenta a los 5, 10, 20 y 40 s del fallo anterior y después para; la ventana muestra la causa. 29 tests de la app en verde. En T-104 mirar si la resolución DNS traba el juego.
+- **Rama 10, T-103** (2026-12-23). README de la app y comentarios de `config.ini` al día; `config.ini` ya no trae `sala=` y `link.txt` está en `.gitignore`. 31 tests de la app en verde.

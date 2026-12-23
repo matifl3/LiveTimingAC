@@ -8,9 +8,9 @@ Primera pieza de un live timing web (backend Spring Boot + front Angular, aparte
 ```
 apps/python/LiveTiming/
   LiveTiming.py     acMain / acUpdate / acShutdown
-  config.ini        host, port, send_interval, max_bytes, diagnostico, link_base, sala
+  config.ini        host, port, send_interval, max_bytes, diagnostico, link_base
   link.txt          link de la sala (se genera al iniciar)
-  lt/config.py      lee config.ini, genera/persiste la sala, arma el link
+  lt/config.py      lee config.ini, genera/persiste la clave (sala.txt), arma el link
   lt/lector.py      ÚNICO módulo que importa ac y acsys (datos + log + UI)
   lt/emisor.py      JSON, UDP no bloqueante, partición en datagramas, acks
   lt/ventana.py     ventana de estado (dibuja a través del lector)
@@ -18,6 +18,7 @@ apps/python/LiveTiming/
 tests/              (fuera de la carpeta de AC)
   fake_ac/          ac y acsys falsos que simulan una carrera
   correr_app.py     corre la app real con el ac falso (= emisor simulado)
+  test_*.py         tests automáticos (unittest)
   listener.py       backend UDP de prueba: imprime paquetes y responde ack
   check_py33.py     detecta sintaxis que Python 3.3 no soporta
 ```
@@ -34,16 +35,42 @@ tests/              (fuera de la carpeta de AC)
 
 El log queda en `Documentos\Assetto Corsa\logs\py_log.txt` (líneas `[LiveTiming]`).
 
-> Al reinstalar con un zip, el `config.ini` del zip pisa al instalado y, si trae
-> `sala=` vacío, se genera una sala (y un link) nueva.
+## Clave de la sala y link
+
+La clave (32 caracteres `0-9a-f`) se genera sola la primera vez y se guarda en
+`%APPDATA%\LiveTiming\sala.txt`, fuera de la carpeta de la app.
+
+- **Reinstalar** (con un zip o borrando la carpeta de la app) conserva la clave y el
+  link. El `config.ini` del zip sí pisa al instalado: hay que revisar `host` y `port`.
+- **Desde una versión anterior:** si `sala.txt` no existe y `config.ini` todavía tiene
+  `sala=`, la clave se copia a `sala.txt` y se vacía en `config.ini`. El link cambia
+  igual, porque el código pasó de 8 a 16 caracteres.
+- **Cambiar de link:** borrar `sala.txt`.
+- Si la clave guardada no es válida, se genera otra y se avisa en el log.
+- Si `sala.txt` no se puede leer o escribir, la ventana muestra **link temporal**: el
+  link puede no ser el mismo la próxima vez. Un archivo que no se puede leer no se pisa.
+
+El archivo tiene la clave completa: no hay que compartirlo. Se comparte el link.
 
 ## Ventana
 
 - **Conectado** (verde) si llegó un ack en los últimos 5 s; si no, **Sin conexión**
-  (rojo) con el motivo: `esperando ack`, `sin ack hace N s` o `UDP no disponible`.
+  (rojo) con el motivo: `esperando ack`, `sin ack hace N s`, `no resuelve el host`,
+  `red no disponible`, `falta _socket.pyd` o `UDP no disponible`.
 - Paquetes enviados y acks recibidos.
 - Cantidad de autos (slots que informa `getCarsCount`).
-- Link de la sala: `link_base` + los primeros 8 caracteres de la sala (también en `link.txt`).
+- Link de la sala, en su propia línea: `link_base` (se le agrega la `/` final si
+  falta) + los primeros 16 caracteres de la clave. También queda en `link.txt`.
+- **link temporal**, solo si la clave no se pudo guardar o leer.
+
+## Red
+
+El DNS se resuelve al abrir el socket. Si falla (al resolver, crear o enlazar), se
+reintenta a los 5, 10, 20 y 40 s del fallo anterior y después no se intenta más hasta
+la próxima sesión. La resolución bloquea: el juego puede trabarse un momento en esos
+intentos. `falta _socket.pyd` no se reintenta. El log anota la primera falla, los
+cambios de causa y el éxito. Con el socket ya abierto no se vuelve a resolver: si
+cambia la IP del backend, hay que reiniciar la sesión.
 
 ## Qué manda y cuándo
 
@@ -84,6 +111,12 @@ partes; con 30, en 5.
 `null` = dato no disponible (función inexistente o error al leerla).
 Ack del backend, al mismo origen: `{"t":"ack","seq":N}`.
 
+La app solo cuenta un ack si llega de la IP y el puerto a los que envía, es un objeto
+JSON con `t` igual a `ack` y `seq` entero, y ese `seq` ya se envió y es mayor que el
+del último ack aceptado. Los campos extra se ignoran. El resto se descarta (también
+todo datagrama de más de 2048 bytes) y el log anota el primero y cada 500, con el
+motivo. Por eso el backend tiene que responder desde la misma IP a la que la app envía.
+
 ## Modo diagnóstico
 
 Con `diagnostico=1` la app escribe en el log la versión de Python, el contenido de
@@ -94,6 +127,7 @@ enfocado. Una vez que todo anda, conviene `diagnostico=0`.
 ## Pruebas fuera del juego
 
 ```
+python -m unittest discover -s tests           # tests automáticos
 python tests/check_py33.py                     # sintaxis compatible con 3.3
 python tests/listener.py                       # terminal 1: backend falso en :9600
 python tests/correr_app.py                     # terminal 2: 20 autos durante 30 s
@@ -104,4 +138,6 @@ python tests/listener.py --completo            # imprime el JSON entero
 ```
 
 `correr_app.py` corre el `LiveTiming.py` real con el `ac` falso, simula la memoria
-compartida (`--tipo 0|1|2`) y muestra el texto de la ventana cada 5 s.
+compartida (`--tipo 0|1|2`) y muestra el texto de la ventana cada 5 s. Guarda la clave
+en la carpeta temporal del sistema (`--archivo-sala` para elegir otro archivo), así no
+toca tu `%APPDATA%`.

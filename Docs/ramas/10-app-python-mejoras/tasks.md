@@ -18,7 +18,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* AP-3. *Hecho cuando:* pasan los tests de AP-3 y, contra `listener.py`, la app sigue mostrando Conectado.
 - [x] **T-102** AP-1: reintentar abrir el socket dentro del tick, con tope y causa en la ventana.
   *Cubre:* AP-1, C14. *Hecho cuando:* pasan los tests de AP-1: con un resolutor falso que falla y después responde, la app reintenta en los tiempos fijados y pasa a enviar.
-- [ ] **T-103** Actualizar el `README.md` de la app y los comentarios de `config.ini`, y sumar `link.txt` a `.gitignore`. El protocolo no cambia.
+- [x] **T-103** Actualizar el `README.md` de la app y los comentarios de `config.ini`, y sumar `link.txt` a `.gitignore`. El protocolo no cambia.
   *Cubre:* C6. *Hecho cuando:* describen el reintento, la validación de acks, `sala.txt`, el link de 16 y la reinstalación; no queda «8 caracteres», `sala=` sale de `config.ini` y `link.txt` no aparece en `git status`.
 - [ ] **T-103b** Correr los tests de la app en la CI (job `app-python`) y sumar el comando a `CLAUDE.md`.
   *Cubre:* C12. *Hecho cuando:* el job pasa en el pull request y falla si se rompe un test.
