@@ -13,6 +13,8 @@ import ac.livetiming.recepcion.AutoTiming;
 /** Cruces y gaps (RB-14), a través del auto que recibe cada paquete. */
 class CalculadorGapsTest {
 
+	private static final int PRACTICA = 0;
+	private static final int QUALY = 1;
 	private static final int CARRERA = 2;
 
 	private final Auto auto = new Auto(0);
@@ -236,6 +238,49 @@ class CalculadorGapsTest {
 				.isEqualTo(new Gap(null, null, null));
 	}
 
+	// ---------- T-61 ----------
+
+	@Test
+	void practicaYQualyUsanDiferenciaDeMejor() {
+		Auto primero = conMejor(0, 90_000);
+		Auto segundo = conMejor(1, 90_400);
+		Auto tercero = conMejor(2, 91_000);
+		Auto sinVuelta = conMejor(3, 0);
+		Auto despues = conMejor(4, 92_000);
+		List<Fila> filas = filas(primero, segundo, tercero, sinVuelta, despues);
+
+		for (int tipo : new int[] { PRACTICA, QUALY }) {
+			assertThat(CalculadorGaps.calcular(filas, tipo)).containsExactly(new Gap(null, null, null),
+					new Gap(400, 400, null), new Gap(1000, 600, null), new Gap(null, null, null),
+					new Gap(2000, null, null));
+		}
+	}
+
+	@Test
+	void practicaSinDatoConDesconectadosOResultadoNegativo() {
+		Auto primero = conMejor(0, 90_000);
+		Auto masRapido = conMejor(1, 89_000);
+		List<Fila> desconectado = List.of(new Fila(primero, 1, "a", EstadoAuto.EN_PISTA),
+				new Fila(masRapido, 2, "b", EstadoAuto.DESCONECTADO));
+
+		assertThat(CalculadorGaps.calcular(desconectado, PRACTICA).get(1)).isEqualTo(new Gap(null, null, null));
+		assertThat(CalculadorGaps.calcular(filas(primero, masRapido), PRACTICA).get(1))
+				.isEqualTo(new Gap(null, null, null));
+		assertThat(CalculadorGaps.calcular(filas(conMejor(2, 0), primero), PRACTICA).get(1))
+				.as("el primero sin mejor").isEqualTo(new Gap(null, null, null));
+	}
+
+	@Test
+	void sinTipoConfirmadoNoHayGaps() {
+		Auto lider = new Auto(0);
+		Auto segundo = new Auto(1);
+		recorrer(lider, 44, 0);
+		recorrer(segundo, 4, 500);
+
+		assertThat(CalculadorGaps.calcular(filas(lider, segundo), -1)).containsExactly(new Gap(null, null, null),
+				new Gap(null, null, null));
+	}
+
 	// ---------- ayudas ----------
 
 	/** Desde el inicio de la vuelta 1, de a 0,05 de vuelta cada 500 ms, arrancando {@code atraso} ms tarde. */
@@ -251,11 +296,22 @@ class CalculadorGapsTest {
 	}
 
 	private static List<Gap> gaps(Auto... enOrden) {
+		return CalculadorGaps.calcular(filas(enOrden), CARRERA);
+	}
+
+	private static List<Fila> filas(Auto... enOrden) {
 		List<Fila> filas = new ArrayList<>();
 		for (Auto a : enOrden) {
 			filas.add(new Fila(a, filas.size() + 1, "p" + a.i(), EstadoAuto.EN_PISTA));
 		}
-		return CalculadorGaps.calcular(filas, CARRERA);
+		return filas;
+	}
+
+	private static Auto conMejor(int i, int mejor) {
+		Auto auto = new Auto(i);
+		auto.actualizar(new AutoTiming(i, 1, 1, 0, 0.5, 0.0, 0.0, 100.0, 1000, 0, mejor, false, true), 1,
+				Instant.EPOCH);
+		return auto;
 	}
 
 	private static void timing(Auto auto, Integer vueltas, Double spline, long ts) {

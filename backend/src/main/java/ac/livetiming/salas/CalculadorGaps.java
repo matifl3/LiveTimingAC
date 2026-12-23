@@ -3,7 +3,7 @@ package ac.livetiming.salas;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Cruces de mini-sectores, gap e intervalo (RB-14). Solo lo usa el hilo escritor (C5). */
+/** Cruces de mini-sectores, gap, intervalo y doblados (RB-14). Solo lo usa el hilo escritor (C5). */
 final class CalculadorGaps {
 
 	/** El spline llega con 4 decimales; en enteros, un borde exacto no se pierde por redondeo. */
@@ -13,6 +13,8 @@ final class CalculadorGaps {
 	/** Un avance mayor es un teletransporte o un hueco largo: no se interpola. */
 	private static final long AVANCE_MAXIMO = UNA_VUELTA / 10;
 
+	private static final int PRACTICA = 0;
+	private static final int QUALY = 1;
 	private static final int CARRERA = 2;
 	private static final Gap SIN_DATO = new Gap(null, null, null);
 
@@ -27,13 +29,39 @@ final class CalculadorGaps {
 		List<Gap> gaps = new ArrayList<>();
 		for (int n = 0; n < filas.size(); n++) {
 			Fila fila = filas.get(n);
-			if (tipo != CARRERA || n == 0 || fila.estado() == EstadoAuto.DESCONECTADO) {
+			if (n == 0 || fila.estado() == EstadoAuto.DESCONECTADO) {
 				gaps.add(SIN_DATO);
-			} else {
-				gaps.add(enCarrera(fila.auto(), filas.get(0).auto(), filas.get(n - 1).auto()));
+				continue;
 			}
+			Auto lider = filas.get(0).auto();
+			Auto anterior = filas.get(n - 1).auto();
+			gaps.add(switch (tipo) {
+				case PRACTICA, QUALY -> porMejorVuelta(fila.auto(), lider, anterior);
+				case CARRERA -> enCarrera(fila.auto(), lider, anterior);
+				// Sin tipo confirmado no hay gaps.
+				default -> SIN_DATO;
+			});
 		}
 		return List.copyOf(gaps);
+	}
+
+	private static Gap porMejorVuelta(Auto auto, Auto lider, Auto anterior) {
+		return new Gap(diferenciaDeMejor(auto, lider), diferenciaDeMejor(auto, anterior), null);
+	}
+
+	/** Null si falta alguno de los dos {@code mejor} o si da negativo. */
+	private static Integer diferenciaDeMejor(Auto auto, Auto referencia) {
+		Integer propio = mejor(auto);
+		Integer suyo = mejor(referencia);
+		return propio == null || suyo == null || propio < suyo ? null : propio - suyo;
+	}
+
+	private static Integer mejor(Auto auto) {
+		if (auto.ultimoTiming() == null) {
+			return null;
+		}
+		Integer mejor = auto.ultimoTiming().mejor();
+		return mejor == null || mejor <= 0 ? null : mejor;
 	}
 
 	private static Gap enCarrera(Auto auto, Auto lider, Auto anterior) {
