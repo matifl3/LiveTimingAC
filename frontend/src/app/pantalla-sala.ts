@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject, input } from '@angular/core';
 
 import { EstadoSala } from './estado-sala';
+import { formatearGap, formatearTiempo } from './formatos';
 import { ServicioSala } from './servicio-sala';
 import { TEXTOS } from './textos';
 
@@ -18,12 +19,18 @@ export class PantallaSala {
   protected readonly codigoValido = computed(() => CODIGO.test(this.codigo() ?? ''));
   protected readonly servicio = inject(ServicioSala);
   protected readonly textos = TEXTOS;
+  protected readonly tiempo = formatearTiempo;
+  protected readonly gap = formatearGap;
 
   /** La foto de una sala que existe; null mientras carga o con la sala inactiva. */
   protected readonly abierta = computed<EstadoSala | null>(() => {
     const foto = this.servicio.foto();
     return foto && foto.estado !== 'inactiva' ? foto : null;
   });
+
+  protected readonly filas = computed(() =>
+    [...(this.abierta()?.autos ?? [])].sort((a, b) => a.posicion - b.posicion),
+  );
 
   constructor() {
     effect(() => {

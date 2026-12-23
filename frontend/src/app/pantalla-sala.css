@@ -19,3 +19,24 @@ h1 {
 .atenuada {
   opacity: 0.5;
 }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.25rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+.posicion,
+.vueltas,
+.ultima,
+.mejor,
+.gap,
+.intervalo {
+  font-variant-numeric: tabular-nums;
+}
