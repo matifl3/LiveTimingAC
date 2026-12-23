@@ -48,6 +48,9 @@ class Auto {
 				borrarCruces();
 				ultimoMejor = null;
 				horaDelMejor = null;
+				// Lo que llegó era del piloto anterior.
+				ultimoTiming = null;
+				actualizadoEn = null;
 			}
 			ultimoNombre = piloto;
 		}

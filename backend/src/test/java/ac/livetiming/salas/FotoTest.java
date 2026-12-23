@@ -20,6 +20,7 @@ import ac.livetiming.recepcion.PaqueteSesion;
 import ac.livetiming.recepcion.PaqueteTiming;
 import ac.livetiming.soporte.ContadoresDiagnostico;
 import ac.livetiming.soporte.RelojFalso;
+import tools.jackson.databind.json.JsonMapper;
 
 /** La foto de una sala y su estado (RB-15, RB-16). */
 class FotoTest {
@@ -156,6 +157,31 @@ class FotoTest {
 				.extracting(AutoEstado::piloto, AutoEstado::gapLider, AutoEstado::intervalo, AutoEstado::vueltasDoblado)
 				.containsExactly(tuple("Ana", null, null, null), tuple("Beto", 500, 500, null),
 						tuple("Ciro", null, null, null));
+	}
+
+	// ---------- T-65c ----------
+
+	@Test
+	void cambioDePilotoNoPublicaDatosDelAnterior() {
+		sesion("Ana");
+		timing(1000, auto(0, 3, 0.5, 91_000, 89_000));
+
+		sesion("Otro");
+
+		assertThat(foto().autos()).singleElement()
+				.extracting(AutoEstado::piloto, AutoEstado::vueltas, AutoEstado::ultima, AutoEstado::mejor,
+						AutoEstado::viejo)
+				.containsExactly("Otro", null, null, null, true);
+	}
+
+	@Test
+	void laFotoNoContieneLaClaveNiLaIp() {
+		sesion("Ana");
+		timing(1000, auto(0, 3, 0.5, 91_000, 89_000));
+
+		String json = JsonMapper.builder().build().writeValueAsString(foto());
+
+		assertThat(json).contains(CODIGO).doesNotContain(CLAVE).doesNotContain(CLAVE.substring(16)).doesNotContain(IP);
 	}
 
 	// ---------- ayudas ----------

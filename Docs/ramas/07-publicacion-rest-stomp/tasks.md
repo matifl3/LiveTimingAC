@@ -18,7 +18,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RF-4, RF-5, RB-15. *Hecho cuando:* `marcaViejoElAutoSinActualizarHaceMasDe1500ms` y `ultimaYMejorSalenDelJuego` pasan.
 - [x] **T-65b** Llenar `gapLider`, `intervalo` y `vueltasDoblado` de la foto con `CalculadorGaps.calcular`, sobre las filas del clasificador y con el tipo confirmado.
   *Cubre:* RF-3, RB-14. *Hecho cuando:* `laFotoDeCarreraLlevaLosGaps` pasa.
-- [ ] **T-65c** Descartar el último `timing` de un auto al cambiar de piloto, y comprobar con una foto armada desde una `Sala` real que no salen la clave ni la IP.
+- [x] **T-65c** Descartar el último `timing` de un auto al cambiar de piloto, y comprobar con una foto armada desde una `Sala` real que no salen la clave ni la IP.
   *Cubre:* RB-09, C8. *Hecho cuando:* `cambioDePilotoNoPublicaDatosDelAnterior` y `laFotoNoContieneLaClaveNiLaIp` pasan.
 - [ ] **T-66** Calcular `mejorGlobal` (menor `mejor` de las filas visibles, con empates) y `mejorPersonal` (`ultima` igual a `mejor`, con dato).
   *Cubre:* RF-7. *Hecho cuando:* `marcaMejorGlobalYPersonal` pasa.
