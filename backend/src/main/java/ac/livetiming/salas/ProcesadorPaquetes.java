@@ -97,6 +97,7 @@ public class ProcesadorPaquetes implements SmartLifecycle {
 			}
 			return aceptado;
 		} catch (RuntimeException e) {
+			contadores.incrementar(ContadoresDiagnostico.ERRORES_ESCRITOR);
 			LOG.warn("Error al procesar un evento: {}", e.toString());
 			return false;
 		}

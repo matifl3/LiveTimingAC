@@ -11,11 +11,14 @@ import org.springframework.messaging.simp.SimpMessageType;
 import org.springframework.messaging.support.ChannelInterceptor;
 import org.springframework.messaging.support.MessageBuilder;
 
+import ac.livetiming.publicacion.ControlEspectadores;
+
 /** El navegador solo lee: no envía, y se suscribe a una sala por su código exacto (RB-15, RNF-9). */
 class ConfiguracionWebSocketTest {
 
-	private final ChannelInterceptor filtro = new ConfiguracionWebSocket("",
-			new ac.livetiming.publicacion.ControlEspectadores(), new ContadoresDiagnostico()).filtroDeClientes();
+	private final ContadoresDiagnostico contadores = new ContadoresDiagnostico();
+	private final ChannelInterceptor filtro = new ConfiguracionWebSocket("", new ControlEspectadores(), contadores)
+			.filtroDeClientes();
 
 	@Test
 	void rechazaEnviosDeUnCliente() {
@@ -35,6 +38,15 @@ class ConfiguracionWebSocketTest {
 			assertThatThrownBy(() -> pasar(SimpMessageType.SUBSCRIBE, destino)).as(String.valueOf(destino))
 					.isInstanceOf(MessagingException.class);
 		}
+	}
+
+	@Test
+	void cuentaLosEnviosYSuscripcionesNoPermitidos() {
+		assertThatThrownBy(() -> pasar(SimpMessageType.MESSAGE, "/topic/sala/0123456789abcdef"))
+				.isInstanceOf(MessagingException.class);
+		assertThatThrownBy(() -> pasar(SimpMessageType.SUBSCRIBE, "/topic/**")).isInstanceOf(MessagingException.class);
+
+		assertThat(contadores.valor(ContadoresDiagnostico.SUSCRIPCIONES_RECHAZADAS)).isEqualTo(2);
 	}
 
 	@Test

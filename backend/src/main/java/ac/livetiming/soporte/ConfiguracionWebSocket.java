@@ -70,13 +70,13 @@ public class ConfiguracionWebSocket implements WebSocketMessageBrokerConfigurer 
 			public Message<?> preSend(Message<?> mensaje, MessageChannel canal) {
 				SimpMessageType tipo = SimpMessageHeaderAccessor.getMessageType(mensaje.getHeaders());
 				if (tipo == SimpMessageType.MESSAGE) {
-					throw new MessagingException("Un cliente no puede enviar mensajes");
+					throw prohibido("Un cliente no puede enviar mensajes");
 				}
 				if (tipo == SimpMessageType.SUBSCRIBE) {
 					String destino = SimpMessageHeaderAccessor.getDestination(mensaje.getHeaders());
 					Matcher sala = destino == null ? null : TOPIC_DE_SALA.matcher(destino);
 					if (sala == null || !sala.matches()) {
-						throw new MessagingException("Destino no permitido");
+						throw prohibido("Destino no permitido");
 					}
 					suscribir(mensaje, sala.group(1));
 				}
@@ -98,9 +98,13 @@ public class ConfiguracionWebSocket implements WebSocketMessageBrokerConfigurer 
 			throw new MessagingException("sala_llena");
 		}
 		if (resultado == ControlEspectadores.Resultado.YA_SUSCRITA) {
-			contadores.incrementar(ContadoresDiagnostico.SUSCRIPCIONES_RECHAZADAS);
-			throw new MessagingException("Ya hay una suscripción en esta conexión");
+			throw prohibido("Ya hay una suscripción en esta conexión");
 		}
+	}
+
+	private MessagingException prohibido(String motivo) {
+		contadores.incrementar(ContadoresDiagnostico.SUSCRIPCIONES_RECHAZADAS);
+		return new MessagingException(motivo);
 	}
 
 	@Override
