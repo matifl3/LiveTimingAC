@@ -45,18 +45,28 @@ public class ReceptorUdp implements SmartLifecycle {
 	/** Clave: sala y emisor, porque varios pilotos pueden compartir la IP pública. */
 	private final LimitadorVentana limitePorEmisor;
 
+	/** Manda los acks por este mismo socket; null en los tests que no los usan. */
+	private final EmisorAcks acks;
+
 	private volatile DatagramSocket socket;
 	private volatile Thread hilo;
 
 	@Autowired
 	public ReceptorUdp(@Value("${livetiming.udp.puerto:" + PUERTO_POR_DEFECTO + "}") int puerto,
-			ParserPaquetes parser, ContadoresDiagnostico contadores, Clock reloj, ProcesadorPaquetes procesador) {
+			ParserPaquetes parser, ContadoresDiagnostico contadores, Clock reloj, ProcesadorPaquetes procesador,
+			EmisorAcks acks) {
 		this(puerto, parser, contadores, reloj,
-				(paquete, origen) -> procesador.encolar(new PaqueteRecibido(paquete, origen)));
+				(paquete, origen) -> procesador.encolar(new PaqueteRecibido(paquete, origen)), acks);
 	}
 
 	ReceptorUdp(int puerto, ParserPaquetes parser, ContadoresDiagnostico contadores, Clock reloj,
 			BiConsumer<Paquete, InetSocketAddress> destino) {
+		this(puerto, parser, contadores, reloj, destino, null);
+	}
+
+	ReceptorUdp(int puerto, ParserPaquetes parser, ContadoresDiagnostico contadores, Clock reloj,
+			BiConsumer<Paquete, InetSocketAddress> destino, EmisorAcks acks) {
+		this.acks = acks;
 		this.puerto = puerto;
 		this.parser = parser;
 		this.contadores = contadores;
@@ -73,6 +83,9 @@ public class ReceptorUdp implements SmartLifecycle {
 		} catch (SocketException e) {
 			LOG.error("No se pudo abrir el puerto UDP {}: el backend no arranca", puerto, e);
 			throw new IllegalStateException("No se pudo abrir el puerto UDP " + puerto, e);
+		}
+		if (acks != null) {
+			acks.usar(socket);
 		}
 		hilo = new Thread(this::escuchar, "receptor-udp");
 		hilo.setDaemon(true);

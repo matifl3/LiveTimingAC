@@ -1,5 +1,5 @@
 package ac.livetiming.salas;
 
-/** Comando interno periódico. Lo programa y lo usa la rama 7. */
+/** Comando interno periódico. Borra las salas vencidas y publica las fotos. */
 public record Tick() implements Evento {
 }

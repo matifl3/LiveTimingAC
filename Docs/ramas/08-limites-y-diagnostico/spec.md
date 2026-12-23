@@ -39,7 +39,7 @@ Texto tomado de la spec general. Si difiere de ella, manda la spec general.
 
 | ID | Tema | Requisito |
 | --- | --- | --- |
-| RNF-8 | Diagnóstico | Contadores en el log, con un resumen cada 60 s: recibidos, inválidos, sala desconocida, `sesion` obsoletos por `seq`, limitados por IP y por emisor, salas rechazadas por límite, códigos duplicados, emisores duplicados, tipos no soportados, rondas incompletas y, en V2, intentos de PIN fallidos. Sin librerías de métricas. |
+| RNF-8 | Diagnóstico | Contadores en el log, con un resumen cada 60 s: recibidos, inválidos, sala desconocida, `sesion` obsoletos por `seq`, limitados por IP y por emisor, salas rechazadas por límite, códigos duplicados, emisores duplicados, tipos no soportados, rondas incompletas y, en V2, intentos de PIN fallidos. Sin librerías de métricas. Suma los de la rama 7: `errores_ack` y `errores_publicacion`. |
 | RNF-9 | Seguridad | La clave viaja sin cifrar por UDP: quien capture el tráfico podría inyectar datos a esa sala. Quien tiene el link conoce los primeros 16 caracteres de la clave (64 de 128 bits). Ambos son riesgos aceptados por ahora. La sala finalizada conserva su código 10 minutos, lo que limita que otro lo ocupe. El endpoint público limita pedidos por IP y la clave completa nunca sale al navegador. |
 
 ## Criterios de aceptación

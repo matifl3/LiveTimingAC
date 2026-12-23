@@ -11,10 +11,11 @@
 | Paquete | Clases | Responsabilidad | Cubre |
 | --- | --- | --- | --- |
 | `recepcion` | `EmisorAcks` | Envía el `ack` por el mismo socket. Solo envía: no decide. Máximo uno por segundo por emisor. | RB-02, PU |
-| `publicacion` | `PublicadorEstado` | Dentro del `Tick`, arma las fotos `EstadoSala` y las envía por STOMP si cambiaron. También deja la última foto en un mapa de solo lectura. | RB-15, RB-16, RC, RNF-1 |
+| `salas` | `Sala` | Arma su propia foto `EstadoSala` y deriva su estado, así su contenido mutable no sale del paquete. | RB-15, RB-16, C5 |
+| `publicacion` | `PublicadorEstado` | En cada `Tick` recibe la foto de cada sala, la deja para REST y envía por STOMP las que cambiaron. | RB-15, RB-16, RB-21, RC, RNF-1 |
 | `publicacion` | `EstadoSala` y `AutoEstado` (`record`) | Foto inmutable que ven REST y STOMP. | RC, C5, C8 |
-| `publicacion` | `ControladorEstado` | `GET /api/salas/{código}/estado`. Lee el mapa de fotos; nunca lee `Sala`. Aplica el límite de 60 pedidos por minuto. | RB-15, RB-21, RC |
-| `soporte` | `ConfiguracionWebSocket` | STOMP con broker simple en memoria y el interceptor de suscripciones. | RNF-6 |
+| `publicacion` | `ControladorEstado` | `GET /api/salas/{código}/estado`. Lee el mapa de fotos; nunca lee `Sala`. | RB-15, RB-21, RC |
+| `soporte` | `ConfiguracionWebSocket` | STOMP en `/ws` con broker simple en memoria, y el interceptor que rechaza envíos de clientes y suscripciones que no sean a un código exacto. El tope de espectadores es de la rama 8. | RB-15, RNF-6 |
 
 ## Modelo de datos
 
@@ -32,30 +33,30 @@ Todos son `record`. Reproducen el contrato RC y no contienen clave, PIN ni IP.
 | --- | --- | --- | --- | --- |
 | D4 | **El `Tick` publica las fotos** desde el hilo escritor. | Solo ese hilo puede leer `Sala` sin locks. Publicar desde otro hilo obligaría a sincronizar. | Un `@Scheduled` aparte que lea las salas. Rompe C5. | RB-15, RB-16 |
 | D5 | **REST lee un mapa de fotos**, no las salas. | El controlador nunca ve estado mutable ni la clave (C8). | Que el controlador consulte `RegistroSalas` directo. Rompe C5 y C8. | RB-15, RC |
-| D6 | **Publicar solo si cambió** la `version` de la sala, o el estado derivado, o cada 1 s mientras está en `sin_datos`. | Ahorra tráfico con salas quietas y mantiene actualizado el «sin datos hace N s». | Publicar siempre cada 250 ms. Tráfico inútil. | RB-15, RB-16, RNF-2 |
+| D6 | **Comparar la foto nueva con la última publicada**, sin contar `sinDatosMs`, y publicar si difiere, o cada 1 s mientras está en `sin_datos`. REST lee la foto de cada `Tick`, se publique o no. | Cubre los cambios que no trae ningún paquete (`viejo`, estado de la sala) sin llevar un contador de versión. | Un campo `version` en `Sala`: no ve el paso del tiempo. | RB-15, RB-16, RNF-2 |
 | D9 | **Broker STOMP simple en memoria.** | Un solo servidor y, como máximo, 3 espectadores por sala. | RabbitMQ u otro broker externo. Rompe C2. | RB-15, RNF-2 |
 | D12 | **El estado de la sala se deriva** de `ultimoPaqueteEn` y del `Clock`; no se guarda. | No hay que mantener dos fuentes de verdad, y en los tests basta mover el reloj. | Guardar el estado y actualizarlo con timers. | RB-16, C11 |
 
 ## Estrategia de tests
 
 - `@WebMvcTest` para el controlador y `@SpringBootTest` para STOMP.
-- El `Tick` se llama a mano con `RelojFalso`.
+- El `Tick` se llama a mano con `RelojFalso`. La tarea programada solo lo encola, con 250 ms entre uno y otro, y un test revisa ese valor (C11).
 
 ### Reglas y sus tests (C9)
 
 | Regla | Tests (nombres propuestos) |
 | --- | --- |
-| RB-02 | `respondeAckSoloAPaquetesAceptados`, `noRespondeAckSiRechazaPorLimite`, `noRespondeAckAlTipoNoSoportado`, `maximoUnAckPorSegundoPorEmisor` |
+| RB-02 | `respondeAckSoloAPaquetesAceptados`, `noRespondeAckSiRechazaPorLimite`, `noRespondeAckAlTipoNoSoportado`, `maximoUnAckPorSegundoPorSalaYEmisor`, `elAckSaleDelPuertoDelReceptor`, `unFalloAlEnviarElAckSeCuentaYNoCortaElHilo` |
 | RB-14 | `laFotoDeCarreraLlevaLosGaps` |
-| RB-15 | `publicaSoloSiCambioLaVersion`, `publicaEnElTickDe250ms`, `marcaViejoElAutoSinActualizarHace1500ms`, `restYStompEntreganLaMismaFoto`, `publicaPorStompEnElTopicDeLaSala`, `marcaMejorGlobalYPersonal` |
+| RB-15 | `publicaSoloSiCambioLaFoto`, `publicaEnElTickDe250ms`, `publicaCadaSegundoMientrasEstaSinDatos`, `laFotoSeActualizaEnElTickSiguienteAUnPaquete`, `unFalloAlPublicarSeCuentaYNoCortaElHilo`, `marcaViejoElAutoSinActualizarHaceMasDe1500ms`, `restYStompEntreganLaMismaFoto`, `publicaPorStompEnElTopicDeLaSala`, `rechazaEnviosDeUnCliente`, `soloPermiteSuscribirseAUnCodigoExacto`, `marcaMejorGlobalYPersonal`, `ultimaYMejorSalenDelJuego`, `cambioDePilotoNoPublicaDatosDelAnterior` |
 | RB-16 | `activaMenosDe3Segundos`, `sinDatosEntre3SegundosY2Minutos`, `finalizadaEntre2Y10Minutos`, `paqueteAceptadoVuelveAActivaSinReiniciar`, `salaFinalizadaConservaSuCodigo` |
-| RB-17 | `borraLaSalaALos10Minutos`, `publicaInactivaAlBorrar`, `limitaA60PedidosPorMinutoPorIp` |
+| RB-17 | `borraLaSalaALos10Minutos`, `publicaInactivaAlBorrar`, `publicaInactivaAlCerrarPorDoceHoras`, `paqueteTrasDiezMinutosCreaSalaNueva` |
 | RB-21 | `codigoSinSalaRespondeInactivaConHttp200` |
-| RC | `codigoInvalidoDa400`, `estadoSalaNoIncluyeClaveNiPinNiIp`, `contratoDeEstadoSalaCoincideConLaSpec` |
+| RC | `codigoInvalidoDa400`, `estadoSalaNoIncluyeClaveNiPinNiIp`, `laIpNoApareceEnLaFoto`, `laFotoNoContieneLaClaveNiLaIp`, `contratoDeEstadoSalaCoincideConLaSpec` |
 
 ### Verificación manual
 
-- T-74: con `correr_app.py`, `curl` al endpoint devuelve `activa` con 20 autos y la ventana de la app dice Conectado.
+- T-74: con `correr_app.py` y los primeros 16 caracteres de la clave de `config.ini`, `curl` al endpoint devuelve `activa` con 20 autos y la ventana de la app dice Conectado.
 
 ## Orden de trabajo
 

@@ -2,13 +2,17 @@ package ac.livetiming.salas;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 
+import ac.livetiming.publicacion.AutoEstado;
+import ac.livetiming.publicacion.EstadoSala;
 import ac.livetiming.recepcion.AutoSesion;
 import ac.livetiming.recepcion.AutoTiming;
 import ac.livetiming.recepcion.Paquete;
@@ -24,6 +28,11 @@ public class Sala {
 
 	static final int LARGO_CODIGO = 16;
 	static final Duration SILENCIO_DE_EMISOR = Duration.ofSeconds(5);
+	/** Sin paquetes aceptados desde acá, la sala queda sin datos, y desde el otro, finalizada (RB-16). */
+	private static final Duration SIN_DATOS_DESDE = Duration.ofSeconds(3);
+	private static final Duration FINALIZADA_DESDE = Duration.ofMinutes(2);
+	/** Un auto sin actualizar hace más que esto es dato viejo (RB-15). */
+	private static final Duration DATO_VIEJO = Duration.ofMillis(1500);
 
 	private final String clave;
 	private final String codigo;
@@ -100,6 +109,57 @@ public class Sala {
 			ipEmisor = ip;
 		}
 		return aceptado;
+	}
+
+	/** Cuánto hace del último paquete aceptado. */
+	Duration silencio(Instant ahora) {
+		return Duration.between(ultimoPaqueteEmisorEn == null ? creadaEn : ultimoPaqueteEmisorEn, ahora);
+	}
+
+	/** El estado no se guarda: sale de cuánto hace que no llegan paquetes (RB-16). */
+	EstadoSala.Estado estado(Instant ahora) {
+		Duration silencio = silencio(ahora);
+		if (silencio.compareTo(SIN_DATOS_DESDE) < 0) {
+			return EstadoSala.Estado.ACTIVA;
+		}
+		return silencio.compareTo(FINALIZADA_DESDE) < 0 ? EstadoSala.Estado.SIN_DATOS : EstadoSala.Estado.FINALIZADA;
+	}
+
+	/** La foto inmutable para REST y STOMP (RB-15, RC): sin la clave ni la IP (C8). */
+	EstadoSala foto(Instant ahora) {
+		EstadoSala.Estado estado = estado(ahora);
+		Long sinDatosMs = estado == EstadoSala.Estado.ACTIVA ? null : silencio(ahora).toMillis();
+		List<Fila> filas = Clasificador.clasificar(this);
+		List<Gap> gaps = CalculadorGaps.calcular(filas, tipoConfirmado());
+		// La mejor de las filas visibles; con empate se marcan todas.
+		Integer mejorGlobal = filas.stream().map(fila -> mejor(fila.auto())).filter(Objects::nonNull)
+				.min(Integer::compare).orElse(null);
+		List<AutoEstado> autos = new ArrayList<>();
+		for (int n = 0; n < filas.size(); n++) {
+			autos.add(enLaFoto(filas.get(n), gaps.get(n), mejorGlobal, ahora));
+		}
+		return new EstadoSala(codigo, estado, sinDatosMs, referenciaPista, referenciaLayout, tipoConfirmado(), autos);
+	}
+
+	/** Las vueltas y los tiempos son los del juego; un tiempo 0 es «sin tiempo». */
+	private static AutoEstado enLaFoto(Fila fila, Gap gap, Integer mejorGlobal, Instant ahora) {
+		Auto auto = fila.auto();
+		AutoTiming datos = auto.ultimoTiming();
+		boolean viejo = auto.actualizadoEn() == null
+				|| Duration.between(auto.actualizadoEn(), ahora).compareTo(DATO_VIEJO) > 0;
+		Integer ultima = datos == null ? null : tiempo(datos.ultima());
+		Integer mejor = mejor(auto);
+		return new AutoEstado(auto.i(), fila.posicion(), fila.piloto(), auto.auto(),
+				datos == null ? null : datos.vueltas(), ultima, mejor, gap.gapLider(), gap.intervalo(), gap.vueltasDoblado(),
+				fila.estado(), viejo, mejor != null && mejor.equals(mejorGlobal), ultima != null && ultima.equals(mejor));
+	}
+
+	private static Integer mejor(Auto auto) {
+		return auto.ultimoTiming() == null ? null : tiempo(auto.ultimoTiming().mejor());
+	}
+
+	private static Integer tiempo(Integer ms) {
+		return ms == null || ms <= 0 ? null : ms;
 	}
 
 	private boolean aplicarSesion(PaqueteSesion sesion, boolean reemplazo) {
