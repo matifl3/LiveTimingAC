@@ -1,6 +1,7 @@
 package ac.livetiming.salas;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import java.net.InetSocketAddress;
 import java.time.Duration;
@@ -254,6 +255,23 @@ class SalaTest {
 		assertThat(sala().auto(1).vueltas()).hasSize(1);
 	}
 
+	@Test
+	void trasElReemplazoRigenLosSaltosYLasBajas() {
+		aplicar(sesion(A, 1, piloto(0, "Ana")));
+		aplicar(timing(A, 90_000, conVueltas(1, 95_000)));
+		aplicar(timing(A, 90_500, conVueltas(2, 94_000)));
+		reloj.avanzar(Duration.ofSeconds(6));
+
+		aplicar(timing(B, 100, conVueltas(5, 93_000)));
+		assertThat(sala().auto(0).vueltas()).as("las perdidas en el silencio van sin tiempo")
+				.extracting(Vuelta::numero, Vuelta::tiempo)
+				.containsExactly(tuple(2, 94_000), tuple(3, null), tuple(4, null), tuple(5, 93_000));
+
+		aplicar(timing(B, 600, conVueltas(1, 0)));
+		aplicar(timing(B, 1100, conVueltas(1, 0)));
+		assertThat(sala().auto(0).vueltas()).isEmpty();
+	}
+
 	// ---------- T-40 ----------
 
 	@Test
@@ -435,6 +453,10 @@ class SalaTest {
 
 	private static AutoTiming en(int i, double spline) {
 		return new AutoTiming(i, 1, 1, 0, spline, 0.0, 0.0, 100.0, 1000, 0, 0, false, true);
+	}
+
+	private static AutoTiming conVueltas(int vueltas, int ultima) {
+		return new AutoTiming(0, 1, 1, vueltas, 0.5, 0.0, 0.0, 100.0, 1000, ultima, 0, false, true);
 	}
 
 	private static PaqueteTiming timing(String emisor, long ts, AutoTiming... autos) {
