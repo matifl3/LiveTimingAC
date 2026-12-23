@@ -24,6 +24,8 @@ describe('marcaVioletaYVerdeConSimbolo', () => {
     const marca = dom.querySelector<HTMLElement>(`tbody tr:nth-child(${fila}) ${celda} .marca`)!;
 
     expect(marca.textContent).toContain(simbolo);
+    // El tiempo no se puede perder al marcar la celda.
+    expect(marca.textContent).toContain(celda === '.mejor' ? '1:22.000' : '1:23.456');
     expect(marca.style.color).toBe(color);
     expect(contraste(marca.style.color)).toBeGreaterThanOrEqual(4.5);
   });

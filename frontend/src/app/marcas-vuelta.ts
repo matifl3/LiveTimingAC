@@ -8,12 +8,14 @@ const MARCAS = {
 
 @Component({
   selector: 'app-marca-vuelta',
+  // Un solo <ng-content>: con dos, Angular pone el contenido solo en el último.
   template: `
-    @if (estilo(); as estilo) {
-      <span class="marca" [style.color]="estilo.color">{{ estilo.simbolo }} <ng-content /></span>
-    } @else {
+    <span [class.marca]="estilo()" [style.color]="estilo()?.color">
+      @if (estilo(); as estilo) {
+        {{ estilo.simbolo }}
+      }
       <ng-content />
-    }
+    </span>
   `,
   styles: '.marca { font-weight: 600; white-space: nowrap; }',
 })
