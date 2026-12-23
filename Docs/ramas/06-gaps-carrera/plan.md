@@ -14,7 +14,7 @@
 
 ## Modelo de datos
 
-Cada `Auto` guarda dos arreglos de 100 instantes (último cruce de cada mini-sector y el de la vuelta anterior). La distancia de un auto es `vueltas + spline`. Los gaps se calculan al armar la foto, no en cada paquete.
+Cada `Auto` guarda dos arreglos de 100 cruces (el último de cada borde y el de la vuelta anterior; cada uno con su número de vuelta y su instante), la muestra anterior (distancia y `ts`) y el último borde registrado. Los cruces se registran con cada `timing` aplicado. Los gaps se calculan al armar la foto (rama 7), sobre las filas del clasificador; en esta rama se prueban llamando al cálculo desde los tests.
 
 ## Decisiones justificadas
 
@@ -31,7 +31,9 @@ Cada `Auto` guarda dos arreglos de 100 instantes (último cruce de cada mini-sec
 
 | Regla | Tests (nombres propuestos) |
 | --- | --- |
-| RB-14 | `gapEnCarreraPorMiniSectores`, `interpolaConElTsDeLaApp`, `retrocesoDelSplineNoRegistraCruces`, `doblado`, `antesDeLaLargadaGapsVacios`, `practicaYQualyUsanDiferenciaDeMejor`, `sinTipoConfirmadoNoHayGaps` |
+| RB-14 | `gapEnCarreraPorMiniSectores`, `intervaloContraLaFilaAnterior`, `interpolaConElTsDeLaApp`, `retrocesoDelSplineNoRegistraCruces`, `saltoDeMasDeUnDecimoNoRegistraCruces`, `muestraSinDatoOBajaAisladaNoRegistraCruces`, `borrarLosCrucesDejaElGapSinDato`, `desconectadoYResultadoNegativoSinDato`, `doblado`, `antesDeLaLargadaGapsVacios`, `practicaYQualyUsanDiferenciaDeMejor`, `sinTipoConfirmadoNoHayGaps` |
+
+Los instantes esperados en los tests admiten 1 ms de diferencia.
 
 ## Orden de trabajo
 
