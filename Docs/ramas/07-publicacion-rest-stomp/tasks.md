@@ -10,29 +10,33 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
 
 - [x] **T-62** Crear los `record` `EstadoSala` y `AutoEstado` con los campos de RC.
   *Cubre:* RC, C5, C8. *Hecho cuando:* `estadoSalaNoIncluyeClaveNiPinNiIp`, `laIpNoApareceEnLaFoto` y `contratoDeEstadoSalaCoincideConLaSpec` pasan.
-- [ ] **T-63** Estado derivado de la sala (`activa`, `sin_datos`, `finalizada`) a partir del reloj.
+- [ ] **T-63** Estado derivado de la sala a partir del reloj: `activa` por debajo de 3 s, `sin_datos` desde 3 s y `finalizada` desde 2 minutos.
   *Cubre:* RF-5, RB-16. *Hecho cuando:* `activaMenosDe3Segundos`, `sinDatosEntre3SegundosY2Minutos` y `finalizadaEntre2Y10Minutos` pasan.
 - [ ] **T-64** Un paquete aceptado devuelve la sala a `activa` sin reiniciarla.
   *Cubre:* RB-16. *Hecho cuando:* `paqueteAceptadoVuelveAActivaSinReiniciar` y `salaFinalizadaConservaSuCodigo` pasan.
-- [ ] **T-65** Armar la foto desde `Sala`: marcar `viejo` a los 1500 ms sin actualizar.
-  *Cubre:* RF-5, RB-15. *Hecho cuando:* `marcaViejoElAutoSinActualizarHace1500ms` pasa.
+- [ ] **T-65** Armar la foto desde `Sala`: cabecera (`tipo` confirmado, `pista` y `layout` con dato), `sinDatosMs`, `ultima` y `mejor` del juego con 0 como `null`, y `viejo` con más de 1500 ms o sin ningún `timing`.
+  *Cubre:* RF-4, RF-5, RB-15. *Hecho cuando:* `marcaViejoElAutoSinActualizarHaceMasDe1500ms` y `ultimaYMejorSalenDelJuego` pasan.
 - [ ] **T-65b** Llenar `gapLider`, `intervalo` y `vueltasDoblado` de la foto con `CalculadorGaps.calcular`, sobre las filas del clasificador y con el tipo confirmado.
   *Cubre:* RF-3, RB-14. *Hecho cuando:* `laFotoDeCarreraLlevaLosGaps` pasa.
-- [ ] **T-66** Calcular `mejorGlobal` y `mejorPersonal` en la foto.
+- [ ] **T-65c** Descartar el último `timing` de un auto al cambiar de piloto, y comprobar con una foto armada desde una `Sala` real que no salen la clave ni la IP.
+  *Cubre:* RB-09, C8. *Hecho cuando:* `cambioDePilotoNoPublicaDatosDelAnterior` y `laFotoNoContieneLaClaveNiLaIp` pasan.
+- [ ] **T-66** Calcular `mejorGlobal` (menor `mejor` de las filas visibles, con empates) y `mejorPersonal` (`ultima` igual a `mejor`, con dato).
   *Cubre:* RF-7. *Hecho cuando:* `marcaMejorGlobalYPersonal` pasa.
-- [ ] **T-67** `Tick`: borrar la sala a los 10 minutos y publicar `inactiva` una vez.
-  *Cubre:* RB-17, RB-21. Incluye programar el `Tick` cada 250 ms. *Hecho cuando:* `borraLaSalaALos10Minutos` y `publicaInactivaAlBorrar` pasan.
-- [ ] **T-68** `PublicadorEstado`: publicar solo si cambió la versión, y cada 1 s mientras está `sin_datos`.
-  *Cubre:* RB-15, RNF-2. *Hecho cuando:* `publicaSoloSiCambioLaVersion` y `publicaEnElTickDe250ms` pasan.
-- [ ] **T-69** Configurar STOMP con broker simple y publicar en `/topic/sala/{código}`.
+- [ ] **T-67** `Tick` programado con 250 ms entre uno y otro: borrar la sala a los 10 minutos, también si antes llega un paquete, y publicar `inactiva` una vez cuando una sala con foto ya no existe.
+  *Cubre:* RB-17, RB-21. *Hecho cuando:* `borraLaSalaALos10Minutos`, `paqueteTrasDiezMinutosCreaSalaNueva`, `publicaInactivaAlBorrar`, `publicaInactivaAlCerrarPorDoceHoras` y `publicaEnElTickDe250ms` pasan.
+- [ ] **T-68** `PublicadorEstado`: actualizar en cada `Tick` la foto que lee REST y publicar solo si difiere de la última publicada (sin `sinDatosMs`), o cada 1 s en `sin_datos`. Un error se cuenta como `errores_publicacion`.
+  *Cubre:* RB-15, RNF-2. *Hecho cuando:* `publicaSoloSiCambioLaFoto`, `publicaCadaSegundoMientrasEstaSinDatos`, `laFotoSeActualizaEnElTickSiguienteAUnPaquete` y `unFalloAlPublicarSeCuentaYNoCortaElHilo` pasan.
+- [ ] **T-69** Configurar STOMP en `/ws` (sin SockJS, mismo origen) con broker simple y publicar en `/topic/sala/{código}`.
   *Cubre:* RB-15, RNF-6. *Hecho cuando:* `publicaPorStompEnElTopicDeLaSala` pasa.
-- [ ] **T-70** Mapa de fotos de solo lectura y `GET /api/salas/{código}/estado` con 200.
+- [ ] **T-69b** Interceptor: rechazar los envíos de clientes y las suscripciones que no sean a `/topic/sala/` con 16 caracteres `0-9a-f`.
+  *Cubre:* RB-15, RNF-9. *Hecho cuando:* `rechazaEnviosDeUnCliente` y `soloPermiteSuscribirseAUnCodigoExacto` pasan.
+- [ ] **T-70** Mapa de fotos de solo lectura y `GET /api/salas/{código}/estado` con 200. Sin sala responde solo `{"estado":"inactiva"}`.
   *Cubre:* RB-15, RB-21, RC. *Hecho cuando:* `restYStompEntreganLaMismaFoto` y `codigoSinSalaRespondeInactivaConHttp200` pasan.
-- [ ] **T-71** Responder 400 si el código no tiene 16 hexadecimales.
+- [ ] **T-71** Responder 400 si el código no tiene 16 caracteres `0-9a-f` en minúscula.
   *Cubre:* RC. *Hecho cuando:* `codigoInvalidoDa400` pasa.
-- [ ] **T-72** `EmisorAcks`: enviar el ack por el mismo socket, como máximo uno por segundo por emisor.
-  *Cubre:* RB-02, PU. *Hecho cuando:* `maximoUnAckPorSegundoPorEmisor` pasa.
+- [ ] **T-72** `EmisorAcks`: enviar el ack por el socket del receptor, como máximo uno por segundo por (`sala`, `emisor`) con `LimitadorVentana`. Un error se cuenta como `errores_ack`.
+  *Cubre:* RB-02, PU. *Hecho cuando:* `maximoUnAckPorSegundoPorEmisor`, `elAckSaleDelPuertoDelReceptor` y `unFalloAlEnviarElAckSeCuentaYNoCortaElHilo` pasan.
 - [ ] **T-73** Pedir el ack solo cuando el paquete fue aceptado.
   *Cubre:* RB-02. *Hecho cuando:* `respondeAckSoloAPaquetesAceptados`, `noRespondeAckSiRechazaPorLimite` y `noRespondeAckAlTipoNoSoportado` pasan.
 - [ ] **T-74** Prueba manual de punta a punta del backend.
-  *Cubre:* RF-1, RF-3, RB-15. *Hecho cuando:* con `correr_app.py` en marcha, `curl http://localhost:8080/api/salas/<código>/estado` devuelve `estado` `activa` con 20 autos, y la ventana de la app dice Conectado.
+  *Cubre:* RF-1, RF-3, RB-15. *Hecho cuando:* con `correr_app.py` en marcha, `curl http://localhost:8080/api/salas/<primeros 16 caracteres de la clave de config.ini>/estado` devuelve `estado` `activa` con 20 autos, y la ventana de la app dice Conectado.

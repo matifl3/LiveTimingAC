@@ -17,16 +17,11 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 
 ## Pendientes
 
-- [ ] **Siguiente paso:** rama 07, T-63 (estado derivado de la sala). Antes de seguir, resolver los puntos de la clarificación (revisión QA del 2026-12-22, sin resolver todavía).
-- [ ] Rama 07, T-65: reforzar `estadoSalaNoIncluyeClaveNiPinNiIp` y `laIpNoApareceEnLaFoto` con una foto armada desde una `Sala` real (C8). Hoy solo miran los nombres de los campos.
-- [ ] Rama 07, T-70: la sala inactiva responde solo `{"estado":"inactiva"}` y los `record` de T-62 serializan también los campos en null.
+- [ ] **Siguiente paso:** rama 07, T-63 (estado derivado de la sala).
 - [ ] Rama 05, salto de 201 vueltas o más: con la última pendiente queda una vuelta vieja y falta la `numero - 200` (solo con datos absurdos).
 - [ ] Probar dentro de AC qué manda la app al mirar una repetición y al desconectarse un piloto: si `vueltas` baja, el backend borra el historial y los cruces.
-- [ ] Rama 07: sumar un test de que Última y Mejor salen del juego y no del historial (C9); la spec de la rama 05 lo da por hecho y la 07 no lo planifica.
 - [ ] Probar dentro de AC si `vueltas` y `spline` cambian juntos en la línea y si el `ts` avanza con el juego en pausa (gaps, rama 06).
-- [ ] Rama 07: al cambiar el piloto de un `i`, el auto conserva la mejor vuelta del anterior hasta el siguiente `timing` (unos 0,5 s) y una foto podría publicarla. La spec no lo define.
 - [ ] Decidir si un `sesion` válido atrasado, anterior a uno de tipo 3 a 6, puede reactivar la sala. Hoy la reactiva hasta el siguiente `sesion` (5 s como máximo), y cumple la letra de RB-07 y RB-11.
-- [ ] Rama 07: sumar a `Sala` el campo `version` del plan, que todavía no existe.
 - [ ] Un error del hilo escritor se loguea pero no suma ningún contador (C7).
 - [ ] Tildar el criterio «La rama entra a `developer` por pull request (C15)» en `Docs/ramas/01-esqueleto-backend/spec.md`. Ya se cumplió con el PR #4.
 - [ ] Verificar que `main` tenga activada la protección de rama que exige PR, porque así se verifica C15.
@@ -85,3 +80,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Revisión de la rama 06** (2026-12-22). Arreglados los hallazgos 1 (retroceso sobre la línea), 4 (spline 1.0), 6 y 7 (tests) de `revision.md`, cada test nuevo de 6 y 7 comprobado con una mutación. `./mvnw -B clean test`: 262 tests en verde. Después, el hallazgo 5: en el simulador toda la grilla larga detrás de la línea. `check_py33.py` sin problemas y `listener.py` + `correr_app.py --tipo 2` sin paquetes perdidos ni inválidos. El 8 quedó anotado como T-65b en la rama 07. El 2 quedó cubierto descartando los saltos de casi una vuelta (264 tests en verde), sin probar en AC. El 3 (pausa offline) quedó como límite aceptado, decidido por el usuario: `revision.md` está cerrado.
 - **Validación de la rama 06** (2026-12-22). `./mvnw -B clean test`: 264 tests en verde y `check_py33.py` sin problemas. De 16 cláusulas de RB-14 rotas a propósito, los tests detectan 15. Veredicto: faltaban aclarar en RB-14 los saltos de casi una vuelta, dos tests y el PR. Los dos primeros quedaron hechos (266 tests en verde).
 - **Rama 07, T-62** (2026-12-22). `EstadoSala` y `AutoEstado` en el paquete `publicacion`; `EstadoAuto` pasó a público. El PR #17 (rama 06) ya está mergeado y C15 tildado. `./mvnw -B clean test`: 270 tests en verde.
+- **Clarificación de la rama 07** (2026-12-22). Resueltos los 27 puntos de la revisión QA en la spec general, la spec, el plan y las tareas de la rama 07 (suma T-65c y T-69b), el plan maestro y las ramas 08 y 09. El usuario aprobó las respuestas propuestas. Lo que más cambia: STOMP publica comparando fotos (sin `version`), el interceptor de seguridad entra en la 07 porque el broker simple acepta comodines y envíos de clientes, y al cambiar de piloto se descarta su último `timing`.
