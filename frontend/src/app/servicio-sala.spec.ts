@@ -246,6 +246,63 @@ describe('servicio-sala: foto inicial', () => {
     });
   });
 
+  describe('con el WebSocket colgado o cerrándose', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      rest.expectOne(URL);
+      servicio.abrir(CODIGO);
+    });
+    afterEach(() => vi.useRealTimers());
+
+    it('el corte cancela el pedido en curso', () => {
+      rest.expectOne(URL).flush(SALA);
+      vi.advanceTimersByTime(10_000);
+      const pedido = rest.expectOne(URL);
+
+      stomp.clientes[0].cortar();
+
+      expect(pedido.cancelled).toBe(true);
+      expect(stomp.clientes.length).toBe(1);
+    });
+
+    it('un REST que responde no quita el aviso mientras el WebSocket no conecta', () => {
+      rest.expectOne(URL).flush(SALA);
+      stomp.clientes[0].cortar();
+      vi.advanceTimersByTime(3000);
+      rest.expectOne(URL).flush(SALA);
+      vi.advanceTimersByTime(3000);
+      document.dispatchEvent(new Event('visibilitychange'));
+
+      rest.expectOne(URL).flush(SALA);
+
+      expect(servicio.problema()).toBe('sin_conexion');
+      stomp.clientes.at(-1)!.conectar();
+      expect(servicio.problema()).toBeNull();
+    });
+
+    it('volver a la pestaña no reinicia la espera de un pedido colgado', () => {
+      const pedido = rest.expectOne(URL);
+      vi.advanceTimersByTime(9000);
+
+      document.dispatchEvent(new Event('visibilitychange'));
+
+      rest.expectNone(URL);
+      vi.advanceTimersByTime(1000);
+      expect(pedido.cancelled).toBe(true);
+      expect(servicio.problema()).toBe('sin_conexion');
+    });
+
+    it('cerrar la conexión por sala inactiva no muestra sin conexión', async () => {
+      rest.expectOne(URL).flush(SALA);
+      stomp.clientes[0].conectar();
+
+      stomp.clientes[0].mandar({ estado: 'inactiva' });
+      await Promise.resolve();
+
+      expect(servicio.problema()).toBeNull();
+    });
+  });
+
   it('mandaHeartbeatsCada10s', () => {
     rest.expectOne(URL).flush(SALA);
     const { config } = stomp.clientes[0];
@@ -424,6 +481,20 @@ describe('servicio-sala: foto inicial', () => {
         rest.expectOne(URL);
       },
     );
+
+    it('al pasar de sala llena a inactiva vuelve el minuto rápido', () => {
+      intentar(true);
+      for (let n = 0; n < 7; n++) {
+        vi.advanceTimersByTime(10_000);
+        intentar(true);
+      }
+      vi.advanceTimersByTime(10_000);
+      rest.expectOne(URL).flush({ estado: 'inactiva' });
+
+      vi.advanceTimersByTime(3000);
+
+      rest.expectOne(URL);
+    });
 
     it('sale del estado si la sala pasa a inactiva', () => {
       intentar(true);

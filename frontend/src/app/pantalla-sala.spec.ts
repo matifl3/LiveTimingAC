@@ -47,6 +47,8 @@ describe('Ruta de la sala', () => {
     ['mayúsculas', '/s/0123456789ABCDEF'],
     ['una letra que no es hexadecimal', '/s/0123456789abcdeg'],
     ['otra URL', '/otra/0123456789abcdef'],
+    ['un código en la query', '/?codigo=0123456789abcdef'],
+    ['un código como parámetro de matriz', '/otra;codigo=0123456789abcdef'],
     ['algo después del código', '/s/0123456789abcdef/x'],
   ])('muestraLinkInvalidoSinPedidos: %s', async (_caso, url) => {
     expect(await abrir(url)).toBe(TEXTOS.linkInvalido);

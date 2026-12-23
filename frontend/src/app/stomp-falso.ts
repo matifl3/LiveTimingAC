@@ -14,9 +14,15 @@ export class ClienteFalso {
     this.activo = true;
   }
 
+  /** Como el cliente real, avisa el cierre del socket después, no durante la llamada. */
   deactivate(): Promise<void> {
+    const estabaActivo = this.activo;
     this.activo = false;
-    return Promise.resolve();
+    return Promise.resolve().then(() => {
+      if (estabaActivo) {
+        this.cortar();
+      }
+    });
   }
 
   subscribe(destino: string, alLlegar: (mensaje: { body: string }) => void): void {
