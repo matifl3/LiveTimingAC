@@ -17,7 +17,7 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 
 ## Pendientes
 
-- [ ] **Siguiente paso:** implementar la rama 08 (`/sdd-implements 08-limites-y-diagnostico T-75`).
+- [ ] **Siguiente paso:** implementar la rama 08 (`/sdd-implements 08-limites-y-diagnostico T-76`).
 - [ ] Rama 08, antes de implementar T-77: Spring puede procesar `SUBSCRIBE` y `DISCONNECT` en desorden y dejar suscripciones huérfanas. El arreglo (`setPreserveReceiveOrder(true)`) haría que un rechazo no mande la trama `ERROR`, de la que depende `sala_llena` (RB-18). Sale del code review de la 07, sin reproducir.
 - [ ] Rama 11: con más de una IPv4 en el VPS, el ack puede salir por otra IP y la app muestra «Sin conexion» (code review de la 07).
 - [ ] Rama 08: al implementarla, el frontend (T-87 y T-89) tiene que mandar heartbeats STOMP cada 10 s (RB-18).
@@ -88,3 +88,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Validación de la rama 07** (2026-12-23). `./mvnw -B clean test`: 308 tests en verde y T-74 repetida con el jar. Corregido el mismo día (309 tests en verde); falta solo el PR. Se había encontrado: la matriz del plan pide `maximoUnAckPorSegundoPorEmisor`, renombrado a `...PorSalaYEmisor` (C9); ningún test cubre que `mejorGlobal` incluya a los desconectados (RC); y la spec no menciona `livetiming.origen-publico`.
 - **Clarificación de la rama 08** (2026-12-23). Resueltos los 32 puntos de la revisión QA en la spec general, el plan maestro y las ramas 08, 09 y 11 (suma T-78b y 4 contadores). Decididos por el usuario: los espectadores cuentan por código, «sala llena» muestra el mensaje y reintenta cada 10 s, y el límite REST queda en 60. El resto, propuesto por Claude.
 - **Cierre de la rama 07** (2026-12-23). Integrada a `developer` con el PR #19 (C15). La CI corrió los tests con JDK 21 y pasó.
+- **Rama 08, T-75** (2026-12-23). `LimitadorVentana` con largo configurable y 60 pedidos por minuto por IP en `/estado`, con 429 sin cuerpo y `limitados_rest` (RB-17, RNF-9). `./mvnw -B clean test`: 312 tests en verde.
