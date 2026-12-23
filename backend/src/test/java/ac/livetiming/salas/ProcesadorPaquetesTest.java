@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import ac.livetiming.publicacion.PublicadorEstado;
 import ac.livetiming.recepcion.AutoSesion;
 import ac.livetiming.recepcion.AutoTiming;
+import ac.livetiming.recepcion.EmisorAcks;
 import ac.livetiming.recepcion.Paquete;
 import ac.livetiming.recepcion.PaqueteSesion;
 import ac.livetiming.recepcion.PaqueteTiming;
@@ -151,7 +152,7 @@ class ProcesadorPaquetesTest {
 		RelojFalso reloj = new RelojFalso(Instant.parse("2026-01-01T00:00:00Z"));
 		ProcesadorPaquetes procesador = new ProcesadorPaquetes(contadores, new RegistroSalas(contadores, reloj),
 				new PublicadorEstado((codigo, mensaje) -> {
-				}, reloj, contadores));
+				}, reloj, contadores), new EmisorAcks(contadores, reloj));
 		String clave = "0123456789abcdef0123456789abcdef";
 		List<AutoSesion> plantel = List.of(new AutoSesion(0, "Ana", "tcr", ""));
 		AutoTiming auto = new AutoTiming(0, 1, 1, 0, 0.5, 0.0, 0.0, 100.0, 1000, 0, 0, false, true);

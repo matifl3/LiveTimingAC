@@ -15,6 +15,7 @@ import ac.livetiming.publicacion.EstadoSala;
 import ac.livetiming.publicacion.PublicadorEstado;
 import ac.livetiming.recepcion.AutoSesion;
 import ac.livetiming.recepcion.AutoTiming;
+import ac.livetiming.recepcion.EmisorAcks;
 import ac.livetiming.recepcion.Paquete;
 import ac.livetiming.recepcion.PaqueteSesion;
 import ac.livetiming.recepcion.PaqueteTiming;
@@ -42,7 +43,8 @@ class TickTest {
 		}
 		envios.add(new Envio(codigo, mensaje));
 	}, reloj, contadores);
-	private final ProcesadorPaquetes procesador = new ProcesadorPaquetes(contadores, registro, publicador);
+	private final ProcesadorPaquetes procesador = new ProcesadorPaquetes(contadores, registro, publicador,
+			new EmisorAcks(contadores, reloj));
 	private long seq;
 
 	// ---------- T-67 ----------
