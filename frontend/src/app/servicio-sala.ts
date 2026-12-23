@@ -39,6 +39,8 @@ export class ServicioSala {
   private codigo = '';
   private pedido?: Subscription;
   private cliente?: ClienteStomp;
+  /** Si el cliente actual llegó a conectar: mientras tanto, los datos no están en vivo. */
+  private conectado = false;
   private reintento?: ReturnType<typeof setTimeout>;
   private refresco?: ReturnType<typeof setInterval>;
   private aceptacion?: ReturnType<typeof setTimeout>;
@@ -53,8 +55,9 @@ export class ServicioSala {
   constructor() {
     const alCambiarLaVisibilidad = () => {
       // Sin problema de link y con una sala abierta: pide ya, y si no hay conexión, reconecta.
+      // Con un pedido en curso no se pide otro: cancelarlo le impediría vencer y avisar.
       if (!document.hidden && this.codigo && this.problema() !== 'link_invalido') {
-        this.pedir();
+        this.pedirSiNoHayOtro();
       }
     };
     document.addEventListener('visibilitychange', alCambiarLaVisibilidad);
@@ -85,7 +88,7 @@ export class ServicioSala {
           if (this.porStomp !== antes) {
             return;
           }
-          if (this.cliente && this.problema() === 'sin_conexion') {
+          if (this.conectado && this.problema() === 'sin_conexion') {
             this.problema.set(null);
           }
           this.recibir(foto);
@@ -126,6 +129,7 @@ export class ServicioSala {
         }
       },
       onConnect: () => {
+        this.conectado = true;
         if (this.problema() === 'sala_llena') {
           this.aceptacion = setTimeout(() => this.aceptar(), ACEPTACION_MS);
         } else {
@@ -142,12 +146,13 @@ export class ServicioSala {
     });
     this.cliente = cliente;
     cliente.activate();
-    this.refresco = setInterval(() => {
-      // Con un pedido todavía en curso no se pide otro: cancelarlo le impediría vencer y avisar.
-      if (this.pedido?.closed !== false) {
-        this.pedir();
-      }
-    }, REFRESCO_MS);
+    this.refresco = setInterval(() => this.pedirSiNoHayOtro(), REFRESCO_MS);
+  }
+
+  private pedirSiNoHayOtro(): void {
+    if (this.pedido?.closed !== false) {
+      this.pedir();
+    }
   }
 
   private aceptar(): void {
@@ -159,6 +164,10 @@ export class ServicioSala {
     this.foto.set(foto);
     if (foto.estado === 'inactiva') {
       this.desconectar();
+      // Con la sala llena el minuto rápido no corre: empieza al entrar en sala inactiva.
+      if (this.problema() === 'sala_llena') {
+        this.desde = null;
+      }
       this.problema.set(null);
       this.programarReintento();
     }
@@ -175,6 +184,9 @@ export class ServicioSala {
   private desconectar(): void {
     const cliente = this.cliente;
     this.cliente = undefined;
+    this.conectado = false;
+    // Una respuesta en camino crearía otro cliente sin esperar el reintento.
+    this.pedido?.unsubscribe();
     clearInterval(this.refresco);
     clearTimeout(this.aceptacion);
     void cliente?.deactivate();

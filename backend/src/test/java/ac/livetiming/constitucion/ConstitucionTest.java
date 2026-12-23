@@ -26,7 +26,8 @@ class ConstitucionTest {
 
 	private static final Pattern PERSISTENCIA = Pattern.compile("@Entity|jakarta\\.persistence|JdbcTemplate");
 	private static final Pattern LOCKS = Pattern.compile("\\bsynchronized\\b|Lock");
-	private static final Pattern SLEEP_O_INSTANT = Pattern.compile("Thread\\.sleep|Instant\\.now\\(\\)");
+	private static final Pattern SLEEP_O_INSTANT = Pattern
+			.compile("Thread\\.sleep|Instant\\.now\\(\\)|Clock\\.system");
 	private static final Pattern INSTANT_NOW = Pattern.compile("Instant\\.now\\(\\)");
 
 	@TempDir
@@ -65,7 +66,7 @@ class ConstitucionTest {
 	// ---------- C11: tests deterministas, el tiempo sale del Clock (T-07) ----------
 
 	@Test
-	void c11_losTestsNoUsanSleepNiInstantNow() {
+	void c11_losTestsNoUsanSleepNiElRelojReal() {
 		assertThat(Escaner.buscar(SRC_TEST, SLEEP_O_INSTANT, Escaner::esDeConstitucion)).isEmpty();
 	}
 

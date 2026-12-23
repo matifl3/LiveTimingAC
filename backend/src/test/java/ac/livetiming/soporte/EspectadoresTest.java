@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -115,10 +116,11 @@ class EspectadoresTest {
 
 	@Test
 	void restNoCuenta() throws Exception {
+		Clock reloj = new RelojFalso(Instant.EPOCH);
 		PublicadorEstado publicador = new PublicadorEstado((codigo, mensaje) -> {
-		}, Clock.systemUTC(), contadores);
+		}, reloj, contadores);
 		MockMvc web = MockMvcBuilders
-				.standaloneSetup(new ControladorEstado(publicador, Clock.systemUTC(), contadores)).build();
+				.standaloneSetup(new ControladorEstado(publicador, reloj, contadores)).build();
 		for (int k = 0; k < 10; k++) {
 			assertThat(web.perform(get("/api/salas/{codigo}/estado", CODIGO)).andReturn().getResponse().getStatus())
 					.isEqualTo(200);

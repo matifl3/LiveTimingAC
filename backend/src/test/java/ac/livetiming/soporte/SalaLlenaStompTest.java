@@ -46,6 +46,8 @@ class SalaLlenaStompTest {
 			cuarto.suscribir(clave);
 
 			assertThat(cuarto.esperar("sala_llena")).startsWith("ERROR").contains("message:sala_llena");
+			// El servidor cierra la conexión rechazada, sin que el cliente haga nada.
+			cuarto.cerrado.get(5, TimeUnit.SECONDS);
 			tres.forEach(Espectador::cortar);
 			cuarto.cortar();
 		}

@@ -13,6 +13,10 @@ header {
 h1 {
   margin: 0;
   font-size: 1.25rem;
+}
+
+h1,
+.layout {
   overflow-wrap: anywhere;
 }
 
@@ -52,17 +56,27 @@ td {
   color: #707070;
 }
 
+/* Atenuada, las filas viejas no resaltan y las desconectadas se distinguen por el fondo (4,5:1). */
+.atenuada .viejo,
+.atenuada .desconectado {
+  color: inherit;
+}
+
+.atenuada .desconectado {
+  background: #f5f5f5;
+}
+
 /* Los nombres largos se cortan con «…». */
 .piloto,
 .auto {
-  max-width: 14rem;
+  max-width: min(14rem, 18vw);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 /* Celular: cada auto ocupa dos líneas, y el encabezado usa la misma disposición (RF-9). */
-@media (max-width: 599px) {
+@media (width < 600px) {
   table,
   thead,
   tbody {
@@ -89,6 +103,12 @@ td {
     border: 0;
   }
 
+  /* La regla general de los nombres es más específica que la de `th, td`. */
+  .piloto,
+  .auto {
+    max-width: none;
+  }
+
   tr > :nth-child(1) { grid-area: posicion; }
   tr > :nth-child(2) { grid-area: piloto; }
   tr > :nth-child(3) { grid-area: auto; }
@@ -108,7 +128,7 @@ td {
 }
 
 /* Entre el celular y el escritorio: entran las nueve columnas si los nombres se cortan antes. */
-@media (min-width: 600px) and (max-width: 999px) {
+@media (600px <= width < 1000px) {
   th,
   td {
     padding: 0.25rem 0.2rem;
