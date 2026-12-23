@@ -17,14 +17,13 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 
 ## Pendientes
 
-- [ ] **Siguiente paso:** implementar la rama 08 (`/sdd-implements 08-limites-y-diagnostico T-77`).
+- [ ] **Siguiente paso:** validar la rama 08 (`/sdd-validate 08-limites-y-diagnostico`) y abrir su PR a `developer`.
 - [ ] Rama 11: con más de una IPv4 en el VPS, el ack puede salir por otra IP y la app muestra «Sin conexion» (code review de la 07).
 - [ ] Rama 08: al implementarla, el frontend (T-87 y T-89) tiene que mandar heartbeats STOMP cada 10 s (RB-18).
 - [ ] Rama 05, salto de 201 vueltas o más: con la última pendiente queda una vuelta vieja y falta la `numero - 200` (solo con datos absurdos).
 - [ ] Probar dentro de AC qué manda la app al mirar una repetición y al desconectarse un piloto: si `vueltas` baja, el backend borra el historial y los cruces.
 - [ ] Probar dentro de AC si `vueltas` y `spline` cambian juntos en la línea y si el `ts` avanza con el juego en pausa (gaps, rama 06).
 - [ ] Decidir si un `sesion` válido atrasado, anterior a uno de tipo 3 a 6, puede reactivar la sala. Hoy la reactiva hasta el siguiente `sesion` (5 s como máximo), y cumple la letra de RB-07 y RB-11.
-- [ ] Un error del hilo escritor se loguea pero no suma ningún contador (C7): se resuelve en T-80 con `errores_escritor`.
 - [ ] Tildar el criterio «La rama entra a `developer` por pull request (C15)» en `Docs/ramas/01-esqueleto-backend/spec.md`. Ya se cumplió con el PR #4.
 - [ ] Verificar que `main` tenga activada la protección de rama que exige PR, porque así se verifica C15.
 - [ ] Rama 10: `Docs/task.md` dice T-99 a T-104 (6 tareas), pero su `tasks.md` tiene 7. Corregir una de las dos.
@@ -90,3 +89,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Rama 08, T-75** (2026-12-23). `LimitadorVentana` con largo configurable y 60 pedidos por minuto por IP en `/estado`, con 429 sin cuerpo y `limitados_rest` (RB-17, RNF-9). `./mvnw -B clean test`: 312 tests en verde.
 - **Rama 08, T-76** (2026-12-23). El límite REST usa el último valor de `X-Forwarded-For`, solo si la conexión llega por loopback (RB-20). Los nombres nunca se resuelven por DNS. `./mvnw -B clean test`: 315 tests en verde.
 - **Rama 08, T-76b** (2026-12-23). La entrada del WebSocket usa un solo hilo (D18), así no quedan suscripciones huérfanas y el rechazo sigue saliendo como `ERROR`. Elegido por el usuario tras medirlo con 3000 clientes. `./mvnw -B clean test`: 316 tests en verde.
+- **Rama 08, T-77 a T-80** (2026-12-23). Tope de 3 espectadores por código (`ControlEspectadores`), heartbeats de 10 s, resumen de contadores cada 60 s desde el `Tick`, `errores_escritor` y `suscripciones_rechazadas`. Con esto la rama tiene todas sus tareas. `./mvnw -B clean test`: 331 tests en verde. Medido aparte: una conexión muerta libera su lugar a los 38,7 s; un cliente que declara heartbeat 0 no vence mientras siga conectado.
