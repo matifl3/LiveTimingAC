@@ -9,6 +9,11 @@ export type Problema = 'link_invalido' | 'sin_conexion';
 
 type ClienteStomp = Pick<Client, 'activate' | 'deactivate' | 'subscribe'>;
 
+/** Cada cuánto se reintenta: rápido el primer minuto y después más espaciado. */
+const RAPIDO_MS = 3_000;
+const LENTO_MS = 10_000;
+const UN_MINUTO_MS = 60_000;
+
 /** Cómo se crea el cliente STOMP; los tests ponen un doble. */
 export const CREAR_CLIENTE = new InjectionToken<(config: StompConfig) => ClienteStomp>(
   'cliente STOMP',
@@ -26,6 +31,9 @@ export class ServicioSala {
   private codigo = '';
   private pedido?: Subscription;
   private cliente?: ClienteStomp;
+  private reintento?: ReturnType<typeof setTimeout>;
+  /** Desde cuándo se está sin sala o sin conexión; null si no es el caso. */
+  private desde: number | null = null;
 
   readonly foto = signal<RespuestaSala | null>(null);
   readonly problema = signal<Problema | null>(null);
@@ -43,6 +51,8 @@ export class ServicioSala {
   }
 
   private pedir(): void {
+    this.pedido?.unsubscribe();
+    clearTimeout(this.reintento);
     this.pedido = this.http.get<RespuestaSala>(`/api/salas/${this.codigo}/estado`).subscribe({
       next: (foto) => {
         this.recibir(foto);
@@ -61,6 +71,8 @@ export class ServicioSala {
       // La reconexión la maneja este servicio, que antes vuelve a pedir la foto por REST.
       reconnectDelay: 0,
       onConnect: () => {
+        this.desde = null;
+        this.problema.set(null);
         cliente.subscribe(`/topic/sala/${this.codigo}`, (mensaje) => {
           if (this.cliente === cliente) {
             this.recibir(JSON.parse(mensaje.body));
@@ -76,7 +88,16 @@ export class ServicioSala {
     this.foto.set(foto);
     if (foto.estado === 'inactiva') {
       this.desconectar();
+      this.problema.set(null);
+      this.programarReintento();
     }
+  }
+
+  private programarReintento(): void {
+    clearTimeout(this.reintento);
+    this.desde ??= Date.now();
+    const espera = Date.now() - this.desde < UN_MINUTO_MS ? RAPIDO_MS : LENTO_MS;
+    this.reintento = setTimeout(() => this.pedir(), espera);
   }
 
   private desconectar(): void {
@@ -87,6 +108,8 @@ export class ServicioSala {
 
   private cerrar(): void {
     this.pedido?.unsubscribe();
+    clearTimeout(this.reintento);
+    this.desde = null;
     this.desconectar();
   }
 
@@ -94,6 +117,9 @@ export class ServicioSala {
   private fallo(status: number): void {
     if (status !== 429) {
       this.problema.set(status === 400 ? 'link_invalido' : 'sin_conexion');
+    }
+    if (status !== 400 && !this.cliente) {
+      this.programarReintento();
     }
   }
 }

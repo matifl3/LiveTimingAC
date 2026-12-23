@@ -24,7 +24,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RF-8, RC. *Hecho cuando:* los tests con REST simulado dejan el estado cargado; con 400 queda «link inválido», con 429 en la primera carga «cargando» y con 5xx «sin conexión».
 - [x] **T-87** `servicio-sala`: suscribirse a STOMP y reemplazar la foto con cada mensaje.
   *Cubre:* RF-5, RC. *Hecho cuando:* un test con STOMP simulado actualiza el *signal* con tres mensajes, no se suscribe con la sala inactiva y cierra la conexión al recibir `inactiva`.
-- [ ] **T-88** `servicio-sala`: con la sala inactiva reintentar cada 3 s y, pasado un minuto, cada 10 s.
+- [x] **T-88** `servicio-sala`: con la sala inactiva reintentar cada 3 s y, pasado un minuto, cada 10 s.
   *Cubre:* RF-8. *Hecho cuando:* un test con reloj simulado cuenta los reintentos a los 3 s y a los 70 s, y el minuto vuelve a empezar tras salir del estado.
 - [ ] **T-89** `servicio-sala`: reconectar solo al perder la conexión y repetir REST y suscripción.
   *Cubre:* RF-5, RNF-4. *Hecho cuando:* un test corta la conexión simulada, ve «sin conexión» con la tabla conservada y verifica un nuevo pedido REST y una nueva suscripción.

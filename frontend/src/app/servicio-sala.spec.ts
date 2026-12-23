@@ -1,4 +1,8 @@
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  TestRequest,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
 import { EstadoSala } from './estado-sala';
@@ -127,6 +131,59 @@ describe('servicio-sala: foto inicial', () => {
 
       expect(cliente.activo).toBe(false);
       expect(servicio.foto()).toBeNull();
+    });
+  });
+
+  describe('reintentos', () => {
+    const INACTIVA = { estado: 'inactiva' };
+
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    /** Adelanta el reloj y contesta lo que se vaya pidiendo; devuelve cuántos pedidos hubo. */
+    function correr(ms: number, responder = (p: TestRequest) => p.flush(INACTIVA)): number {
+      let pedidos = 0;
+      for (let t = 0; t < ms; t += 500) {
+        vi.advanceTimersByTime(500);
+        for (const pedido of rest.match(URL)) {
+          responder(pedido);
+          pedidos++;
+        }
+      }
+      return pedidos;
+    }
+
+    it('reintentaCada3sYLuegoCada10s', () => {
+      rest.expectOne(URL).flush(INACTIVA);
+
+      expect(correr(2500)).toBe(0);
+      expect(correr(500)).toBe(1);
+      expect(correr(57_000)).toBe(19);
+      expect(correr(10_000)).toBe(1);
+      expect(correr(10_000)).toBe(1);
+    });
+
+    it('el minuto vuelve a empezar después de salir del estado', () => {
+      rest.expectOne(URL).flush(INACTIVA);
+      correr(70_000);
+      correr(10_000, (p) => p.flush(SALA));
+      stomp.clientes[0].conectar();
+
+      stomp.clientes[0].mandar(INACTIVA);
+
+      expect(correr(3000)).toBe(1);
+    });
+
+    it.each([429, 500])('tras un %i reintenta a su ritmo', (status) => {
+      fallar(status);
+
+      expect(correr(3000)).toBe(1);
+    });
+
+    it('tras un 400 no reintenta', () => {
+      fallar(400);
+
+      expect(correr(20_000)).toBe(0);
     });
   });
 });
