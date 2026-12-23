@@ -28,7 +28,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RB-15, RNF-2. *Hecho cuando:* `publicaSoloSiCambioLaFoto`, `publicaCadaSegundoMientrasEstaSinDatos`, `laFotoSeActualizaEnElTickSiguienteAUnPaquete` y `unFalloAlPublicarSeCuentaYNoCortaElHilo` pasan.
 - [x] **T-69** Configurar STOMP en `/ws` (sin SockJS, mismo origen) con broker simple y publicar en `/topic/sala/{código}`.
   *Cubre:* RB-15, RNF-6. *Hecho cuando:* `publicaPorStompEnElTopicDeLaSala` pasa.
-- [ ] **T-69b** Interceptor: rechazar los envíos de clientes y las suscripciones que no sean a `/topic/sala/` con 16 caracteres `0-9a-f`.
+- [x] **T-69b** Interceptor: rechazar los envíos de clientes y las suscripciones que no sean a `/topic/sala/` con 16 caracteres `0-9a-f`.
   *Cubre:* RB-15, RNF-9. *Hecho cuando:* `rechazaEnviosDeUnCliente` y `soloPermiteSuscribirseAUnCodigoExacto` pasan.
 - [ ] **T-70** Mapa de fotos de solo lectura y `GET /api/salas/{código}/estado` con 200. Sin sala responde solo `{"estado":"inactiva"}`.
   *Cubre:* RB-15, RB-21, RC. *Hecho cuando:* `restYStompEntreganLaMismaFoto` y `codigoSinSalaRespondeInactivaConHttp200` pasan.

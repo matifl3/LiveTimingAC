@@ -1,7 +1,16 @@
 package ac.livetiming.soporte;
 
+import java.util.regex.Pattern;
+
 import org.springframework.context.annotation.Configuration;
+import org.springframework.messaging.Message;
+import org.springframework.messaging.MessageChannel;
+import org.springframework.messaging.MessagingException;
+import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
+import org.springframework.messaging.simp.SimpMessageType;
+import org.springframework.messaging.simp.config.ChannelRegistration;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;
+import org.springframework.messaging.support.ChannelInterceptor;
 import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
@@ -10,6 +19,34 @@ import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerCo
 @Configuration
 @EnableWebSocketMessageBroker
 public class ConfiguracionWebSocket implements WebSocketMessageBrokerConfigurer {
+
+	/** El único destino al que puede suscribirse un cliente: el broker simple acepta comodines. */
+	private static final Pattern TOPIC_DE_SALA = Pattern.compile("/topic/sala/[0-9a-f]{16}");
+
+	@Override
+	public void configureClientInboundChannel(ChannelRegistration canal) {
+		canal.interceptors(filtroDeClientes());
+	}
+
+	/** El navegador solo lee: se rechaza todo envío y toda suscripción que no sea a una sala exacta. */
+	ChannelInterceptor filtroDeClientes() {
+		return new ChannelInterceptor() {
+			@Override
+			public Message<?> preSend(Message<?> mensaje, MessageChannel canal) {
+				SimpMessageType tipo = SimpMessageHeaderAccessor.getMessageType(mensaje.getHeaders());
+				if (tipo == SimpMessageType.MESSAGE) {
+					throw new MessagingException("Un cliente no puede enviar mensajes");
+				}
+				if (tipo == SimpMessageType.SUBSCRIBE) {
+					String destino = SimpMessageHeaderAccessor.getDestination(mensaje.getHeaders());
+					if (destino == null || !TOPIC_DE_SALA.matcher(destino).matches()) {
+						throw new MessagingException("Destino no permitido");
+					}
+				}
+				return mensaje;
+			}
+		};
+	}
 
 	@Override
 	public void registerStompEndpoints(StompEndpointRegistry registro) {

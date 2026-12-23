@@ -7,6 +7,7 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 
@@ -61,9 +62,32 @@ class PublicacionStompTest {
 		try {
 			assertThat(esperarFoto(recibidos, "Ana")).contains("\"codigo\":\"" + CODIGO + "\"", "\"estado\":\"activa\"")
 					.doesNotContain(CLAVE);
+
+			intentarInyectar(cliente);
+
+			assertThat(esperarFoto(recibidos, "Beto")).doesNotContain("INYECTADO");
+			assertThat(recibidos).noneMatch(mensaje -> mensaje.contains("INYECTADO"));
 		} finally {
 			espectador.disconnect();
 		}
+	}
+
+	/** Otro cliente manda al topic de la sala y espera el error con el que se lo rechaza. */
+	private void intentarInyectar(WebSocketStompClient cliente) throws Exception {
+		CountDownLatch rechazado = new CountDownLatch(1);
+		StompSession intruso = cliente.connectAsync("ws://localhost:" + puerto + "/ws", new StompSessionHandlerAdapter() {
+			@Override
+			public void handleFrame(StompHeaders cabeceras, Object cuerpo) {
+				rechazado.countDown();
+			}
+
+			@Override
+			public void handleTransportError(StompSession sesion, Throwable error) {
+				rechazado.countDown();
+			}
+		}).get(5, TimeUnit.SECONDS);
+		intruso.send("/topic/sala/" + CODIGO, "INYECTADO".getBytes(StandardCharsets.UTF_8));
+		rechazado.await(5, TimeUnit.SECONDS);
 	}
 
 	private StompSession conectar(WebSocketStompClient cliente) throws Exception {
