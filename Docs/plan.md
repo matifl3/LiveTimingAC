@@ -44,7 +44,7 @@ Un solo módulo Maven (C2). Los paquetes agrupan por responsabilidad y cada clas
 | | `Clasificador` | Orden y visibilidad según el tipo de sesión. | RB-12, RF-3, RF-6 |
 | | `HistorialVueltas` | Detección de vueltas, línea base, duplicados y tope de 200 vueltas. | RB-13 |
 | | `CalculadorGaps` | Mini-sectores, cruces interpolados, gap, intervalo y doblados. | RB-14, RF-3 |
-| `publicacion` | `PublicadorEstado` | Dentro del `Tick`, arma las fotos `EstadoSala` y deja la última en un mapa de solo lectura. Por STOMP envía las que difieren de la anterior. | RB-15, RB-16, RC, RNF-1 |
+| `publicacion` | `PublicadorEstado` | En cada `Tick` recibe la foto de cada sala, que arma `Sala`, y la deja en un mapa de solo lectura. Por STOMP envía las que difieren de la anterior. | RB-15, RB-16, RC, RNF-1 |
 | | `EstadoSala` y `AutoEstado` (`record`) | Foto inmutable que ven REST y STOMP. | RC, C5, C8 |
 | | `ControladorEstado` | `GET /api/salas/{código}/estado`. Lee el mapa de fotos; nunca lee `Sala`. El límite de 60 pedidos por minuto se suma en la rama 8. | RB-15, RB-21, RC |
 | | `ControlEspectadores` | Cuenta suscripciones STOMP por sala y rechaza la cuarta. | RB-18 |

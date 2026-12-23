@@ -69,8 +69,8 @@ La página usa REST para la foto inicial y para reintentar mientras la sala no e
 
 ## Criterios de aceptación
 
-- [ ] Todas las tareas de `tasks.md` están tildadas (T-62 a T-74).
-- [ ] Pasa `cd backend && ./mvnw test`.
-- [ ] Cada regla de esta rama tiene su test con el nombre de la matriz del plan (C9).
-- [ ] No hay nada fuera de la lista «Entra en esta rama» (C3).
+- [x] Todas las tareas de `tasks.md` están tildadas (T-62 a T-74).
+- [x] Pasa `cd backend && ./mvnw test`.
+- [x] Cada regla de esta rama tiene su test con el nombre de la matriz del plan (C9).
+- [x] No hay nada fuera de la lista «Entra en esta rama» (C3).
 - [ ] La rama entra a `developer` por pull request (C15).

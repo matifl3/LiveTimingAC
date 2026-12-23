@@ -11,7 +11,8 @@
 | Paquete | Clases | Responsabilidad | Cubre |
 | --- | --- | --- | --- |
 | `recepcion` | `EmisorAcks` | Envía el `ack` por el mismo socket. Solo envía: no decide. Máximo uno por segundo por emisor. | RB-02, PU |
-| `publicacion` | `PublicadorEstado` | Dentro del `Tick`, arma las fotos `EstadoSala` y las envía por STOMP si cambiaron. También deja la última foto en un mapa de solo lectura. | RB-15, RB-16, RC, RNF-1 |
+| `salas` | `Sala` | Arma su propia foto `EstadoSala` y deriva su estado, así su contenido mutable no sale del paquete. | RB-15, RB-16, C5 |
+| `publicacion` | `PublicadorEstado` | En cada `Tick` recibe la foto de cada sala, la deja para REST y envía por STOMP las que cambiaron. | RB-15, RB-16, RB-21, RC, RNF-1 |
 | `publicacion` | `EstadoSala` y `AutoEstado` (`record`) | Foto inmutable que ven REST y STOMP. | RC, C5, C8 |
 | `publicacion` | `ControladorEstado` | `GET /api/salas/{código}/estado`. Lee el mapa de fotos; nunca lee `Sala`. | RB-15, RB-21, RC |
 | `soporte` | `ConfiguracionWebSocket` | STOMP en `/ws` con broker simple en memoria, y el interceptor que rechaza envíos de clientes y suscripciones que no sean a un código exacto. El tope de espectadores es de la rama 8. | RB-15, RNF-6 |

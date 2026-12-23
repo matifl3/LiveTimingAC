@@ -17,7 +17,7 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 
 ## Pendientes
 
-- [ ] **Siguiente paso:** rama 07, T-63 (estado derivado de la sala).
+- [ ] **Siguiente paso:** validar la rama 07 (`/sdd-validate 07-publicacion-rest-stomp`) y abrir su PR a `developer`.
 - [ ] Rama 05, salto de 201 vueltas o más: con la última pendiente queda una vuelta vieja y falta la `numero - 200` (solo con datos absurdos).
 - [ ] Probar dentro de AC qué manda la app al mirar una repetición y al desconectarse un piloto: si `vueltas` baja, el backend borra el historial y los cruces.
 - [ ] Probar dentro de AC si `vueltas` y `spline` cambian juntos en la línea y si el `ts` avanza con el juego en pausa (gaps, rama 06).
@@ -81,3 +81,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Validación de la rama 06** (2026-12-22). `./mvnw -B clean test`: 264 tests en verde y `check_py33.py` sin problemas. De 16 cláusulas de RB-14 rotas a propósito, los tests detectan 15. Veredicto: faltaban aclarar en RB-14 los saltos de casi una vuelta, dos tests y el PR. Los dos primeros quedaron hechos (266 tests en verde).
 - **Rama 07, T-62** (2026-12-22). `EstadoSala` y `AutoEstado` en el paquete `publicacion`; `EstadoAuto` pasó a público. El PR #17 (rama 06) ya está mergeado y C15 tildado. `./mvnw -B clean test`: 270 tests en verde.
 - **Clarificación de la rama 07** (2026-12-22). Resueltos los 27 puntos de la revisión QA en la spec general, la spec, el plan y las tareas de la rama 07 (suma T-65c y T-69b), el plan maestro y las ramas 08 y 09. El usuario aprobó las respuestas propuestas. Lo que más cambia: STOMP publica comparando fotos (sin `version`), el interceptor de seguridad entra en la 07 porque el broker simple acepta comodines y envíos de clientes, y al cambiar de piloto se descarta su último `timing`.
+- **Rama 07, T-63 a T-74** (2026-12-23). Estado de la sala, foto por REST y STOMP, `Tick`, borrado a los 10 minutos y acks. La foto la arma `Sala`, no `PublicadorEstado`. `./mvnw -B clean test`: 304 tests en verde. T-74 con el jar y `correr_app.py`: sala `activa` con 20 autos, gaps cargados y la ventana Conectado. `correr_app.py` escribe la clave en `config.ini` y crea `link.txt`: restaurarlos siempre antes de commitear.

@@ -38,5 +38,5 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RB-02, PU. *Hecho cuando:* `maximoUnAckPorSegundoPorEmisor`, `elAckSaleDelPuertoDelReceptor` y `unFalloAlEnviarElAckSeCuentaYNoCortaElHilo` pasan.
 - [x] **T-73** Pedir el ack solo cuando el paquete fue aceptado.
   *Cubre:* RB-02. *Hecho cuando:* `respondeAckSoloAPaquetesAceptados`, `noRespondeAckSiRechazaPorLimite` y `noRespondeAckAlTipoNoSoportado` pasan.
-- [ ] **T-74** Prueba manual de punta a punta del backend.
+- [x] **T-74** Prueba manual de punta a punta del backend.
   *Cubre:* RF-1, RF-3, RB-15. *Hecho cuando:* con `correr_app.py` en marcha, `curl http://localhost:8080/api/salas/<primeros 16 caracteres de la clave de config.ini>/estado` devuelve `estado` `activa` con 20 autos, y la ventana de la app dice Conectado.
