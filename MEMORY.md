@@ -100,3 +100,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Rama 09, T-84** (2026-12-23). `formatos.ts` con `formatearTiempo` (`m:ss.mmm`; null y 0 son `—`). `ng test --watch=false`: 25 tests en verde.
 - **Rama 09, T-85** (2026-12-23). `formatearGap`: segundos con un decimal y «+N vueltas» si está doblado. `ng test --watch=false`: 32 tests en verde.
 - **Rama 09, T-86** (2026-12-23). `ServicioSala` pide la foto por REST y la guarda en `foto` y `problema`; `PantallaSala` ya muestra «cargando», «link inválido» y «sin conexión». Los tests con un pedido pendiente usan `detectChanges()`, porque `whenStable()` no resuelve. `ng test --watch=false`: 44 tests en verde.
+- **Rama 09, T-87** (2026-12-23). `ServicioSala` se suscribe solo si la sala existe, reemplaza la foto con cada mensaje y cierra al llegar `inactiva`. `stomp-falso.ts` es el doble de los tests. `ng test --watch=false`: 48 tests en verde.

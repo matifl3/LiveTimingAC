@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { EstadoSala } from './estado-sala';
 import { ServicioSala } from './servicio-sala';
+import { stompFalso } from './stomp-falso';
 
 const CODIGO = '0123456789abcdef';
 const URL = `/api/salas/${CODIGO}/estado`;
@@ -19,9 +20,13 @@ const SALA: EstadoSala = {
 describe('servicio-sala: foto inicial', () => {
   let servicio: ServicioSala;
   let rest: HttpTestingController;
+  let stomp: ReturnType<typeof stompFalso>;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [ServicioSala, provideHttpClientTesting()] });
+    stomp = stompFalso();
+    TestBed.configureTestingModule({
+      providers: [ServicioSala, provideHttpClientTesting(), stomp.proveedor],
+    });
     servicio = TestBed.inject(ServicioSala);
     rest = TestBed.inject(HttpTestingController);
     servicio.abrir(CODIGO);
@@ -78,5 +83,50 @@ describe('servicio-sala: foto inicial', () => {
     expect(anterior.cancelled).toBe(true);
     expect(servicio.foto()).toBeNull();
     rest.expectOne('/api/salas/fedcba9876543210/estado');
+  });
+
+  describe('suscripción', () => {
+    it('actualiza la foto con cada mensaje', () => {
+      rest.expectOne(URL).flush(SALA);
+      const [cliente] = stomp.clientes;
+      cliente.conectar();
+
+      expect(cliente.activo).toBe(true);
+      expect(cliente.config.brokerURL).toBe(`ws://${location.host}/ws`);
+      expect(cliente.destinos).toEqual([`/topic/sala/${CODIGO}`]);
+      for (const pista of ['spa', 'imola', 'monza']) {
+        cliente.mandar({ ...SALA, pista });
+        expect(servicio.foto()).toEqual({ ...SALA, pista });
+      }
+    });
+
+    it('noSeSuscribeConLaSalaInactiva', () => {
+      rest.expectOne(URL).flush({ estado: 'inactiva' });
+
+      expect(stomp.clientes).toEqual([]);
+    });
+
+    it('cierra la conexión al recibir inactiva', () => {
+      rest.expectOne(URL).flush(SALA);
+      const [cliente] = stomp.clientes;
+      cliente.conectar();
+
+      cliente.mandar({ estado: 'inactiva' });
+
+      expect(cliente.activo).toBe(false);
+      expect(servicio.foto()).toEqual({ estado: 'inactiva' });
+    });
+
+    it('al abrir otra sala cierra la conexión anterior y no le hace caso', () => {
+      rest.expectOne(URL).flush(SALA);
+      const [cliente] = stomp.clientes;
+      cliente.conectar();
+
+      servicio.abrir('fedcba9876543210');
+      cliente.mandar(SALA);
+
+      expect(cliente.activo).toBe(false);
+      expect(servicio.foto()).toBeNull();
+    });
   });
 });
