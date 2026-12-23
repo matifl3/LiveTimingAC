@@ -1,0 +1,72 @@
+@if (!codigoValido() || servicio.problema() === 'link_invalido') {
+  <p>{{ textos.linkInvalido }}</p>
+} @else if (servicio.problema() === 'sala_llena') {
+  <p>{{ textos.salaLlena }}</p>
+} @else {
+  @if (servicio.problema() === 'sin_conexion') {
+    <p class="aviso">{{ textos.sinConexion }}</p>
+  } @else if (!servicio.foto()) {
+    <p>{{ textos.cargando }}</p>
+  }
+  @if (servicio.foto()?.estado === 'inactiva') {
+    <p>{{ textos.salaInactiva }}</p>
+  }
+  @if (abierta(); as sala) {
+    <div [class.atenuada]="servicio.problema() === 'sin_conexion'">
+      <header>
+        <h1 class="pista">{{ sala.pista || textos.sinDato }}</h1>
+        @if (sala.layout) {
+          <span class="layout">{{ sala.layout }}</span>
+        }
+        <span class="tipo">{{ textos.tipos[sala.tipo] }}</span>
+        <span class="estado">{{ estadoDeLaSala(sala) }}</span>
+      </header>
+
+      @if (!sala.autos.length) {
+        <p class="sin-pilotos">{{ textos.sinPilotos }}</p>
+      } @else {
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{{ textos.columnas.posicion }}</th>
+              <th scope="col">{{ textos.columnas.piloto }}</th>
+              <th scope="col">{{ textos.columnas.auto }}</th>
+              <th scope="col">{{ textos.columnas.vueltas }}</th>
+              <th scope="col">{{ textos.columnas.ultima }}</th>
+              <th scope="col">{{ textos.columnas.mejor }}</th>
+              <th scope="col">{{ textos.columnas.gapLider }}</th>
+              <th scope="col">{{ textos.columnas.intervalo }}</th>
+              <th scope="col">{{ textos.columnas.estado }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (fila of filas(); track fila.i) {
+              <tr
+                [class.desconectado]="fila.estado === 'desconectado'"
+                [class.viejo]="fila.viejo && sala.estado === 'activa'"
+              >
+                <td class="posicion">{{ fila.posicion }}</td>
+                <td class="piloto">{{ fila.piloto }}</td>
+                <td class="auto">{{ fila.auto || textos.sinDato }}</td>
+                <td class="vueltas">{{ fila.vueltas ?? textos.sinDato }}</td>
+                <td class="ultima">
+                  <app-marca-vuelta [marca]="fila.mejorPersonal ? 'personal' : null">
+                    {{ tiempo(fila.ultima) }}
+                  </app-marca-vuelta>
+                </td>
+                <td class="mejor">
+                  <app-marca-vuelta [marca]="fila.mejorGlobal ? 'global' : null">
+                    {{ tiempo(fila.mejor) }}
+                  </app-marca-vuelta>
+                </td>
+                <td class="gap">{{ gap(fila.gapLider, fila.vueltasDoblado) }}</td>
+                <td class="intervalo">{{ gap(fila.intervalo) }}</td>
+                <td class="estado-auto">{{ textos.estadosAuto[fila.estado] }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  }
+}

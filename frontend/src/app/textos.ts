@@ -1,0 +1,31 @@
+/** Todos los textos de la interfaz (RF-9, C13). */
+export const TEXTOS = {
+  sinDato: '—',
+
+  linkInvalido: 'link inválido',
+  cargando: 'cargando',
+  sinConexion: 'sin conexión, reintentando',
+  salaLlena: 'sala llena',
+  salaInactiva: 'sala no activa, esperando datos',
+  sinPilotos: 'sin pilotos todavía',
+
+  activa: 'Activa',
+  finalizada: 'Finalizada',
+  sinDatos: (segundos: number) => `sin datos hace ${segundos} s`,
+
+  tipos: { [-1]: '—', 0: 'Práctica', 1: 'Qualy', 2: 'Carrera' } as Record<number, string>,
+
+  columnas: {
+    posicion: 'Pos',
+    piloto: 'Piloto',
+    auto: 'Auto',
+    vueltas: 'Vueltas',
+    ultima: 'Última',
+    mejor: 'Mejor',
+    gapLider: 'Gap',
+    intervalo: 'Intervalo',
+    estado: 'Estado',
+  },
+  estadosAuto: { en_pista: 'En pista', boxes: 'Boxes', desconectado: 'Desconectado' },
+  vueltasDoblado: (vueltas: number) => `+${vueltas} ${vueltas === 1 ? 'vuelta' : 'vueltas'}`,
+};

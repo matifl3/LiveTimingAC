@@ -22,6 +22,23 @@ class LimitadorVentanaTest {
 		reloj = new RelojFalso(Instant.parse("2026-01-01T00:00:00Z"));
 	}
 
+	// ---------- T-75 ----------
+
+	@Test
+	void limitaConVentanaDeUnMinuto() {
+		LimitadorVentana limitador = new LimitadorVentana(reloj, 60, Duration.ofMinutes(1));
+		for (int k = 1; k <= 60; k++) {
+			assertThat(limitador.permitir(IP)).as("pedido %d", k).isTrue();
+			reloj.avanzar(Duration.ofMillis(999));
+		}
+		assertThat(limitador.permitir(IP)).as("pedido 61, en el mismo minuto").isFalse();
+
+		// La ventana es la del minuto de reloj: en el 00:01:00 empieza otra.
+		reloj.avanzar(Duration.ofMinutes(1).minusMillis(60 * 999L));
+
+		assertThat(limitador.permitir(IP)).as("primer pedido del minuto siguiente").isTrue();
+	}
+
 	// ---------- T-18 ----------
 
 	@Test
