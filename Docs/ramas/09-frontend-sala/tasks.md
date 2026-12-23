@@ -38,7 +38,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RF-4, RF-5. *Hecho cuando:* los tests cubren los estados `activa`, `sin_datos` (con 4900 ms → «hace 4 s») y `finalizada`, los cuatro textos de tipo y `pista` `null`.
 - [x] **T-92** `pantalla-sala`: tabla con las columnas de RF-3, en el orden de `posicion`.
   *Cubre:* RF-3, RF-6. *Hecho cuando:* un test comprueba columnas y filas para tres autos, «sin pilotos todavía» con `autos` vacío y `—` con `vueltas` `null`.
-- [ ] **T-93** Desconectados atenuados al final y marcado de `viejo`.
+- [x] **T-93** Desconectados atenuados al final y marcado de `viejo`.
   *Cubre:* RF-3, RF-5. *Hecho cuando:* los tests comprueban la clase de atenuado en la fila `desconectado` y la de dato viejo en una fila `viejo` de una sala `activa`, pero no en `sin_datos`.
 - [ ] **T-94** `marcas-vuelta`: violeta para `mejorGlobal` y verde para `mejorPersonal`, con un marcador además del color.
   *Cubre:* RF-7. *Hecho cuando:* los tests comprueban color y marcador (`◆` violeta, `▲` verde) y el contraste es de 4,5:1 o más.

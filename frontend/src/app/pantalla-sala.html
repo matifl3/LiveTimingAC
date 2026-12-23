@@ -38,7 +38,10 @@
           </thead>
           <tbody>
             @for (fila of filas(); track fila.i) {
-              <tr>
+              <tr
+                [class.desconectado]="fila.estado === 'desconectado'"
+                [class.viejo]="fila.viejo && sala.estado === 'activa'"
+              >
                 <td class="posicion">{{ fila.posicion }}</td>
                 <td class="piloto">{{ fila.piloto }}</td>
                 <td class="auto">{{ fila.auto || textos.sinDato }}</td>

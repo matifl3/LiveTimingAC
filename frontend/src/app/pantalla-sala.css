@@ -40,3 +40,13 @@ td {
 .intervalo {
   font-variant-numeric: tabular-nums;
 }
+
+/* Gris con contraste 7:1 sobre blanco. */
+.viejo {
+  color: #595959;
+  font-style: italic;
+}
+
+.desconectado {
+  opacity: 0.55;
+}
