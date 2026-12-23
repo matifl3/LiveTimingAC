@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 
+import ac.livetiming.publicacion.EstadoSala;
 import ac.livetiming.recepcion.AutoSesion;
 import ac.livetiming.recepcion.AutoTiming;
 import ac.livetiming.recepcion.Paquete;
@@ -24,6 +25,9 @@ public class Sala {
 
 	static final int LARGO_CODIGO = 16;
 	static final Duration SILENCIO_DE_EMISOR = Duration.ofSeconds(5);
+	/** Sin paquetes aceptados desde acá, la sala queda sin datos, y desde el otro, finalizada (RB-16). */
+	private static final Duration SIN_DATOS_DESDE = Duration.ofSeconds(3);
+	private static final Duration FINALIZADA_DESDE = Duration.ofMinutes(2);
 
 	private final String clave;
 	private final String codigo;
@@ -100,6 +104,20 @@ public class Sala {
 			ipEmisor = ip;
 		}
 		return aceptado;
+	}
+
+	/** Cuánto hace del último paquete aceptado. */
+	Duration silencio(Instant ahora) {
+		return Duration.between(ultimoPaqueteEmisorEn == null ? creadaEn : ultimoPaqueteEmisorEn, ahora);
+	}
+
+	/** El estado no se guarda: sale de cuánto hace que no llegan paquetes (RB-16). */
+	EstadoSala.Estado estado(Instant ahora) {
+		Duration silencio = silencio(ahora);
+		if (silencio.compareTo(SIN_DATOS_DESDE) < 0) {
+			return EstadoSala.Estado.ACTIVA;
+		}
+		return silencio.compareTo(FINALIZADA_DESDE) < 0 ? EstadoSala.Estado.SIN_DATOS : EstadoSala.Estado.FINALIZADA;
 	}
 
 	private boolean aplicarSesion(PaqueteSesion sesion, boolean reemplazo) {
