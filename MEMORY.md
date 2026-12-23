@@ -17,7 +17,7 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 
 ## Pendientes
 
-- [ ] **Siguiente paso:** implementar la rama 10, empezando por T-99 (`/sdd-implements 10-app-python-mejoras T-99`).
+- [ ] **Siguiente paso:** implementar la rama 10, sigue T-99b (`/sdd-implements 10-app-python-mejoras T-99b`).
 - [ ] T-113, sin rama asignada: que `tests/listener.py` devuelva un código distinto de 0 si recibió paquetes inválidos (C12).
 - [ ] RB-18: que una conexión muerta libere su lugar en 40 s como máximo no tiene test (el broker usa la hora real, C11). Se midió a mano en la rama 08.
 - [ ] Frontend sin verificar en Firefox ni en Safari (decisión del usuario al cerrar la rama 09). Probarlo antes del despliegue si aparece un equipo.
@@ -122,3 +122,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Cierre de la rama 09** (2026-12-23). Firefox salió de las pruebas obligatorias y queda como no verificado, decidido por el usuario; con eso T-98 está tildada. Integrada a `developer` con el PR #22 (C15).
 - **Code review de la rama 09** (2026-12-23). `/code-review max`: 13 hallazgos, arreglados en `fix/code-review-rama-09` (del 40 s de RB-18 quedó pendiente el test). El importante: el aviso «sin conexión» se iba con el WebSocket sin conectar. `ng test --watch=false`: 109 tests en verde; `./mvnw -B clean test` sin fallos; diseño medido en Chrome entre 360 y 1280 px sin scroll horizontal. `estilos.spec.ts` solo comprueba que las reglas CSS estén escritas.
 - **Clarificación de la rama 10** (2026-12-23). Resueltos los 36 puntos de la revisión QA en la spec general, el plan maestro, `CLAUDE.md` y las ramas 10 y 11 (suma AP-6, T-99b y T-103b; T-113 sale de la rama). Decididos por el usuario: la clave va en `%APPDATA%\LiveTiming\sala.txt`, el reintento del socket es dentro del tick con 4 intentos y la validación de la clave entra como AP-6. El resto, propuesto por Claude y aprobado.
+- **Rama 10, T-99** (2026-12-23). Código del link de 16 caracteres, ventana de 460 px con el link solo en su línea y `link_base` sin `/` final. Primer test de la app: `AppPython/tests/test_link.py` (`python -m unittest discover -s tests`, los métodos llevan el prefijo `test_`). 4 tests en verde. El ancho real de la ventana se confirma en AC (T-104).

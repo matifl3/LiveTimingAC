@@ -8,7 +8,7 @@
 
 Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hecho cuando». Los comandos de backend se corren en `backend/`, los de frontend en `frontend/` y los de Python en `AppPython/`.
 
-- [ ] **T-99** AP-5: código del link de 16 caracteres, en su propia línea de una ventana más ancha, y `link_base` vacío o sin `/` final. Primer test con `unittest`.
+- [x] **T-99** AP-5: código del link de 16 caracteres, en su propia línea de una ventana más ancha, y `link_base` vacío o sin `/` final. Primer test con `unittest`.
   *Cubre:* RF-2, AP-5. *Hecho cuando:* pasan los tests de AP-5, y con `correr_app.py` y un `link_base` de 40 caracteres el link de la ventana y de `link.txt` está completo.
 - [ ] **T-99b** AP-6: validar la clave al arrancar.
   *Cubre:* AP-6. *Hecho cuando:* pasan los tests de AP-6 y el log avisa cuando se regenera.

@@ -92,7 +92,7 @@ Estructura y responsabilidades:
 
 El protocolo UDP (tipos `sesion`, `timing` y `ack`, campos, unidades, convenciones de `null` y 0) está documentado en el `README.md` de la app y en la spec: mantenerlos sincronizados al cambiarlo. Las reglas del backend (creación de salas, detección de vueltas, cálculo de gaps, PIN, límites) están en la sección «Reglas del backend» de la spec.
 
-Diferencias conocidas entre la spec y el código: la spec decide un código de sala de 16 caracteres y un PIN de emparejamiento que llega en el ack; la app todavía usa 8 caracteres y no lee el PIN. Ver «Mejoras pendientes de la app» en la spec.
+Diferencias conocidas entre la spec y el código: la spec decide un código de sala de 16 caracteres y un PIN de emparejamiento que llega en el ack; la app todavía no lee el PIN. Ver «Mejoras pendientes de la app» en la spec.
 
 Distribución: armar el zip de `apps/python/LiveTiming/` para Content Manager solo con los archivos versionados (nunca una clave de sala ni `link.txt`), con `diagnostico=0` y el host real.
 

@@ -19,7 +19,7 @@ DEFAULTS = {
     'sala': '',
 }
 
-LARGO_CODIGO = 8  # caracteres de la sala que van en el link corto
+LARGO_CODIGO = 16  # caracteres de la sala que van en el link corto
 
 
 def leer_ini(ruta):
@@ -117,7 +117,10 @@ def cargar(app_dir, overrides=None, log=None):
                 log('No pude guardar la sala en config.ini ({0}); se usa solo en esta sesion'.format(e))
 
     c.codigo = c.sala[:LARGO_CODIGO]
-    c.link = (datos['link_base'] or DEFAULTS['link_base']) + c.codigo
+    base = datos['link_base'] or DEFAULTS['link_base']
+    if not base.endswith('/'):
+        base += '/'
+    c.link = base + c.codigo
     return c
 
 
