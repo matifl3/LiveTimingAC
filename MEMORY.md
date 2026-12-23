@@ -17,7 +17,7 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 
 ## Pendientes
 
-- [ ] **Siguiente paso:** implementar la rama 06 (`/sdd-implements 06-gaps-carrera T-57` en adelante).
+- [ ] **Siguiente paso:** implementar la rama 06 (`/sdd-implements 06-gaps-carrera T-58` en adelante).
 - [ ] Rama 05, salto de 201 vueltas o más: con la última pendiente queda una vuelta vieja y falta la `numero - 200` (solo con datos absurdos).
 - [ ] Probar dentro de AC qué manda la app al mirar una repetición y al desconectarse un piloto: si `vueltas` baja, el backend borra el historial y los cruces.
 - [ ] Rama 07: sumar un test de que Última y Mejor salen del juego y no del historial (C9); la spec de la rama 05 lo da por hecho y la 07 no lo planifica.
@@ -77,3 +77,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Clarificación de la rama 06** (2026-12-22). Resueltos los 35 puntos en RB-14, la spec, el plan y las tareas de la rama 06 y el plan maestro. Decididos por el usuario: líder y «el de adelante» salen del orden de la tabla, el gap queda fijo entre mini-sectores y no hay gaps hasta completar 1 vuelta. El resto, propuesto por Claude y aprobado.
 - **Cierre de la rama 05** (2026-12-22). Integrada a `developer` con el PR #15 (C15).
 - **Rama 06, T-56** (2026-12-22). `CalculadorGaps.registrarCruces`, llamado en cada `timing` aplicado, con los records `Cruce` y `Muestra`. Hasta T-57 un salto grande de `vueltas` recorre todos sus bordes. `./mvnw -B clean test`: 241 tests en verde.
+- **Rama 06, T-57** (2026-12-22). No registran cruces los retrocesos, el repaso de lo recorrido, los avances de más de 0,1 de vuelta, las muestras sin dato ni las bajas aisladas. `./mvnw -B clean test`: 245 tests en verde.

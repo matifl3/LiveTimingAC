@@ -24,6 +24,8 @@ class Auto {
 	private final Cruce[] crucesAnteriores = new Cruce[MINI_SECTORES];
 	/** Última muestra con distancia, para interpolar el cruce; null si no hay. */
 	private Muestra muestra;
+	/** Último borde registrado, contando desde la vuelta 0; null si no hay. Solo se registran posteriores. */
+	private Long ultimoBorde;
 	/** {@code ts} del último timing aplicado; null si todavía no hubo (RB-07). */
 	private Long ultimoTs;
 	private AutoTiming ultimoTiming;
@@ -60,7 +62,11 @@ class Auto {
 		if (historial.aplicar(datos.vueltas(), datos.ultima(), ts, ahora)) {
 			borrarCruces();
 		}
-		CalculadorGaps.registrarCruces(this, datos.vueltas(), datos.spline(), ts);
+		// Una baja sin confirmar puede ser un dato suelto: tampoco cuenta para los cruces (RB-14).
+		Integer contadas = historial.vueltasContadas();
+		if (datos.vueltas() == null || contadas == null || datos.vueltas() >= contadas) {
+			CalculadorGaps.registrarCruces(this, datos.vueltas(), datos.spline(), ts);
+		}
 		Integer mejor = datos.mejor();
 		if (mejor != null && mejor > 0 && !mejor.equals(ultimoMejor)) {
 			ultimoMejor = mejor;
@@ -77,6 +83,7 @@ class Auto {
 		Arrays.fill(cruces, null);
 		Arrays.fill(crucesAnteriores, null);
 		muestra = null;
+		ultimoBorde = null;
 	}
 
 	List<Vuelta> vueltas() {
@@ -101,6 +108,14 @@ class Auto {
 
 	void muestra(Muestra nueva) {
 		muestra = nueva;
+	}
+
+	Long ultimoBorde() {
+		return ultimoBorde;
+	}
+
+	void ultimoBorde(long borde) {
+		ultimoBorde = borde;
 	}
 
 	Long ultimoTs() {

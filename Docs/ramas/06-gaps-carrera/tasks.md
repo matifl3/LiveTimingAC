@@ -10,7 +10,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
 
 - [x] **T-56** `CalculadorGaps`: registrar con cada `timing` aplicado el cruce de cada borde `k/100`, con su vuelta e instante interpolado con el `ts` de la app.
   *Cubre:* RB-14. *Hecho cuando:* `interpolaConElTsDeLaApp` pasa.
-- [ ] **T-57** No registrar cruces en retrocesos, saltos de más de 0,1 de vuelta, muestras sin dato ni bajas aisladas.
+- [x] **T-57** No registrar cruces en retrocesos, saltos de más de 0,1 de vuelta, muestras sin dato ni bajas aisladas.
   *Cubre:* RB-14. *Hecho cuando:* `retrocesoDelSplineNoRegistraCruces`, `saltoDeMasDeUnDecimoNoRegistraCruces` y `muestraSinDatoOBajaAisladaNoRegistraCruces` pasan.
 - [ ] **T-58** Calcular el gap al líder y el intervalo en carrera según el orden del clasificador.
   *Cubre:* RF-3, RB-14. *Hecho cuando:* `gapEnCarreraPorMiniSectores`, `intervaloContraLaFilaAnterior`, `desconectadoYResultadoNegativoSinDato` y `borrarLosCrucesDejaElGapSinDato` pasan.

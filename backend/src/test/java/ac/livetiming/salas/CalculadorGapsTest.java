@@ -65,6 +65,66 @@ class CalculadorGapsTest {
 		assertThat(auto.cruces()).containsOnlyNulls();
 	}
 
+	// ---------- T-57 ----------
+
+	@Test
+	void retrocesoDelSplineNoRegistraCruces() {
+		timing(auto, 0, 0.2000, 1000);
+		timing(auto, 0, 0.2500, 1500);
+		timing(auto, 0, 0.2200, 2000);
+		assertThat(auto.cruces()[23]).as("marcha atrás").isEqualTo(new Cruce(0, 1300));
+
+		timing(auto, 0, 0.2700, 2500);
+
+		assertThat(auto.cruces()[23]).as("repasar no registra").isEqualTo(new Cruce(0, 1300));
+		assertThat(auto.cruces()[25]).isEqualTo(new Cruce(0, 1500));
+		assertThat(auto.cruces()[26]).isEqualTo(new Cruce(0, 2400));
+		assertThat(auto.crucesAnteriores()).containsOnlyNulls();
+	}
+
+	@Test
+	void saltoDeMasDeUnDecimoNoRegistraCruces() {
+		timing(auto, 0, 0.1000, 1000);
+		timing(auto, 0, 0.2000, 1500);
+		assertThat(auto.cruces()[20]).as("un décimo justo sí registra").isEqualTo(new Cruce(0, 1500));
+
+		timing(auto, 0, 0.3001, 2000);
+		assertThat(auto.cruces()[30]).isNull();
+		timing(auto, 0, 0.3200, 2500);
+		assertThat(auto.cruces()[31]).as("se sigue desde la muestra nueva").isNotNull();
+
+		// Un valor absurdo no puede recorrer millones de bordes.
+		timing(auto, Integer.MAX_VALUE, 0.5000, 3000);
+		assertThat(auto.cruces()[50]).isNull();
+	}
+
+	@Test
+	void muestraSinDatoOBajaAisladaNoRegistraCruces() {
+		timing(auto, 3, 0.1000, 1000);
+		timing(auto, 3, null, 1100);
+		timing(auto, null, 0.9000, 1200);
+		timing(auto, 0, 0.5000, 1300);
+		assertThat(auto.cruces()).containsOnlyNulls();
+
+		timing(auto, 3, 0.1500, 1500);
+
+		assertThat(auto.cruces()[15]).as("interpola desde la última muestra buena").isEqualTo(new Cruce(3, 1500));
+		assertThat(auto.cruces()[11]).isEqualTo(new Cruce(3, 1100));
+	}
+
+	@Test
+	void trasUnaBajaConfirmadaSeVuelveARegistrar() {
+		timing(auto, 3, 0.1000, 1000);
+		timing(auto, 3, 0.1500, 1500);
+		timing(auto, 0, 0.0000, 2000);
+		timing(auto, 0, 0.0100, 2100);
+		assertThat(auto.cruces()).containsOnlyNulls();
+
+		timing(auto, 0, 0.0200, 2200);
+
+		assertThat(auto.cruces()[2]).isEqualTo(new Cruce(0, 2200));
+	}
+
 	// ---------- ayudas ----------
 
 	private static void timing(Auto auto, Integer vueltas, Double spline, long ts) {
