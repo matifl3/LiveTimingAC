@@ -49,6 +49,14 @@ class ControladorEstadoTest {
 		assertThat(respuesta.getContentAsString()).isEqualTo("{\"estado\":\"inactiva\"}");
 	}
 
+	@Test
+	void codigoInvalidoDa400() throws Exception {
+		for (String codigo : new String[] { "0123456789abcde", "0123456789abcdef0", "0123456789ABCDEF",
+				"0123456789abcdeg", "x", "0123456789abcdef0123456789abcdef" }) {
+			assertThat(pedir(codigo).getStatus()).as(codigo).isEqualTo(400);
+		}
+	}
+
 	private MockHttpServletResponse pedir(String codigo) throws Exception {
 		return web.perform(get("/api/salas/{codigo}/estado", codigo)).andReturn().getResponse();
 	}

@@ -32,7 +32,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RB-15, RNF-9. *Hecho cuando:* `rechazaEnviosDeUnCliente` y `soloPermiteSuscribirseAUnCodigoExacto` pasan.
 - [x] **T-70** Mapa de fotos de solo lectura y `GET /api/salas/{código}/estado` con 200. Sin sala responde solo `{"estado":"inactiva"}`.
   *Cubre:* RB-15, RB-21, RC. *Hecho cuando:* `restYStompEntreganLaMismaFoto` y `codigoSinSalaRespondeInactivaConHttp200` pasan.
-- [ ] **T-71** Responder 400 si el código no tiene 16 caracteres `0-9a-f` en minúscula.
+- [x] **T-71** Responder 400 si el código no tiene 16 caracteres `0-9a-f` en minúscula.
   *Cubre:* RC. *Hecho cuando:* `codigoInvalidoDa400` pasa.
 - [ ] **T-72** `EmisorAcks`: enviar el ack por el socket del receptor, como máximo uno por segundo por (`sala`, `emisor`) con `LimitadorVentana`. Un error se cuenta como `errores_ack`.
   *Cubre:* RB-02, PU. *Hecho cuando:* `maximoUnAckPorSegundoPorEmisor`, `elAckSaleDelPuertoDelReceptor` y `unFalloAlEnviarElAckSeCuentaYNoCortaElHilo` pasan.
