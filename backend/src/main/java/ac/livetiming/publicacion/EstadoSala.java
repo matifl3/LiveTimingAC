@@ -2,6 +2,7 @@ package ac.livetiming.publicacion;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 
@@ -10,6 +11,9 @@ import com.fasterxml.jackson.annotation.JsonValue;
  */
 public record EstadoSala(String codigo, Estado estado, Long sinDatosMs, String pista, String layout, Integer tipo,
 		List<AutoEstado> autos) {
+
+	/** Lo que se manda de una sala que no existe: solo el estado (RB-21). */
+	public static final Map<String, Estado> INACTIVA = Map.of("estado", Estado.INACTIVA);
 
 	public EstadoSala {
 		autos = List.copyOf(autos);

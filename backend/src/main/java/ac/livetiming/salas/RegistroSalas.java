@@ -2,14 +2,17 @@ package ac.livetiming.salas;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+import ac.livetiming.publicacion.EstadoSala;
 import ac.livetiming.recepcion.Paquete;
 import ac.livetiming.recepcion.PaqueteSesion;
 import ac.livetiming.soporte.ContadoresDiagnostico;
@@ -21,6 +24,8 @@ public class RegistroSalas {
 	static final int MAXIMO_SALAS = 200;
 	static final int MAXIMO_POR_IP = 5;
 	static final Duration VIDA_MAXIMA = Duration.ofHours(12);
+	/** Sin paquetes aceptados durante esto, la sala se borra (RB-17). */
+	static final Duration SILENCIO_MAXIMO = Duration.ofMinutes(10);
 
 	private static final Logger LOG = LoggerFactory.getLogger(RegistroSalas.class);
 
@@ -42,9 +47,12 @@ public class RegistroSalas {
 	Optional<Sala> salaPara(Paquete paquete, String ip) {
 		Sala sala = porClave.get(paquete.sala());
 		if (sala != null && Duration.between(sala.creadaEn(), reloj.instant()).compareTo(VIDA_MAXIMA) >= 0) {
-			porClave.remove(sala.clave());
-			porCodigo.remove(sala.codigo());
+			borrar(sala);
 			LOG.info("Sala cerrada por el tope de 12 horas: {}", sala.codigo());
+			sala = null;
+		} else if (sala != null && vencida(sala)) {
+			// Todavía no la borró el Tick: el paquete se trata como de una clave desconocida.
+			borrar(sala);
 			sala = null;
 		}
 		if (sala != null) {
@@ -84,6 +92,29 @@ public class RegistroSalas {
 		String ip = recibido.origen().getHostString();
 		Optional<Sala> sala = salaPara(recibido.paquete(), ip);
 		return sala.isPresent() && sala.get().aplicar(recibido.paquete(), ip, reloj.instant());
+	}
+
+	/** Borra las salas que llevan 10 minutos sin paquetes (RB-17). */
+	void borrarVencidas() {
+		porClave.values().stream().filter(this::vencida).toList().forEach(sala -> {
+			borrar(sala);
+			LOG.info("Sala borrada por inactividad: {}", sala.codigo());
+		});
+	}
+
+	/** La foto de cada sala, por código. */
+	Map<String, EstadoSala> fotos() {
+		Instant ahora = reloj.instant();
+		return porCodigo.values().stream().collect(Collectors.toMap(Sala::codigo, sala -> sala.foto(ahora)));
+	}
+
+	private boolean vencida(Sala sala) {
+		return sala.silencio(reloj.instant()).compareTo(SILENCIO_MAXIMO) >= 0;
+	}
+
+	private void borrar(Sala sala) {
+		porClave.remove(sala.clave());
+		porCodigo.remove(sala.codigo());
 	}
 
 	Optional<Sala> porClave(String clave) {

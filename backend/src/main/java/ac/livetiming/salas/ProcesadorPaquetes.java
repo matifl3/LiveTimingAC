@@ -8,8 +8,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.SmartLifecycle;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import ac.livetiming.publicacion.PublicadorEstado;
 import ac.livetiming.recepcion.PaqueteTiming;
 import ac.livetiming.soporte.ContadoresDiagnostico;
 
@@ -33,11 +35,21 @@ public class ProcesadorPaquetes implements SmartLifecycle {
 	private volatile Thread hilo;
 
 	@Autowired
-	public ProcesadorPaquetes(ContadoresDiagnostico contadores, RegistroSalas registro) {
+	public ProcesadorPaquetes(ContadoresDiagnostico contadores, RegistroSalas registro, PublicadorEstado publicador) {
 		this(contadores, evento -> switch (evento) {
 			case PaqueteRecibido recibido -> registro.aplicar(recibido);
-			case Tick tick -> false;
+			case Tick tick -> {
+				registro.borrarVencidas();
+				publicador.publicar(registro.fotos());
+				yield false;
+			}
 		});
+	}
+
+	/** Cada 250 ms. Solo encola: el trabajo lo hace el hilo escritor (C5). */
+	@Scheduled(fixedDelay = 250)
+	void programarTick() {
+		encolar(new Tick());
 	}
 
 	ProcesadorPaquetes(ContadoresDiagnostico contadores, Predicate<Evento> aplicar) {

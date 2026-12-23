@@ -2,6 +2,7 @@ package ac.livetiming.salas;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.net.InetSocketAddress;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -23,6 +24,7 @@ class RegistroSalasTest {
 	private static final String CLAVE = "0123456789abcdeffedcba9876543210";
 
 	private static final String IP = "203.0.113.7";
+	private static final InetSocketAddress ORIGEN = new InetSocketAddress(IP, 50000);
 
 	private final ContadoresDiagnostico contadores = new ContadoresDiagnostico();
 	private final RelojFalso reloj = new RelojFalso(Instant.parse("2026-01-01T00:00:00Z"));
@@ -117,7 +119,12 @@ class RegistroSalasTest {
 	void cierraLaSalaALas12Horas() {
 		Sala primera = registro.salaPara(sesion(1), IP).orElseThrow();
 
-		reloj.avanzar(Duration.ofHours(12).minusMillis(1));
+		// Con un paquete cada 9 minutos no vence por inactividad (RB-17).
+		for (int n = 1; n <= 79; n++) {
+			reloj.avanzar(Duration.ofMinutes(9));
+			registro.aplicar(new PaqueteRecibido(sesion(n + 1), ORIGEN));
+		}
+		reloj.avanzar(Duration.ofMinutes(9).minusMillis(1));
 		assertThat(registro.salaPara(timing(), IP)).containsSame(primera);
 
 		reloj.avanzar(Duration.ofMillis(1));
@@ -126,7 +133,7 @@ class RegistroSalasTest {
 		assertThat(registro.porCodigo("0123456789abcdef")).isEmpty();
 		assertThat(contadores.valor(ContadoresDiagnostico.SALA_DESCONOCIDA)).isEqualTo(1);
 
-		assertThat(registro.salaPara(sesion(2), IP).orElseThrow()).isNotSameAs(primera);
+		assertThat(registro.salaPara(sesion(200), IP).orElseThrow()).isNotSameAs(primera);
 	}
 
 	// -- fin de los tests --

@@ -22,7 +22,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RB-09, C8. *Hecho cuando:* `cambioDePilotoNoPublicaDatosDelAnterior` y `laFotoNoContieneLaClaveNiLaIp` pasan.
 - [x] **T-66** Calcular `mejorGlobal` (menor `mejor` de las filas visibles, con empates) y `mejorPersonal` (`ultima` igual a `mejor`, con dato).
   *Cubre:* RF-7. *Hecho cuando:* `marcaMejorGlobalYPersonal` pasa.
-- [ ] **T-67** `Tick` programado con 250 ms entre uno y otro: borrar la sala a los 10 minutos, también si antes llega un paquete, y publicar `inactiva` una vez cuando una sala con foto ya no existe.
+- [x] **T-67** `Tick` programado con 250 ms entre uno y otro: borrar la sala a los 10 minutos, también si antes llega un paquete, y publicar `inactiva` una vez cuando una sala con foto ya no existe.
   *Cubre:* RB-17, RB-21. *Hecho cuando:* `borraLaSalaALos10Minutos`, `paqueteTrasDiezMinutosCreaSalaNueva`, `publicaInactivaAlBorrar`, `publicaInactivaAlCerrarPorDoceHoras` y `publicaEnElTickDe250ms` pasan.
 - [ ] **T-68** `PublicadorEstado`: actualizar en cada `Tick` la foto que lee REST y publicar solo si difiere de la última publicada (sin `sinDatosMs`), o cada 1 s en `sin_datos`. Un error se cuenta como `errores_publicacion`.
   *Cubre:* RB-15, RNF-2. *Hecho cuando:* `publicaSoloSiCambioLaFoto`, `publicaCadaSegundoMientrasEstaSinDatos`, `laFotoSeActualizaEnElTickSiguienteAUnPaquete` y `unFalloAlPublicarSeCuentaYNoCortaElHilo` pasan.
