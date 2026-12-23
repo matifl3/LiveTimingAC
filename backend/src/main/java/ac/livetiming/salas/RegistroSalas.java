@@ -53,6 +53,7 @@ public class RegistroSalas {
 		} else if (sala != null && vencida(sala)) {
 			// Todavía no la borró el Tick: el paquete se trata como de una clave desconocida.
 			borrar(sala);
+			LOG.info("Sala borrada por inactividad: {}", sala.codigo());
 			sala = null;
 		}
 		if (sala != null) {

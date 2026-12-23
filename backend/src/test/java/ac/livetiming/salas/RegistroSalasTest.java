@@ -72,6 +72,16 @@ class RegistroSalasTest {
 				.doesNotContain("fedcba9876543210");
 	}
 
+	@Test
+	void anotaEnElLogLaSalaVencidaQueBorraUnPaquete(CapturedOutput salida) {
+		registro.salaPara(sesion(1), IP);
+		reloj.avanzar(Duration.ofMinutes(10));
+
+		registro.salaPara(sesion(2), IP);
+
+		assertThat(salida.getAll()).contains("Sala borrada por inactividad: 0123456789abcdef");
+	}
+
 	// ---------- T-27 ----------
 
 	@Test
