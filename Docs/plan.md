@@ -183,7 +183,7 @@ Los nombres son los que se buscarán al revisar C9.
 | Regla | Tests (nombres propuestos) |
 | --- | --- |
 | RB-01 | `descartaLoQueNoEmpiezaConLlave`, `descartaDatagramaDe2048Bytes`, `limitaADoscientosPaquetesPorSegundoPorIp`, `limitaASesentaPorSegundoPorEmisor`, `exigeTSalaEmisorYSeq`, `escuchaEnElPuerto9600ConBufferDe2048`, `recibeUnDatagramaPorLoopback` |
-| RB-02 | `informaAceptadoORechazado`, `respondeAckSoloAPaquetesAceptados`, `noRespondeAckSiRechazaPorLimite`, `noRespondeAckAlTipoNoSoportado`, `maximoUnAckPorSegundoPorEmisor`, `elAckSaleDelPuertoDelReceptor`, `unFalloAlEnviarElAckSeCuentaYNoCortaElHilo` |
+| RB-02 | `informaAceptadoORechazado`, `respondeAckSoloAPaquetesAceptados`, `noRespondeAckSiRechazaPorLimite`, `noRespondeAckAlTipoNoSoportado`, `maximoUnAckPorSegundoPorSalaYEmisor`, `elAckSaleDelPuertoDelReceptor`, `unFalloAlEnviarElAckSeCuentaYNoCortaElHilo` |
 | RB-03 | `creaSalaSoloConSesionDeClaveNueva`, `ignoraTimingDeClaveDesconocida`, `rechazaSalaNumeroDoscientosUno`, `rechazaSalaSextaDeLaMismaIp`, `descartaTimingConLaColaAl80PorCiento`, `nuncaDescartaSesionNiComandos`, `cierraLaSalaALas12Horas` |
 | RB-04 | `indexaPorClaveYPorCodigo`, `claveCompletaNoApareceEnElLog` |
 | RB-05 | `rechazaClaveNuevaConCodigoExistente` |

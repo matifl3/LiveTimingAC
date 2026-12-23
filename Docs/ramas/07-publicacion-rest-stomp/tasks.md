@@ -35,7 +35,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
 - [x] **T-71** Responder 400 si el código no tiene 16 caracteres `0-9a-f` en minúscula.
   *Cubre:* RC. *Hecho cuando:* `codigoInvalidoDa400` pasa.
 - [x] **T-72** `EmisorAcks`: enviar el ack por el socket del receptor, como máximo uno por segundo por (`sala`, `emisor`) con `LimitadorVentana`. Un error se cuenta como `errores_ack`.
-  *Cubre:* RB-02, PU. *Hecho cuando:* `maximoUnAckPorSegundoPorEmisor`, `elAckSaleDelPuertoDelReceptor` y `unFalloAlEnviarElAckSeCuentaYNoCortaElHilo` pasan.
+  *Cubre:* RB-02, PU. *Hecho cuando:* `maximoUnAckPorSegundoPorSalaYEmisor`, `elAckSaleDelPuertoDelReceptor` y `unFalloAlEnviarElAckSeCuentaYNoCortaElHilo` pasan.
 - [x] **T-73** Pedir el ack solo cuando el paquete fue aceptado.
   *Cubre:* RB-02. *Hecho cuando:* `respondeAckSoloAPaquetesAceptados`, `noRespondeAckSiRechazaPorLimite` y `noRespondeAckAlTipoNoSoportado` pasan.
 - [x] **T-74** Prueba manual de punta a punta del backend.

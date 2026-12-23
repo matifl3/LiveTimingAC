@@ -46,7 +46,7 @@ Todos son `record`. Reproducen el contrato RC y no contienen clave, PIN ni IP.
 
 | Regla | Tests (nombres propuestos) |
 | --- | --- |
-| RB-02 | `respondeAckSoloAPaquetesAceptados`, `noRespondeAckSiRechazaPorLimite`, `noRespondeAckAlTipoNoSoportado`, `maximoUnAckPorSegundoPorEmisor`, `elAckSaleDelPuertoDelReceptor`, `unFalloAlEnviarElAckSeCuentaYNoCortaElHilo` |
+| RB-02 | `respondeAckSoloAPaquetesAceptados`, `noRespondeAckSiRechazaPorLimite`, `noRespondeAckAlTipoNoSoportado`, `maximoUnAckPorSegundoPorSalaYEmisor`, `elAckSaleDelPuertoDelReceptor`, `unFalloAlEnviarElAckSeCuentaYNoCortaElHilo` |
 | RB-14 | `laFotoDeCarreraLlevaLosGaps` |
 | RB-15 | `publicaSoloSiCambioLaFoto`, `publicaEnElTickDe250ms`, `publicaCadaSegundoMientrasEstaSinDatos`, `laFotoSeActualizaEnElTickSiguienteAUnPaquete`, `unFalloAlPublicarSeCuentaYNoCortaElHilo`, `marcaViejoElAutoSinActualizarHaceMasDe1500ms`, `restYStompEntreganLaMismaFoto`, `publicaPorStompEnElTopicDeLaSala`, `rechazaEnviosDeUnCliente`, `soloPermiteSuscribirseAUnCodigoExacto`, `marcaMejorGlobalYPersonal`, `ultimaYMejorSalenDelJuego`, `cambioDePilotoNoPublicaDatosDelAnterior` |
 | RB-16 | `activaMenosDe3Segundos`, `sinDatosEntre3SegundosY2Minutos`, `finalizadaEntre2Y10Minutos`, `paqueteAceptadoVuelveAActivaSinReiniciar`, `salaFinalizadaConservaSuCodigo` |
