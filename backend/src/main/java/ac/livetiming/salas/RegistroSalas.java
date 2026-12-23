@@ -103,6 +103,11 @@ public class RegistroSalas {
 		});
 	}
 
+	/** La hora del reloj con el que trabaja el hilo escritor. */
+	Instant ahora() {
+		return reloj.instant();
+	}
+
 	/** La foto de cada sala, por código. */
 	Map<String, EstadoSala> fotos() {
 		Instant ahora = reloj.instant();

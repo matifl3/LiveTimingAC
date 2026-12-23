@@ -43,6 +43,7 @@ public class ProcesadorPaquetes implements SmartLifecycle {
 		this(contadores, evento -> switch (evento) {
 			case PaqueteRecibido recibido -> registro.aplicar(recibido);
 			case Tick tick -> {
+				contadores.resumirSiCorresponde(registro.ahora());
 				registro.borrarVencidas();
 				publicador.publicar(registro.fotos());
 				yield false;
