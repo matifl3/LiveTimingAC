@@ -67,5 +67,7 @@ public class ConfiguracionWebSocket implements WebSocketMessageBrokerConfigurer 
 	@Override
 	public void configureMessageBroker(MessageBrokerRegistry registro) {
 		registro.enableSimpleBroker("/topic");
+		// Sin esto, el pool de salida puede entregar al revés dos fotos de la misma sala.
+		registro.setPreservePublishOrder(true);
 	}
 }
