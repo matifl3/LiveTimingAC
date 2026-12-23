@@ -34,6 +34,8 @@ public class ContadoresDiagnostico {
 	public static final String ERRORES_ACK = "errores_ack";
 	public static final String ERRORES_PUBLICACION = "errores_publicacion";
 	public static final String LIMITADOS_REST = "limitados_rest";
+	public static final String ESPECTADORES_RECHAZADOS = "espectadores_rechazados";
+	public static final String SUSCRIPCIONES_RECHAZADAS = "suscripciones_rechazadas";
 
 	/** Siempre aparecen en el resumen, en este orden, aunque valgan 0. */
 	private static final List<String> FIJOS = List.of(RECIBIDOS, INVALIDOS, AUTOS_DESCARTADOS, LIMITADOS_IP,
@@ -49,7 +51,9 @@ public class ContadoresDiagnostico {
 			ACEPTADOS,
 			ERRORES_ACK,
 			ERRORES_PUBLICACION,
-			LIMITADOS_REST);
+			LIMITADOS_REST,
+			ESPECTADORES_RECHAZADOS,
+			SUSCRIPCIONES_RECHAZADAS);
 
 	private final Map<String, AtomicLong> contadores = new ConcurrentHashMap<>();
 

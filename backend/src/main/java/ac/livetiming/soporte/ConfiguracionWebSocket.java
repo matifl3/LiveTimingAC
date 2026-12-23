@@ -1,5 +1,6 @@
 package ac.livetiming.soporte;
 
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -16,19 +17,27 @@ import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBr
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
 
+import ac.livetiming.publicacion.ControlEspectadores;
+
 /** STOMP sobre WebSocket puro en {@code /ws}, del mismo origen, con el broker simple en memoria (D9). */
 @Configuration
 @EnableWebSocketMessageBroker
 public class ConfiguracionWebSocket implements WebSocketMessageBrokerConfigurer {
 
 	/** El único destino al que puede suscribirse un cliente: el broker simple acepta comodines. */
-	private static final Pattern TOPIC_DE_SALA = Pattern.compile("/topic/sala/[0-9a-f]{16}");
+	private static final Pattern TOPIC_DE_SALA = Pattern.compile("/topic/sala/([0-9a-f]{16})");
 
 	/** El origen que ve el navegador detrás del proxy con TLS, por ejemplo {@code https://dominio}; vacío sin proxy. */
 	private final String origenPublico;
 
-	public ConfiguracionWebSocket(@Value("${livetiming.origen-publico:}") String origenPublico) {
+	private final ControlEspectadores espectadores;
+	private final ContadoresDiagnostico contadores;
+
+	public ConfiguracionWebSocket(@Value("${livetiming.origen-publico:}") String origenPublico,
+			ControlEspectadores espectadores, ContadoresDiagnostico contadores) {
 		this.origenPublico = origenPublico;
+		this.espectadores = espectadores;
+		this.contadores = contadores;
 	}
 
 	@Override
@@ -38,7 +47,10 @@ public class ConfiguracionWebSocket implements WebSocketMessageBrokerConfigurer 
 		canal.taskExecutor().corePoolSize(1).maxPoolSize(1);
 	}
 
-	/** El navegador solo lee: se rechaza todo envío y toda suscripción que no sea a una sala exacta. */
+	/**
+	 * El navegador solo lee: se rechaza todo envío y toda suscripción que no sea a una sala exacta (RB-15), y
+	 * las que pasan del tope de espectadores (RB-18). El mensaje de la excepción viaja en la trama {@code ERROR}.
+	 */
 	ChannelInterceptor filtroDeClientes() {
 		return new ChannelInterceptor() {
 			@Override
@@ -49,13 +61,29 @@ public class ConfiguracionWebSocket implements WebSocketMessageBrokerConfigurer 
 				}
 				if (tipo == SimpMessageType.SUBSCRIBE) {
 					String destino = SimpMessageHeaderAccessor.getDestination(mensaje.getHeaders());
-					if (destino == null || !TOPIC_DE_SALA.matcher(destino).matches()) {
+					Matcher sala = destino == null ? null : TOPIC_DE_SALA.matcher(destino);
+					if (sala == null || !sala.matches()) {
 						throw new MessagingException("Destino no permitido");
 					}
+					suscribir(mensaje, sala.group(1));
 				}
 				return mensaje;
 			}
 		};
+	}
+
+	private void suscribir(Message<?> mensaje, String codigo) {
+		ControlEspectadores.Resultado resultado = espectadores.suscribir(
+				SimpMessageHeaderAccessor.getSessionId(mensaje.getHeaders()),
+				SimpMessageHeaderAccessor.getSubscriptionId(mensaje.getHeaders()), codigo);
+		if (resultado == ControlEspectadores.Resultado.SALA_LLENA) {
+			contadores.incrementar(ContadoresDiagnostico.ESPECTADORES_RECHAZADOS);
+			throw new MessagingException("sala_llena");
+		}
+		if (resultado == ControlEspectadores.Resultado.YA_SUSCRITA) {
+			contadores.incrementar(ContadoresDiagnostico.SUSCRIPCIONES_RECHAZADAS);
+			throw new MessagingException("Ya hay una suscripción en esta conexión");
+		}
 	}
 
 	@Override

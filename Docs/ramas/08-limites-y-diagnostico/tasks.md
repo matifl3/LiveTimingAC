@@ -14,7 +14,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RB-20. *Hecho cuando:* `tomaXForwardedForSoloDesdeElProxyLocal`, `usaElUltimoValorDeXForwardedFor` y `sinXForwardedForValidoUsaLaConexion` pasan.
 - [x] **T-76b** Procesar con un solo hilo los mensajes que entran por el WebSocket.
   *Cubre:* RB-15, RB-18. *Hecho cuando:* `procesaLaEntradaDelWebSocketConUnSoloHilo` pasa.
-- [ ] **T-77** `ControlEspectadores`: aceptar 3 conexiones STOMP suscritas por código y rechazar la cuarta con `sala_llena`.
+- [x] **T-77** `ControlEspectadores`: aceptar 3 conexiones STOMP suscritas por código y rechazar la cuarta con `sala_llena`.
   *Cubre:* RB-18. *Hecho cuando:* `aceptaTresEspectadores`, `rechazaElCuarto`, `reinicioConservaEspectadores`, `cuentaPorCodigoSinSala`, `rechazaUnaSegundaSuscripcionDeLaMismaConexion` y `nuncaPasaDeTresConSuscripcionesSimultaneas` pasan.
 - [ ] **T-78** Que REST no cuente y que se libere el lugar al desconectarse.
   *Cubre:* RB-18. *Hecho cuando:* `restNoCuenta`, `liberaElLugarAlDesconectar` y `liberaElLugarAlCancelar` pasan.

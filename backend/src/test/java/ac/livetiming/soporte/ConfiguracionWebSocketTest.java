@@ -14,7 +14,8 @@ import org.springframework.messaging.support.MessageBuilder;
 /** El navegador solo lee: no envía, y se suscribe a una sala por su código exacto (RB-15, RNF-9). */
 class ConfiguracionWebSocketTest {
 
-	private final ChannelInterceptor filtro = new ConfiguracionWebSocket("").filtroDeClientes();
+	private final ChannelInterceptor filtro = new ConfiguracionWebSocket("",
+			new ac.livetiming.publicacion.ControlEspectadores(), new ContadoresDiagnostico()).filtroDeClientes();
 
 	@Test
 	void rechazaEnviosDeUnCliente() {
@@ -45,6 +46,8 @@ class ConfiguracionWebSocketTest {
 
 	private Message<?> pasar(SimpMessageType tipo, String destino) {
 		SimpMessageHeaderAccessor cabeceras = SimpMessageHeaderAccessor.create(tipo);
+		cabeceras.setSessionId("s");
+		cabeceras.setSubscriptionId("0");
 		if (destino != null) {
 			cabeceras.setDestination(destino);
 		}
