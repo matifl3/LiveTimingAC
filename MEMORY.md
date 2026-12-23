@@ -104,3 +104,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Rama 09, T-88** (2026-12-23). Reintenta cada 3 s y, pasado un minuto, cada 10 s; el minuto se reinicia al conectar. Vale también tras un 5xx o un 429. `ng test --watch=false`: 53 tests en verde.
 - **Rama 09, T-89** (2026-12-23). Tras un corte conserva la foto, muestra «sin conexión» y repite REST y suscripción. Un pedido o conexión sin respuesta en 10 s se da por perdido. `ng test --watch=false`: 56 tests en verde.
 - **Rama 09, T-89b** (2026-12-23). Heartbeats de 10 s en los dos sentidos con `TickerStrategy.Worker`. `ng test --watch=false`: 57 tests en verde.
+- **Rama 09, T-89c** (2026-12-23). Refresca por REST cada 10 s y al volver a la pestaña; descarta la respuesta si antes llegó una foto por STOMP. `ng test --watch=false`: 63 tests en verde.

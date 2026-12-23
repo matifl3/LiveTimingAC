@@ -17,6 +17,8 @@ const UN_MINUTO_MS = 60_000;
 const ESPERA_MAXIMA_MS = 10_000;
 /** Heartbeats STOMP en los dos sentidos (RB-18). */
 const LATIDO_MS = 10_000;
+/** Con la sala abierta, cada cuánto se vuelve a pedir la foto por REST. */
+const REFRESCO_MS = 10_000;
 
 /** Cómo se crea el cliente STOMP; los tests ponen un doble. */
 export const CREAR_CLIENTE = new InjectionToken<(config: StompConfig) => ClienteStomp>(
@@ -36,6 +38,9 @@ export class ServicioSala {
   private pedido?: Subscription;
   private cliente?: ClienteStomp;
   private reintento?: ReturnType<typeof setTimeout>;
+  private refresco?: ReturnType<typeof setInterval>;
+  /** Fotos recibidas por STOMP, para saber si una respuesta REST llegó tarde. */
+  private porStomp = 0;
   /** Desde cuándo se está sin sala o sin conexión; null si no es el caso. */
   private desde: number | null = null;
 
@@ -43,7 +48,17 @@ export class ServicioSala {
   readonly problema = signal<Problema | null>(null);
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.cerrar());
+    const alCambiarLaVisibilidad = () => {
+      // Sin problema de link y con una sala abierta: pide ya, y si no hay conexión, reconecta.
+      if (!document.hidden && this.codigo && this.problema() !== 'link_invalido') {
+        this.pedir();
+      }
+    };
+    document.addEventListener('visibilitychange', alCambiarLaVisibilidad);
+    inject(DestroyRef).onDestroy(() => {
+      document.removeEventListener('visibilitychange', alCambiarLaVisibilidad);
+      this.cerrar();
+    });
   }
 
   abrir(codigo: string): void {
@@ -57,11 +72,19 @@ export class ServicioSala {
   private pedir(): void {
     this.pedido?.unsubscribe();
     clearTimeout(this.reintento);
+    const antes = this.porStomp;
     this.pedido = this.http
       .get<RespuestaSala>(`/api/salas/${this.codigo}/estado`)
       .pipe(timeout(ESPERA_MAXIMA_MS))
       .subscribe({
         next: (foto) => {
+          // Suscribirse no envía la foto, así que se refresca por REST; si STOMP se adelantó, esta ya es vieja.
+          if (this.porStomp !== antes) {
+            return;
+          }
+          if (this.cliente) {
+            this.problema.set(null);
+          }
           this.recibir(foto);
           // Solo se suscribe si la sala existe: así no ocupa un lugar de espectador de más.
           if (foto.estado !== 'inactiva' && !this.cliente) {
@@ -96,6 +119,7 @@ export class ServicioSala {
         this.problema.set(null);
         cliente.subscribe(`/topic/sala/${this.codigo}`, (mensaje) => {
           if (this.cliente === cliente) {
+            this.porStomp++;
             this.recibir(JSON.parse(mensaje.body));
           }
         });
@@ -103,6 +127,7 @@ export class ServicioSala {
     });
     this.cliente = cliente;
     cliente.activate();
+    this.refresco = setInterval(() => this.pedir(), REFRESCO_MS);
   }
 
   private recibir(foto: RespuestaSala): void {
@@ -124,6 +149,7 @@ export class ServicioSala {
   private desconectar(): void {
     const cliente = this.cliente;
     this.cliente = undefined;
+    clearInterval(this.refresco);
     void cliente?.deactivate();
   }
 

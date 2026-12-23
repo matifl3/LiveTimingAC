@@ -255,4 +255,79 @@ describe('servicio-sala: foto inicial', () => {
     // Con un Web Worker, una pestaña oculta no frena los heartbeats.
     expect(config.heartbeatStrategy).toBe(TickerStrategy.Worker);
   });
+
+  describe('refresco por REST', () => {
+    let cliente: ReturnType<typeof stompFalso>['clientes'][number];
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      rest.expectOne(URL);
+      servicio.abrir(CODIGO);
+      rest.expectOne(URL).flush(SALA);
+      cliente = stomp.clientes.at(-1)!;
+      cliente.conectar();
+    });
+    afterEach(() => vi.useRealTimers());
+
+    const volverALaPestana = () => document.dispatchEvent(new Event('visibilitychange'));
+
+    it('refrescaPorRestCada10s', () => {
+      vi.advanceTimersByTime(9999);
+      rest.expectNone(URL);
+
+      vi.advanceTimersByTime(1);
+      rest.expectOne(URL).flush({ ...SALA, pista: 'spa' });
+
+      expect(servicio.foto()).toEqual({ ...SALA, pista: 'spa' });
+      vi.advanceTimersByTime(10_000);
+      rest.expectOne(URL);
+    });
+
+    it('al volver a la pestaña pide en el acto', () => {
+      volverALaPestana();
+
+      rest.expectOne(URL);
+    });
+
+    it('al volver a la pestaña sin conexión no espera al reintento', () => {
+      cliente.cortar();
+
+      volverALaPestana();
+
+      rest.expectOne(URL);
+    });
+
+    it('descartaRestMasViejoQueStomp', () => {
+      vi.advanceTimersByTime(10_000);
+      const pedido = rest.expectOne(URL);
+      cliente.mandar({ ...SALA, pista: 'nueva' });
+
+      pedido.flush({ ...SALA, pista: 'vieja' });
+
+      expect(servicio.foto()).toEqual({ ...SALA, pista: 'nueva' });
+    });
+
+    it('si el refresco trae inactiva cierra la conexión y deja de refrescar', () => {
+      vi.advanceTimersByTime(10_000);
+      rest.expectOne(URL).flush({ estado: 'inactiva' });
+
+      expect(cliente.activo).toBe(false);
+      vi.advanceTimersByTime(3000);
+      rest.expectOne(URL).flush({ estado: 'inactiva' });
+      vi.advanceTimersByTime(2999);
+      rest.expectNone(URL);
+    });
+
+    it('un 500 en el refresco avisa sin cortar, y el siguiente lo quita', () => {
+      vi.advanceTimersByTime(10_000);
+      fallar(500);
+      expect(servicio.problema()).toBe('sin_conexion');
+      expect(cliente.activo).toBe(true);
+
+      vi.advanceTimersByTime(10_000);
+      rest.expectOne(URL).flush(SALA);
+
+      expect(servicio.problema()).toBeNull();
+    });
+  });
 });
