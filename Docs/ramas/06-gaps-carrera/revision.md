@@ -1,6 +1,6 @@
 # Rama 06: hallazgos de la revisión de código
 
-`/code-review max` del 2026-12-22 sobre `feature/gaps-carrera` (commit `3666652`). **Resueltos: 1, 2, 4, 5, 6, 7, 8 y 9. Queda el 3.**
+`/code-review max` del 2026-12-22 sobre `feature/gaps-carrera` (commit `3666652`). **Todos resueltos; el 3 quedó como límite aceptado.**
 
 La revisión se hizo solo leyendo código: no se corrió el build ni los tests, así que los escenarios de falla no están reproducidos. Los gaps todavía no se ven en pantalla porque `CalculadorGaps.calcular` recién se llama en la rama 07. Los números de línea son los del commit revisado.
 
@@ -23,7 +23,7 @@ La distancia es `vueltas + spline`, sin chequeo de coherencia.
 - **Falla:** si AC no actualiza los dos juntos en la línea, aparecen «+1 vuelta» falsos en autos que están a segundos y, con 1 % de desfase o más, solo se registran unos 2 bordes por vuelta.
 - **Arreglo:** medir el desfase dentro de AC y descartar la muestra que salta casi una vuelta.
 
-### 3. Pausa en carrera offline (línea 119)
+### 3. Pausa en carrera offline (línea 119) · límite aceptado
 
 `ts` sale de `time.monotonic()` (`LiveTiming.py:134`), que sigue corriendo en pausa, y nada borra los cruces.
 
@@ -74,7 +74,5 @@ En la máquina donde se revisó quedaron cinco archivos de `.idea/` en stage, si
 
 ## Cómo seguir
 
-1. ~~Arreglar 1, 4, 6 y 7~~ (hecho).
-2. Probar en AC lo que condiciona 1, 2 y 4, con una carrera y `python tests/listener.py --completo` desde `AppPython/`.
-3. Decidir el arreglo de 3 y anotar 8 en la rama 07.
-4. Validar la rama (`/sdd-validate 06-gaps-carrera`) y abrir el PR a `developer`.
+1. Probar en AC lo que condiciona 1, 2, 3 y 4, con una carrera y `python tests/listener.py --completo` desde `AppPython/`.
+2. Validar la rama (`/sdd-validate 06-gaps-carrera`) y abrir el PR a `developer`.

@@ -42,6 +42,7 @@ Texto tomado de la spec general. Si difiere de ella, manda la spec general.
 - Quien entra con la carrera empezada figura doblado por las vueltas que no corrió.
 - El protocolo no informa la bandera: los gaps siguen cambiando en la vuelta de enfriamiento.
 - Falta probar dentro de AC si `vueltas` y `spline` cambian juntos en la línea y si el `ts` avanza con el juego en pausa.
+- En una carrera offline, el `ts` sigue corriendo en pausa: tras reanudar, los gaps quedan inflados por lo que duró hasta llegar a bordes que la referencia cruzó después.
 
 ## Criterios de aceptación
 
