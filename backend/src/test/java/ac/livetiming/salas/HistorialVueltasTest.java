@@ -181,7 +181,7 @@ class HistorialVueltasTest {
 	void bajaAisladaSeIgnora() {
 		timing(4, 95_000);
 		timing(5, 94_000);
-		auto.cruces()[0] = 500L;
+		auto.cruces()[0] = new Cruce(0, 500);
 		timing(6, 94_000);
 		timing(0, 80_000);
 		timing(null, null);
@@ -195,20 +195,20 @@ class HistorialVueltasTest {
 		assertThat(auto.historial().vueltasContadas()).isEqualTo(6);
 		assertThat(auto.historial().ultimaContada()).as("la ultima del dato suelto no cuenta").isEqualTo(93_000);
 		assertThat(auto.vueltas()).hasSize(2);
-		assertThat(auto.cruces()[0]).isEqualTo(500L);
+		assertThat(auto.cruces()[0]).isEqualTo(new Cruce(0, 500));
 	}
 
 	@Test
 	void bajaRepetidaNoConfirma() {
 		timing(4, 95_000);
 		timing(5, 94_000);
-		auto.cruces()[0] = 500L;
+		auto.cruces()[0] = new Cruce(0, 500);
 		long tsBaja = timing(0, 0);
 		// El mismo datagrama otra vez, con el mismo ts.
 		timingConTs(tsBaja, 0, 0);
 
 		assertThat(auto.vueltas()).extracting(Vuelta::numero).containsExactly(5);
-		assertThat(auto.cruces()[0]).isEqualTo(500L);
+		assertThat(auto.cruces()[0]).isEqualTo(new Cruce(0, 500));
 
 		timing(0, 0);
 		assertThat(auto.vueltas()).as("un segundo dato distinto sí confirma").isEmpty();
@@ -238,7 +238,7 @@ class HistorialVueltasTest {
 	void bajaConfirmadaReiniciaHistorialYCruces() {
 		timing(4, 95_000);
 		timing(5, 94_000);
-		auto.cruces()[0] = 500L;
+		auto.cruces()[0] = new Cruce(0, 500);
 		timing(0, 0);
 		timing(null, null);
 		assertThat(auto.vueltas()).hasSize(1);
@@ -271,13 +271,13 @@ class HistorialVueltasTest {
 	// ---------- ayudas ----------
 
 	private long timing(Integer vueltas, Integer ultima) {
-		auto.actualizar(new AutoTiming(0, 1, 1, vueltas, 0.5, 0.0, 0.0, 100.0, 1000, ultima, 0, false, true), ++ts,
+		auto.actualizar(new AutoTiming(0, 1, 1, vueltas, null, 0.0, 0.0, 100.0, 1000, ultima, 0, false, true), ++ts,
 				reloj.instant());
 		return ts;
 	}
 
 	private void timingConTs(long tsRepetido, Integer vueltas, Integer ultima) {
-		auto.actualizar(new AutoTiming(0, 1, 1, vueltas, 0.5, 0.0, 0.0, 100.0, 1000, ultima, 0, false, true), tsRepetido,
+		auto.actualizar(new AutoTiming(0, 1, 1, vueltas, null, 0.0, 0.0, 100.0, 1000, ultima, 0, false, true), tsRepetido,
 				reloj.instant());
 	}
 

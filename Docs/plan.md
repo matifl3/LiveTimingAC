@@ -109,7 +109,7 @@ Nada se persiste. Todo vive en el heap y se pierde al reiniciar.
 | `ultimoTiming` | valores crudos | `pos`, `posVivo`, `vueltas`, `spline`, `vel`, `actual`, `ultima`, `mejor`, `boxes`, `conectado`. `x` y `z` se leen pero no se usan en el MVP |
 | `actualizadoEn` | `Instant` del `Clock` | Para marcar `viejo` si pasan más de 1,5 s |
 | `vueltas` | lista de `Vuelta`, máximo 200 | `numero`, `tiempo` y `ts` |
-| `cruces` | dos arreglos de 100 instantes | El último cruce de cada mini-sector y el de la vuelta anterior |
+| `cruces` | dos arreglos de 100 cruces, la muestra anterior y el último borde | El último cruce de cada borde y el de la vuelta anterior, con vuelta e instante |
 | `referencias` | `vueltas` contadas, última `ultima` mayor que 0, lo pendiente y la baja sin confirmar | Detectar vueltas sin inventar tiempos (RB-13) |
 
 ### 3.2 Foto inmutable (lo único que ven los demás hilos, C5 y C8)
@@ -196,7 +196,7 @@ Los nombres son los que se buscarán al revisar C9.
 | RB-11 | `rechazaTipoTresASeis`, `rechazaTipoFueraDeRango`, `tipoNoSoportadoPausaLosTiming` |
 | RB-12 | `carreraOrdenaPorPosVivo`, `sinPosVivoVaAlFinalPorIndice`, `numeraSinHuecos`, `practicaOrdenaPorMejorMayorACero`, `sinVueltaVaAlFinalPorIndice`, `empateLoGanaQuienMarcoPrimero`, `laHoraDelMejorSobreviveAlReemplazoDelEmisor`, `cambioDePilotoBorraLaHoraDelMejor`, `sinTipoConfirmadoOrdenaPorPosVivo`, `tipoMenosUnoMantieneElUltimoTipoConfirmado`, `desconectadoVaAlFinalConEstado`, `desconectadoSinNombreSeMuestraConElUltimo`, `ocultaSlotsSinPiloto`, `estadoBoxesOEnPista` |
 | RB-13 | `registraVueltaCuandoSubeVueltasYCambiaUltima`, `aceptaElOrdenInversoDeLasDosSenales`, `descartaUltimaSinSubidaPasados2Segundos`, `primerTimingEsLineaBase`, `datoNuloOCeroNoCambiaLaReferencia`, `registraSinTiempoTrasDosSegundos`, `subidaConUnaPendienteLaCierraSinTiempo`, `noDuplicaPorAutoYNumero`, `saltoDejaLasIntermediasSinTiempo`, `bajaAisladaSeIgnora`, `bajaRepetidaNoConfirma`, `bajaConfirmadaReiniciaHistorialYCruces`, `cambioDePilotoReiniciaLaLineaBase`, `guardaComoMaximo200Vueltas` |
-| RB-14 | `gapEnCarreraPorMiniSectores`, `interpolaConElTsDeLaApp`, `retrocesoDelSplineNoRegistraCruces`, `doblado`, `antesDeLaLargadaGapsVacios`, `practicaYQualyUsanDiferenciaDeMejor`, `sinTipoConfirmadoNoHayGaps` |
+| RB-14 | `gapEnCarreraPorMiniSectores`, `intervaloContraLaFilaAnterior`, `interpolaConElTsDeLaApp`, `retrocesoDelSplineNoRegistraCruces`, `saltoDeMasDeUnDecimoNoRegistraCruces`, `muestraSinDatoOBajaAisladaNoRegistraCruces`, `borrarLosCrucesDejaElGapSinDato`, `desconectadoYResultadoNegativoSinDato`, `doblado`, `antesDeLaLargadaGapsVacios`, `practicaYQualyUsanDiferenciaDeMejor`, `sinTipoConfirmadoNoHayGaps` |
 | RB-15 | `publicaSoloSiCambioLaVersion`, `publicaEnElTickDe250ms`, `marcaViejoElAutoSinActualizarHace1500ms`, `restYStompEntreganLaMismaFoto`, `publicaPorStompEnElTopicDeLaSala`, `marcaMejorGlobalYPersonal` |
 | RB-16 | `activaMenosDe3Segundos`, `sinDatosEntre3SegundosY2Minutos`, `finalizadaEntre2Y10Minutos`, `paqueteAceptadoVuelveAActivaSinReiniciar`, `salaFinalizadaConservaSuCodigo` |
 | RB-17 | `borraLaSalaALos10Minutos`, `publicaInactivaAlBorrar`, `limitaA60PedidosPorMinutoPorIp` |

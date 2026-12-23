@@ -18,6 +18,7 @@ Publicar la foto inmutable de cada sala por REST y STOMP, calcular los estados d
 - `GET /api/salas/{código}/estado` con 200 y 400.
 - `EmisorAcks`.
 - Cálculo de `mejorGlobal` y `mejorPersonal`.
+- Llamada a `CalculadorGaps.calcular` (rama 06) para llevar gap, intervalo y doblados en la foto.
 
 ## No entra en esta rama
 

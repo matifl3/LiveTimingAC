@@ -50,7 +50,7 @@ def configurar(n_autos=20, pista='ks_monza', layout='', servidor='Servidor de pr
             'auto': _AUTOS[i % len(_AUTOS)],
             'conectado': not desconectado,
             'ritmo': 1.0 - rnd.random() * 0.035,   # factor de velocidad
-            'dist': -i * 9.0,                      # metros recorridos (grilla escalonada)
+            'dist': -(i + 1) * 9.0,                # metros recorridos (grilla escalonada)
             'vueltas': 0,
             'inicio_vuelta': 0.0,
             'ultima': 0,
