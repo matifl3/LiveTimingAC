@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 
+import ac.livetiming.publicacion.AutoEstado;
 import ac.livetiming.publicacion.EstadoSala;
 import ac.livetiming.recepcion.AutoSesion;
 import ac.livetiming.recepcion.AutoTiming;
@@ -28,6 +29,8 @@ public class Sala {
 	/** Sin paquetes aceptados desde acá, la sala queda sin datos, y desde el otro, finalizada (RB-16). */
 	private static final Duration SIN_DATOS_DESDE = Duration.ofSeconds(3);
 	private static final Duration FINALIZADA_DESDE = Duration.ofMinutes(2);
+	/** Un auto sin actualizar hace más que esto es dato viejo (RB-15). */
+	private static final Duration DATO_VIEJO = Duration.ofMillis(1500);
 
 	private final String clave;
 	private final String codigo;
@@ -118,6 +121,29 @@ public class Sala {
 			return EstadoSala.Estado.ACTIVA;
 		}
 		return silencio.compareTo(FINALIZADA_DESDE) < 0 ? EstadoSala.Estado.SIN_DATOS : EstadoSala.Estado.FINALIZADA;
+	}
+
+	/** La foto inmutable para REST y STOMP (RB-15, RC): sin la clave ni la IP (C8). */
+	EstadoSala foto(Instant ahora) {
+		EstadoSala.Estado estado = estado(ahora);
+		Long sinDatosMs = estado == EstadoSala.Estado.ACTIVA ? null : silencio(ahora).toMillis();
+		List<AutoEstado> autos = Clasificador.clasificar(this).stream().map(fila -> enLaFoto(fila, ahora)).toList();
+		return new EstadoSala(codigo, estado, sinDatosMs, referenciaPista, referenciaLayout, tipoConfirmado(), autos);
+	}
+
+	/** Las vueltas y los tiempos son los del juego; un tiempo 0 es «sin tiempo». */
+	private static AutoEstado enLaFoto(Fila fila, Instant ahora) {
+		Auto auto = fila.auto();
+		AutoTiming datos = auto.ultimoTiming();
+		boolean viejo = auto.actualizadoEn() == null
+				|| Duration.between(auto.actualizadoEn(), ahora).compareTo(DATO_VIEJO) > 0;
+		return new AutoEstado(auto.i(), fila.posicion(), fila.piloto(), auto.auto(),
+				datos == null ? null : datos.vueltas(), datos == null ? null : tiempo(datos.ultima()),
+				datos == null ? null : tiempo(datos.mejor()), null, null, null, fila.estado(), viejo, false, false);
+	}
+
+	private static Integer tiempo(Integer ms) {
+		return ms == null || ms <= 0 ? null : ms;
 	}
 
 	private boolean aplicarSesion(PaqueteSesion sesion, boolean reemplazo) {

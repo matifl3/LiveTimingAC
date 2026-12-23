@@ -130,6 +130,10 @@ class Auto {
 		return ultimoNombre;
 	}
 
+	Instant actualizadoEn() {
+		return actualizadoEn;
+	}
+
 	Instant horaDelMejor() {
 		return horaDelMejor;
 	}

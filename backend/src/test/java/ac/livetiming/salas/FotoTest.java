@@ -1,6 +1,7 @@
 package ac.livetiming.salas;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import java.net.InetSocketAddress;
 import java.time.Duration;
@@ -10,6 +11,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import ac.livetiming.publicacion.AutoEstado;
 import ac.livetiming.publicacion.EstadoSala;
 import ac.livetiming.recepcion.AutoSesion;
 import ac.livetiming.recepcion.AutoTiming;
@@ -97,10 +99,55 @@ class FotoTest {
 		assertThat(contadores.valor(ContadoresDiagnostico.CODIGO_DUPLICADO)).isEqualTo(1);
 	}
 
+	// ---------- T-65 ----------
+
+	@Test
+	void marcaViejoElAutoSinActualizarHaceMasDe1500ms() {
+		sesion("Ana", "Beto");
+		assertThat(foto().autos()).as("sin ningún timing").extracting(AutoEstado::viejo).containsExactly(true, true);
+		timing(1000, auto(0, 1, 0.5, 0, 0), auto(1, 1, 0.4, 0, 0));
+		avanzar(1500);
+		assertThat(foto().autos()).extracting(AutoEstado::viejo).containsExactly(false, false);
+
+		timing(2500, auto(0, 1, 0.6, 0, 0));
+		avanzar(1);
+
+		assertThat(foto().autos()).extracting(AutoEstado::viejo).containsExactly(false, true);
+	}
+
+	@Test
+	void ultimaYMejorSalenDelJuego() {
+		sesion("Ana", "Beto");
+		timing(1000, auto(0, 3, 0.5, 91_000, 89_000), auto(1, 0, 0.4, 0, 0));
+
+		assertThat(foto().autos())
+				.extracting(AutoEstado::piloto, AutoEstado::vueltas, AutoEstado::ultima, AutoEstado::mejor)
+				.containsExactly(tuple("Ana", 3, 91_000, 89_000), tuple("Beto", 0, null, null));
+	}
+
+	@Test
+	void laCabeceraLlevaLoUltimoConDatoYElTipoConfirmado() {
+		sesion("Ana");
+		aplicar(new PaqueteSesion(CLAVE, "aaaaaaaa", ++seq, null, null, null, null, -1, "",
+				List.of(new AutoSesion(0, "Ana", "tcr", ""))));
+
+		EstadoSala foto = foto();
+
+		assertThat(foto).extracting(EstadoSala::codigo, EstadoSala::pista, EstadoSala::layout, EstadoSala::tipo)
+				.containsExactly(CODIGO, "monza", "gp", 2);
+		assertThat(foto.sinDatosMs()).as("activa").isNull();
+		avanzar(4200);
+		assertThat(foto().sinDatosMs()).isEqualTo(4200L);
+	}
+
 	// ---------- ayudas ----------
 
 	private EstadoSala.Estado estado() {
 		return sala().estado(reloj.instant());
+	}
+
+	private EstadoSala foto() {
+		return sala().foto(reloj.instant());
 	}
 
 	private Sala sala() {

@@ -14,7 +14,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RF-5, RB-16. *Hecho cuando:* `activaMenosDe3Segundos`, `sinDatosEntre3SegundosY2Minutos` y `finalizadaEntre2Y10Minutos` pasan.
 - [x] **T-64** Un paquete aceptado devuelve la sala a `activa` sin reiniciarla.
   *Cubre:* RB-16. *Hecho cuando:* `paqueteAceptadoVuelveAActivaSinReiniciar` y `salaFinalizadaConservaSuCodigo` pasan.
-- [ ] **T-65** Armar la foto desde `Sala`: cabecera (`tipo` confirmado, `pista` y `layout` con dato), `sinDatosMs`, `ultima` y `mejor` del juego con 0 como `null`, y `viejo` con más de 1500 ms o sin ningún `timing`.
+- [x] **T-65** Armar la foto desde `Sala`: cabecera (`tipo` confirmado, `pista` y `layout` con dato), `sinDatosMs`, `ultima` y `mejor` del juego con 0 como `null`, y `viejo` con más de 1500 ms o sin ningún `timing`.
   *Cubre:* RF-4, RF-5, RB-15. *Hecho cuando:* `marcaViejoElAutoSinActualizarHaceMasDe1500ms` y `ultimaYMejorSalenDelJuego` pasan.
 - [ ] **T-65b** Llenar `gapLider`, `intervalo` y `vueltasDoblado` de la foto con `CalculadorGaps.calcular`, sobre las filas del clasificador y con el tipo confirmado.
   *Cubre:* RF-3, RB-14. *Hecho cuando:* `laFotoDeCarreraLlevaLosGaps` pasa.
