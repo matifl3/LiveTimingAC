@@ -100,6 +100,14 @@ class AcksTest(unittest.TestCase):
 
         self.assertEqual(self.emisor.acks_descartados, 1)
 
+    def test_elLimiteEsDe2048Bytes(self):
+        def ack(seq, largo):
+            base = '{{"t":"ack","seq":{0},"relleno":""}}'.format(seq)
+            return base.replace('""', '"' + 'x' * (largo - len(base)) + '"').encode('ascii')
+
+        self.descartado(ack(1, 2049))
+        self.assertEqual(self.recibir([ack(2, 2048)]), 1)
+
     def test_logueaElPrimeroYCada500(self):
         for _ in range(10):
             self.recibir([b'basura'] * 50)

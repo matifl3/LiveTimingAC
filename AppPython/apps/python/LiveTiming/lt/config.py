@@ -164,7 +164,8 @@ def cargar(app_dir, overrides=None, log=None):
     c.intervalo = _a_float(datos['send_interval'], 0.5, 0.1, 10.0)
     c.max_bytes = _a_int(datos['max_bytes'], 1200, 400, 1450)
     c.diagnostico = datos['diagnostico'].strip().lower() in ('1', 'si', 'true', 'yes', 'on')
-    # 'archivo_sala' solo llega por overrides: las pruebas no tocan el %APPDATA% real.
+    # 'archivo_sala' cambia donde vive la clave. Lo usan las pruebas, por overrides, para no tocar el
+    # %APPDATA% real; escrito en config.ini tambien se toma, pero no es una opcion documentada.
     archivo = datos.get('archivo_sala') or ruta_sala_por_defecto()
     c.sala, c.link_temporal = _obtener_sala(archivo, ruta, datos['sala'].strip(), log or (lambda m: None))
     c.codigo = c.sala[:LARGO_CODIGO]
