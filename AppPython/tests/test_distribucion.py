@@ -22,6 +22,10 @@ class DistribucionTest(unittest.TestCase):
         with io.open(os.path.join(REPO, '.gitignore'), encoding='utf-8') as f:
             self.assertIn('link.txt', f.read().split())
 
+    def test_laCiCorreLosTestsDeLaApp(self):
+        with io.open(os.path.join(REPO, '.github', 'workflows', 'ci.yml'), encoding='utf-8') as f:
+            self.assertIn('run: python -m unittest discover -s tests', f.read())
+
 
 if __name__ == '__main__':
     unittest.main()

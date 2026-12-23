@@ -22,11 +22,11 @@ La spec completa está en `Spec Live timing para Assetto Corsa.md`: leerla antes
 - `backend/`: el backend, con los paquetes `recepcion` (UDP y parser), `salas` (estado y reglas) y `soporte`.
 - `Docs/`: constitución (`constitucion.md`), plan maestro (`plan.md`), índice (`task.md`) y una carpeta por rama (`ramas/NN-nombre/` con `spec.md`, `plan.md` y `tasks.md`). La spec general de la raíz prevalece sobre las de rama.
 - `frontend/`: se crea en la rama 09.
-- `.github/workflows/ci.yml`: corre los tests del backend y `check_py33.py` en cada pull request.
+- `.github/workflows/ci.yml`: corre los tests del backend, del frontend y de la app (`unittest` y `check_py33.py`) en cada pull request.
 
 ## Comandos
 
-Los de la app se ejecutan desde `AppPython/` con un Python moderno. Las pruebas están fuera de la carpeta de la app de AC y usan un módulo `ac` falso. No hay framework de tests unitarios, linter ni paso de build.
+Los de la app se ejecutan desde `AppPython/` con un Python moderno. Las pruebas están fuera de la carpeta de la app de AC y usan un módulo `ac` falso. Los tests usan `unittest`, de la librería estándar; no hay linter ni paso de build.
 
 ### Ejecutar
 
@@ -45,6 +45,7 @@ Backend, desde `backend/`: `./mvnw spring-boot:run` (escucha UDP en el 9600, pro
 ### Test
 
 ```
+python -m unittest discover -s tests       # tests automáticos (los métodos llevan el prefijo test_)
 python tests/check_py33.py                 # chequeo estático de sintaxis que Python 3.3 no puede ejecutar: correrlo después de cada cambio en la app
 ```
 
@@ -121,7 +122,7 @@ Distribución: armar el zip de `apps/python/LiveTiming/` para Content Manager so
 
 ### Verificación obligatoria
 
-1. Si se tocó la app de Python, correr siempre `python tests/check_py33.py`, y además `tests/listener.py` junto con `tests/correr_app.py` para comprobar que los paquetes lleguen sin pérdidas ni inválidos.
+1. Si se tocó la app de Python, correr siempre `python -m unittest discover -s tests` y `python tests/check_py33.py`, y además `tests/listener.py` junto con `tests/correr_app.py` para comprobar que los paquetes lleguen sin pérdidas ni inválidos.
 2. Si se tocó el backend o el frontend, correr sus tests (ver «Test»).
 3. Informar el resultado real: qué se ejecutó y si pasó. No decir «listo» sin haberlo corrido.
 4. Si no se pueden ejecutar (falta el entorno, el test no existe o falla algo ajeno), decirlo con claridad y no dar la tarea por verificada.
