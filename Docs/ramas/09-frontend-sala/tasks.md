@@ -44,7 +44,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RF-7. *Hecho cuando:* los tests comprueban color y marcador (`◆` violeta, `▲` verde) y el contraste es de 4,5:1 o más.
 - [x] **T-95** Mensaje «sala no activa, esperando datos» con la sala inactiva.
   *Cubre:* RF-8. *Hecho cuando:* un test con estado `inactiva` muestra el texto y no la tabla.
-- [ ] **T-96** Que el nombre de piloto y de auto se muestre siempre como texto.
+- [x] **T-96** Que el nombre de piloto y de auto se muestre siempre como texto.
   *Cubre:* RC, RNF-9. *Hecho cuando:* un test con `<b>x</b>` como piloto muestra esas letras tal cual y no negrita.
 - [ ] **T-97** Diseño que se adapta al celular: dos líneas por auto en menos de 600 px y nombres cortados con `…`.
   *Cubre:* RF-9. *Hecho cuando:* en DevTools a 360 px, con nombres de 64 caracteres, se ven todos los datos y no hay scroll horizontal.

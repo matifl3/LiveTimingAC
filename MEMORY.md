@@ -111,3 +111,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Rama 09, T-93** (2026-12-23). Desconectados atenuados; `viejo` en gris y cursiva solo con la sala activa. `ng test --watch=false`: 84 tests en verde.
 - **Rama 09, T-94** (2026-12-23). `MarcaVuelta`: violeta `◆` para `mejorGlobal` y verde `▲` para `mejorPersonal`. `ng test --watch=false`: 87 tests en verde.
 - **Rama 09, T-95** (2026-12-23). Con la sala inactiva muestra «sala no activa, esperando datos». `ng test --watch=false`: 90 tests en verde.
+- **Rama 09, T-96** (2026-12-23). Test de que un nombre con HTML se muestra tal cual; comprobado que falla con `innerHTML`. `ng test --watch=false`: 91 tests en verde.
