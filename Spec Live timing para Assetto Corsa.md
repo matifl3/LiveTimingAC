@@ -231,7 +231,7 @@ La página usa REST para la foto inicial y para reintentar mientras la sala no e
 **Pantalla**
 
 - **Celular.** En menos de 600 px cada auto ocupa dos líneas, con todos los datos. A 360 px no hay scroll horizontal.
-- **Navegadores.** Se prueban a mano Chrome, Edge y Firefox. Safari queda anotado como no verificado si no hay un equipo de Apple.
+- **Navegadores.** Se prueban a mano Chrome y Edge. Firefox y Safari quedan anotados como no verificados.
 - **Marcas.** Violeta con `◆` y verde con `▲`, con contraste mínimo de 4,5:1.
 - **Dato viejo.** En una sala `activa`, la fila `viejo` va en gris y cursiva. En `sin_datos` y `finalizada` no se marca fila por fila.
 - **Textos.** Tipo: «Práctica», «Qualy», «Carrera» y `—` para -1. Autos: «En pista», «Boxes» y «Desconectado». `pista` `null` o vacía es `—`; un `layout` vacío se omite. Con la sala abierta y `autos` vacío: «sin pilotos todavía».

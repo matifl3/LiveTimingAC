@@ -17,7 +17,9 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 
 ## Pendientes
 
-- [ ] **Siguiente paso:** probar la sala en Firefox para cerrar T-98 (rama 09); después `/sdd-validate 09-frontend-sala` y sacar el PR #22 de borrador.
+- [ ] **Siguiente paso:** clarificar la rama 10 (`/sdd-clarificacion 10-app-python-mejoras`).
+- [ ] Frontend sin verificar en Firefox ni en Safari (decisión del usuario al cerrar la rama 09). Probarlo antes del despliegue si aparece un equipo.
+- [ ] `CLAUDE.md` todavía dice que el frontend no existe: actualizar estructura y comandos.
 - [ ] Code review de la rama 08: quedan los hallazgos menores sin arreglar. Antes del despliegue (rama 11), medir el canal de salida del WebSocket (dos clientes con la red colgada podrían frenar a todos). Además: heartbeat 0 declarado por el cliente, `SUBSCRIBE` sin `id`, `@Scheduled` sin scheduler propio, borde del minuto en `LimitadorVentana` y tres tests flojos (`SalaLlenaStompTest` puede colgarse si falla, `EmisorAcksTest` del apagado y `ResumenDeContadoresTest` intermitente).
 - [ ] Rama 11: con más de una IPv4 en el VPS, el ack puede salir por otra IP y la app muestra «Sin conexion» (code review de la 07).
 - [ ] Rama 05, salto de 201 vueltas o más: con la última pendiente queda una vuelta vieja y falta la `numero - 200` (solo con datos absurdos).
@@ -117,3 +119,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Rama 09, T-98b** (2026-12-23). Job `frontend` en la CI, verde en el PR #22 (borrador). El job del backend falló una vez al bajar Maven y pasó al relanzarlo. Con esto queda solo T-98.
 - **Validación de la rama 09** (2026-12-23). **No cumplida todavía.** 91 tests de frontend y 334 de backend en verde; 10 reglas rotas a propósito y las 10 detectadas; a 375 px sin scroll horizontal. Fallan o faltan: (1) las marcas en filas desconectadas quedan con contraste 2,7 a 2,9 (pide 4,5); (2) un 5xx durante el reintento de «sala llena» cambia el mensaje por «sin conexión»; (3) un REST colgado con la sala abierta nunca avisa «sin conexión», porque el refresco lo cancela antes del límite de 10 s; (4) Firefox sin probar (T-98) y PR #22 sin mergear. Sin arreglar.
 - **Rama 09, arreglos de la validación** (2026-12-23). Corregidos los tres fallos, cada uno con su test: las filas desconectadas y la tabla sin conexión se atenúan con gris y no con opacidad; «sala llena» se mantiene ante un 5xx o un corte en el reintento; el refresco no cancela un pedido en curso. `ng test --watch=false`: 96 tests en verde. Con STOMP llegando, el aviso de un REST caído se quita con la siguiente foto, porque los datos siguen en vivo. Falta solo Firefox (T-98) y sacar el PR #22 de borrador.
+- **Cierre de la rama 09** (2026-12-23). Firefox salió de las pruebas obligatorias y queda como no verificado, decidido por el usuario; con eso T-98 está tildada. Integrada a `developer` con el PR #22 (C15).

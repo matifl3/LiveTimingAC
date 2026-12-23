@@ -68,7 +68,7 @@ La página usa REST para la foto inicial y para reintentar mientras la sala no e
 ### Pantalla
 
 - **Celular.** En menos de 600 px cada auto ocupa dos líneas, con todos los datos. A 360 px no hay scroll horizontal.
-- **Navegadores.** Se prueban a mano Chrome, Edge y Firefox. Safari queda anotado como no verificado si no hay un equipo de Apple.
+- **Navegadores.** Se prueban a mano Chrome y Edge. Firefox y Safari quedan anotados como no verificados.
 - **Marcas.** Violeta con `◆` y verde con `▲`, con contraste mínimo de 4,5:1.
 - **Dato viejo.** En una sala `activa`, la fila `viejo` va en gris y cursiva. En `sin_datos` y `finalizada` no se marca fila por fila.
 - **Textos.** Tipo: «Práctica», «Qualy», «Carrera» y `—` para -1. Autos: «En pista», «Boxes» y «Desconectado». `pista` `null` o vacía es `—`; un `layout` vacío se omite. Con la sala abierta y `autos` vacío: «sin pilotos todavía».
@@ -78,8 +78,8 @@ La página usa REST para la foto inicial y para reintentar mientras la sala no e
 
 ## Criterios de aceptación
 
-- [ ] Todas las tareas de `tasks.md` están tildadas (T-81 a T-98, con T-83b, T-89b, T-89c y T-98b).
-- [ ] Pasa `cd frontend && ng test --watch=false`.
-- [ ] Cada regla de esta rama tiene su test con el nombre de la matriz del plan (C9).
-- [ ] No hay nada fuera de la lista «Entra en esta rama» (C3).
-- [ ] La rama entra a `developer` por pull request (C15).
+- [x] Todas las tareas de `tasks.md` están tildadas (T-81 a T-98, con T-83b, T-89b, T-89c y T-98b).
+- [x] Pasa `cd frontend && ng test --watch=false`.
+- [x] Cada regla de esta rama tiene su test con el nombre de la matriz del plan (C9).
+- [x] No hay nada fuera de la lista «Entra en esta rama» (C3).
+- [x] La rama entra a `developer` por pull request (C15).

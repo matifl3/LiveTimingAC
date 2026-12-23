@@ -48,7 +48,7 @@ Las interfaces TypeScript `EstadoSala` y `AutoEstado` reproducen el contrato RC.
 ### Verificación manual
 
 - T-97: a 360 px de ancho se ven todos los datos y no hay scroll horizontal.
-- T-98: con backend, `correr_app.py` y `ng serve` con proxy, DevTools cuenta unos 2 mensajes STOMP por segundo. Se prueba en Chrome, Edge y Firefox.
+- T-98: con backend, `correr_app.py` y `ng serve` con proxy, DevTools cuenta unos 2 mensajes STOMP por segundo. Se prueba en Chrome y Edge; Firefox y Safari no se verifican.
 
 ## Orden de trabajo
 

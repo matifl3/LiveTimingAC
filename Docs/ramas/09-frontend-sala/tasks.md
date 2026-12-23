@@ -48,7 +48,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RC, RNF-9. *Hecho cuando:* un test con `<b>x</b>` como piloto muestra esas letras tal cual y no negrita.
 - [x] **T-97** Diseño que se adapta al celular: dos líneas por auto en menos de 600 px y nombres cortados con `…`.
   *Cubre:* RF-9. *Hecho cuando:* en DevTools a 360 px, con nombres de 64 caracteres, se ven todos los datos y no hay scroll horizontal.
-- [ ] **T-98** Prueba manual de punta a punta con el proxy de desarrollo.
-  *Cubre:* RF-1 a RF-9. *Hecho cuando:* con backend (`livetiming.origen-publico=http://localhost:4200`), `correr_app.py` y `ng serve` con `proxy.conf.json`, la URL `/s/` más los primeros 16 caracteres de la clave muestra 20 autos, DevTools cuenta unos 2 mensajes STOMP por segundo y al cortar el simulador pasa a «sin datos». Se prueba en Chrome, Edge y Firefox.
+- [x] **T-98** Prueba manual de punta a punta con el proxy de desarrollo.
+  *Cubre:* RF-1 a RF-9. *Hecho cuando:* con backend (`livetiming.origen-publico=http://localhost:4200`), `correr_app.py` y `ng serve` con `proxy.conf.json`, la URL `/s/` más los primeros 16 caracteres de la clave muestra 20 autos, DevTools cuenta unos 2 mensajes STOMP por segundo y al cortar el simulador pasa a «sin datos». Se prueba en Chrome y Edge; Firefox y Safari quedan sin verificar.
 - [x] **T-98b** Sumar `ng test --watch=false` a la CI.
   *Cubre:* C12. *Hecho cuando:* el PR de la rama muestra el job del frontend en verde.
