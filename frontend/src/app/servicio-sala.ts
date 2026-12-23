@@ -5,7 +5,7 @@ import { Subscription, timeout } from 'rxjs';
 
 import { RespuestaSala } from './estado-sala';
 
-export type Problema = 'link_invalido' | 'sin_conexion';
+export type Problema = 'link_invalido' | 'sin_conexion' | 'sala_llena';
 
 type ClienteStomp = Pick<Client, 'activate' | 'deactivate' | 'subscribe'>;
 
@@ -19,6 +19,8 @@ const ESPERA_MAXIMA_MS = 10_000;
 const LATIDO_MS = 10_000;
 /** Con la sala abierta, cada cuánto se vuelve a pedir la foto por REST. */
 const REFRESCO_MS = 10_000;
+/** El servidor no confirma la suscripción: sin `ERROR` en este tiempo, se da por aceptada. */
+const ACEPTACION_MS = 2_000;
 
 /** Cómo se crea el cliente STOMP; los tests ponen un doble. */
 export const CREAR_CLIENTE = new InjectionToken<(config: StompConfig) => ClienteStomp>(
@@ -39,6 +41,7 @@ export class ServicioSala {
   private cliente?: ClienteStomp;
   private reintento?: ReturnType<typeof setTimeout>;
   private refresco?: ReturnType<typeof setInterval>;
+  private aceptacion?: ReturnType<typeof setTimeout>;
   /** Fotos recibidas por STOMP, para saber si una respuesta REST llegó tarde. */
   private porStomp = 0;
   /** Desde cuándo se está sin sala o sin conexión; null si no es el caso. */
@@ -82,7 +85,7 @@ export class ServicioSala {
           if (this.porStomp !== antes) {
             return;
           }
-          if (this.cliente) {
+          if (this.cliente && this.problema() === 'sin_conexion') {
             this.problema.set(null);
           }
           this.recibir(foto);
@@ -107,6 +110,14 @@ export class ServicioSala {
       heartbeatStrategy: TickerStrategy.Worker,
       // Con la red caída, cerrar el socket puede tardar mucho: se lo abandona y se avisa ya.
       discardWebsocketOnCommFailure: true,
+      // El rechazo llega como trama ERROR y después el servidor cierra la conexión.
+      onStompError: (trama) => {
+        if (this.cliente === cliente && trama.headers['message'] === 'sala_llena') {
+          this.desconectar();
+          this.problema.set('sala_llena');
+          this.programarReintento();
+        }
+      },
       onWebSocketClose: () => {
         if (this.cliente === cliente) {
           this.desconectar();
@@ -115,11 +126,15 @@ export class ServicioSala {
         }
       },
       onConnect: () => {
-        this.desde = null;
-        this.problema.set(null);
+        if (this.problema() === 'sala_llena') {
+          this.aceptacion = setTimeout(() => this.aceptar(), ACEPTACION_MS);
+        } else {
+          this.aceptar();
+        }
         cliente.subscribe(`/topic/sala/${this.codigo}`, (mensaje) => {
           if (this.cliente === cliente) {
             this.porStomp++;
+            this.aceptar();
             this.recibir(JSON.parse(mensaje.body));
           }
         });
@@ -128,6 +143,11 @@ export class ServicioSala {
     this.cliente = cliente;
     cliente.activate();
     this.refresco = setInterval(() => this.pedir(), REFRESCO_MS);
+  }
+
+  private aceptar(): void {
+    this.desde = null;
+    this.problema.set(null);
   }
 
   private recibir(foto: RespuestaSala): void {
@@ -142,7 +162,8 @@ export class ServicioSala {
   private programarReintento(): void {
     clearTimeout(this.reintento);
     this.desde ??= Date.now();
-    const espera = Date.now() - this.desde < UN_MINUTO_MS ? RAPIDO_MS : LENTO_MS;
+    const rapido = this.problema() !== 'sala_llena' && Date.now() - this.desde < UN_MINUTO_MS;
+    const espera = rapido ? RAPIDO_MS : LENTO_MS;
     this.reintento = setTimeout(() => this.pedir(), espera);
   }
 
@@ -150,6 +171,7 @@ export class ServicioSala {
     const cliente = this.cliente;
     this.cliente = undefined;
     clearInterval(this.refresco);
+    clearTimeout(this.aceptacion);
     void cliente?.deactivate();
   }
 

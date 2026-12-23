@@ -330,4 +330,76 @@ describe('servicio-sala: foto inicial', () => {
       expect(servicio.problema()).toBeNull();
     });
   });
+
+  describe('sala llena', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      rest.expectOne(URL);
+      servicio.abrir(CODIGO);
+    });
+    afterEach(() => vi.useRealTimers());
+
+    /** El pedido REST, la conexión y, si se pide, el rechazo del servidor. */
+    const intentar = (rechazar: boolean) => {
+      rest.expectOne(URL).flush(SALA);
+      const cliente = stomp.clientes.at(-1)!;
+      cliente.conectar();
+      if (rechazar) {
+        cliente.rechazar('sala_llena');
+        cliente.cortar();
+      }
+      return cliente;
+    };
+
+    it('muestraSalaLlenaYReintenta', () => {
+      const primero = intentar(true);
+
+      expect(servicio.problema()).toBe('sala_llena');
+      expect(primero.activo).toBe(false);
+      vi.advanceTimersByTime(9999);
+      rest.expectNone(URL);
+      vi.advanceTimersByTime(1);
+      intentar(true);
+      expect(servicio.problema()).toBe('sala_llena');
+
+      vi.advanceTimersByTime(10_000);
+      intentar(false);
+      vi.advanceTimersByTime(1999);
+      expect(servicio.problema()).toBe('sala_llena');
+      vi.advanceTimersByTime(1);
+
+      expect(servicio.problema()).toBeNull();
+    });
+
+    it('el reintento se da por aceptado apenas llega una foto', () => {
+      intentar(true);
+      vi.advanceTimersByTime(10_000);
+
+      intentar(false).mandar(SALA);
+
+      expect(servicio.problema()).toBeNull();
+    });
+
+    it('reintenta cada 10 s aunque el pedido responda 429', () => {
+      intentar(true);
+      vi.advanceTimersByTime(10_000);
+
+      fallar(429);
+
+      expect(servicio.problema()).toBe('sala_llena');
+      vi.advanceTimersByTime(9999);
+      rest.expectNone(URL);
+      vi.advanceTimersByTime(1);
+      rest.expectOne(URL);
+    });
+
+    it('sale del estado si la sala pasa a inactiva', () => {
+      intentar(true);
+      vi.advanceTimersByTime(10_000);
+
+      rest.expectOne(URL).flush({ estado: 'inactiva' });
+
+      expect(servicio.problema()).toBeNull();
+    });
+  });
 });
