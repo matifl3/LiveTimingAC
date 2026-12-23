@@ -66,6 +66,37 @@ class FotoTest {
 		assertThat(estado()).isEqualTo(EstadoSala.Estado.FINALIZADA);
 	}
 
+	// ---------- T-64 ----------
+
+	@Test
+	void paqueteAceptadoVuelveAActivaSinReiniciar() {
+		sesion("Ana", "Beto");
+		timing(1000, auto(0, 3, 0.5, 0, 90_000));
+		avanzar(10_000);
+		assertThat(estado()).isEqualTo(EstadoSala.Estado.SIN_DATOS);
+
+		timing(11_000, auto(0, 3, 0.6, 0, 90_000));
+
+		assertThat(estado()).isEqualTo(EstadoSala.Estado.ACTIVA);
+		assertThat(sala().indices()).containsExactly(0, 1);
+		assertThat(sala().auto(0).historial().vueltasContadas()).isEqualTo(3);
+	}
+
+	@Test
+	void salaFinalizadaConservaSuCodigo() {
+		sesion("Ana");
+		Sala original = sala();
+		avanzar(300_000);
+		assertThat(estado()).isEqualTo(EstadoSala.Estado.FINALIZADA);
+
+		String otraClave = CODIGO + "0000000000000000";
+		aplicar(new PaqueteSesion(otraClave, "bbbbbbbb", 1, null, null, "monza", "gp", 2, "",
+				List.of(new AutoSesion(0, "Otro", "tcr", ""))));
+
+		assertThat(registro.porCodigo(CODIGO)).containsSame(original);
+		assertThat(contadores.valor(ContadoresDiagnostico.CODIGO_DUPLICADO)).isEqualTo(1);
+	}
+
 	// ---------- ayudas ----------
 
 	private EstadoSala.Estado estado() {
