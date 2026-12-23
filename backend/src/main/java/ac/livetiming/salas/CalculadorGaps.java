@@ -1,6 +1,9 @@
 package ac.livetiming.salas;
 
-/** Cruces de mini-sectores (RB-14). Solo lo usa el hilo escritor (C5). */
+import java.util.ArrayList;
+import java.util.List;
+
+/** Cruces de mini-sectores, gap e intervalo (RB-14). Solo lo usa el hilo escritor (C5). */
 final class CalculadorGaps {
 
 	/** El spline llega con 4 decimales; en enteros, un borde exacto no se pierde por redondeo. */
@@ -10,7 +13,49 @@ final class CalculadorGaps {
 	/** Un avance mayor es un teletransporte o un hueco largo: no se interpola. */
 	private static final long AVANCE_MAXIMO = UNA_VUELTA / 10;
 
+	private static final int CARRERA = 2;
+
 	private CalculadorGaps() {
+	}
+
+	/**
+	 * Gap e intervalo de cada fila, en el mismo orden. El líder es la primera fila del clasificador y «el de
+	 * adelante», la anterior.
+	 */
+	static List<Gap> calcular(List<Fila> filas, int tipo) {
+		List<Gap> gaps = new ArrayList<>();
+		for (int n = 0; n < filas.size(); n++) {
+			Fila fila = filas.get(n);
+			if (tipo != CARRERA || n == 0 || fila.estado() == EstadoAuto.DESCONECTADO) {
+				gaps.add(new Gap(null, null));
+			} else {
+				gaps.add(new Gap(diferencia(fila.auto(), filas.get(0).auto()),
+						diferencia(fila.auto(), filas.get(n - 1).auto())));
+			}
+		}
+		return List.copyOf(gaps);
+	}
+
+	/**
+	 * Cuánto después que la referencia pasó el auto por el último borde que cruzó, en la misma vuelta. Null si
+	 * falta alguno de los dos cruces o si da negativo.
+	 */
+	private static Integer diferencia(Auto auto, Auto referencia) {
+		Long borde = auto.ultimoBorde();
+		if (borde == null) {
+			return null;
+		}
+		int k = (int) (borde % Auto.MINI_SECTORES);
+		Cruce propio = auto.cruces()[k];
+		Cruce suyo = referencia.cruces()[k];
+		if (suyo != null && suyo.vuelta() != propio.vuelta()) {
+			suyo = referencia.crucesAnteriores()[k];
+		}
+		if (suyo == null || suyo.vuelta() != propio.vuelta()) {
+			return null;
+		}
+		long ms = propio.instante() - suyo.instante();
+		return ms < 0 || ms > Integer.MAX_VALUE ? null : (int) ms;
 	}
 
 	/** Guarda cada borde que el auto avanzó desde la muestra anterior, interpolado con el {@code ts}. */

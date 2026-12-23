@@ -12,7 +12,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RB-14. *Hecho cuando:* `interpolaConElTsDeLaApp` pasa.
 - [x] **T-57** No registrar cruces en retrocesos, saltos de más de 0,1 de vuelta, muestras sin dato ni bajas aisladas.
   *Cubre:* RB-14. *Hecho cuando:* `retrocesoDelSplineNoRegistraCruces`, `saltoDeMasDeUnDecimoNoRegistraCruces` y `muestraSinDatoOBajaAisladaNoRegistraCruces` pasan.
-- [ ] **T-58** Calcular el gap al líder y el intervalo en carrera según el orden del clasificador.
+- [x] **T-58** Calcular el gap al líder y el intervalo en carrera según el orden del clasificador.
   *Cubre:* RF-3, RB-14. *Hecho cuando:* `gapEnCarreraPorMiniSectores`, `intervaloContraLaFilaAnterior`, `desconectadoYResultadoNegativoSinDato` y `borrarLosCrucesDejaElGapSinDato` pasan.
 - [ ] **T-59** Doblados: `+N vueltas` según `vueltas + spline`.
   *Cubre:* RF-3, RB-14. *Hecho cuando:* `doblado` pasa para 1 y 2 vueltas.

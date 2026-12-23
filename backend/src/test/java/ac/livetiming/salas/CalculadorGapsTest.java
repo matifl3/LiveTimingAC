@@ -3,6 +3,8 @@ package ac.livetiming.salas;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
@@ -10,6 +12,8 @@ import ac.livetiming.recepcion.AutoTiming;
 
 /** Cruces y gaps (RB-14), a través del auto que recibe cada paquete. */
 class CalculadorGapsTest {
+
+	private static final int CARRERA = 2;
 
 	private final Auto auto = new Auto(0);
 
@@ -125,7 +129,82 @@ class CalculadorGapsTest {
 		assertThat(auto.cruces()[2]).isEqualTo(new Cruce(0, 2200));
 	}
 
+	// ---------- T-58 ----------
+
+	@Test
+	void gapEnCarreraPorMiniSectores() {
+		Auto lider = new Auto(0);
+		Auto segundo = new Auto(1);
+		recorrer(lider, 20, 0);
+		recorrer(segundo, 4, 500);
+
+		assertThat(gaps(lider, segundo)).containsExactly(new Gap(null, null), new Gap(500, 500));
+
+		// Un líder que ya pasó otra vez por ese punto: se compara la misma vuelta.
+		Auto puntero = new Auto(2);
+		recorrer(puntero, 24, 0);
+		timing(segundo, 1, 0.2049, 3549);
+		assertThat(gaps(puntero, segundo).get(1).gapLider()).isEqualTo(500);
+	}
+
+	@Test
+	void intervaloContraLaFilaAnterior() {
+		Auto lider = new Auto(0);
+		Auto segundo = new Auto(1);
+		Auto tercero = new Auto(2);
+		recorrer(lider, 10, 0);
+		recorrer(segundo, 8, 500);
+		recorrer(tercero, 6, 800);
+
+		assertThat(gaps(lider, segundo, tercero)).containsExactly(new Gap(null, null), new Gap(500, 500),
+				new Gap(800, 300));
+	}
+
+	@Test
+	void desconectadoYResultadoNegativoSinDato() {
+		Auto lider = new Auto(0);
+		Auto segundo = new Auto(1);
+		recorrer(lider, 8, 0);
+		recorrer(segundo, 8, 500);
+
+		assertThat(gaps(segundo, lider).get(1)).as("el orden contradice a los cruces").isEqualTo(new Gap(null, null));
+		List<Fila> filas = List.of(new Fila(lider, 1, "a", EstadoAuto.EN_PISTA),
+				new Fila(segundo, 2, "b", EstadoAuto.DESCONECTADO));
+		assertThat(CalculadorGaps.calcular(filas, CARRERA).get(1)).isEqualTo(new Gap(null, null));
+	}
+
+	@Test
+	void borrarLosCrucesDejaElGapSinDato() {
+		Auto lider = new Auto(0);
+		Auto segundo = new Auto(1);
+		Auto tercero = new Auto(2);
+		recorrer(lider, 10, 0);
+		recorrer(segundo, 8, 500);
+		recorrer(tercero, 6, 800);
+
+		segundo.borrarCruces();
+
+		assertThat(gaps(lider, segundo, tercero)).containsExactly(new Gap(null, null), new Gap(null, null),
+				new Gap(800, null));
+	}
+
 	// ---------- ayudas ----------
+
+	/** Desde el inicio de la vuelta 1, de a 0,05 de vuelta cada 500 ms, arrancando {@code atraso} ms tarde. */
+	private static void recorrer(Auto auto, int pasos, long atraso) {
+		for (int paso = 0; paso <= pasos; paso++) {
+			int diezmilesimas = 10_000 + paso * 500;
+			timing(auto, diezmilesimas / 10_000, (diezmilesimas % 10_000) / 10_000.0, 1000 + atraso + paso * 500L);
+		}
+	}
+
+	private static List<Gap> gaps(Auto... enOrden) {
+		List<Fila> filas = new ArrayList<>();
+		for (Auto a : enOrden) {
+			filas.add(new Fila(a, filas.size() + 1, "p" + a.i(), EstadoAuto.EN_PISTA));
+		}
+		return CalculadorGaps.calcular(filas, CARRERA);
+	}
 
 	private static void timing(Auto auto, Integer vueltas, Double spline, long ts) {
 		auto.actualizar(new AutoTiming(auto.i(), 1, 1, vueltas, spline, 0.0, 0.0, 100.0, 1000, 0, 0, false, true), ts,
