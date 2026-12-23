@@ -1,0 +1,122 @@
+:host {
+  display: block;
+  padding: 0.5rem;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+/* Se atenúa con gris (4,9:1) y no con opacidad, que dejaría las marcas por debajo de 4,5:1. */
+.atenuada {
+  color: #707070;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.25rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+.posicion,
+.vueltas,
+.ultima,
+.mejor,
+.gap,
+.intervalo {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Gris con contraste 7:1 sobre blanco. */
+.viejo {
+  color: #595959;
+  font-style: italic;
+}
+
+.desconectado {
+  color: #707070;
+}
+
+/* Los nombres largos se cortan con «…». */
+.piloto,
+.auto {
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Celular: cada auto ocupa dos líneas, y el encabezado usa la misma disposición (RF-9). */
+@media (max-width: 599px) {
+  table,
+  thead,
+  tbody {
+    display: block;
+  }
+
+  tr {
+    display: grid;
+    grid-template-columns: 1.4rem minmax(0, 1fr) 5.1rem 4.7rem 4.4rem;
+    grid-template-areas:
+      'posicion piloto ultima  mejor   gap'
+      'posicion auto   estado  vueltas intervalo';
+    column-gap: 0.25rem;
+    padding: 0.25rem 0;
+    border-bottom: 1px solid #ddd;
+    font-size: 0.8rem;
+  }
+
+  th,
+  td {
+    min-width: 0;
+    max-width: none;
+    padding: 0;
+    border: 0;
+  }
+
+  tr > :nth-child(1) { grid-area: posicion; }
+  tr > :nth-child(2) { grid-area: piloto; }
+  tr > :nth-child(3) { grid-area: auto; }
+  tr > :nth-child(4) { grid-area: vueltas; }
+  tr > :nth-child(5) { grid-area: ultima; }
+  tr > :nth-child(6) { grid-area: mejor; }
+  tr > :nth-child(7) { grid-area: gap; }
+  tr > :nth-child(8) { grid-area: intervalo; }
+  tr > :nth-child(9) { grid-area: estado; }
+
+  th:nth-child(2),
+  th:nth-child(3) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* Entre el celular y el escritorio: entran las nueve columnas si los nombres se cortan antes. */
+@media (min-width: 600px) and (max-width: 999px) {
+  th,
+  td {
+    padding: 0.25rem 0.2rem;
+    font-size: 0.85rem;
+  }
+
+  .piloto,
+  .auto {
+    max-width: 9vw;
+  }
+}

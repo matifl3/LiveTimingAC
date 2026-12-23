@@ -217,6 +217,28 @@ La página usa REST para la foto inicial y para reintentar mientras la sala no e
 - El nombre del piloto y del auto se muestran siempre como texto, nunca como HTML.
 - `EstadoSala` no incluye la clave de la sala, el PIN ni la IP del emisor.
 
+**Comportamiento de la página**
+
+- **Ruta.** La página de una sala es `/s/{código}`, con 16 caracteres `0-9a-f` en minúscula. Cualquier otra URL, incluida la raíz, y un 400 del REST muestran «link inválido», sin más pedidos.
+- **Arranque.** Primero pide REST. Se suscribe por STOMP solo si la sala existe. Si pasa a `inactiva`, cierra la conexión (libera su lugar) y vuelve a consultar por REST.
+- **Reintentos.** Con la sala inactiva o la conexión caída reintenta cada 3 s y, pasado un minuto, cada 10 s, sin rendirse. El minuto arranca al entrar en ese estado y se reinicia al salir.
+- **Refresco.** Con la sala abierta, además de STOMP, pide REST cada 10 s, porque suscribirse no envía la foto. Descarta una respuesta REST si llegó un mensaje STOMP después de hacer el pedido.
+- **Sin conexión.** Ante un corte, un error 5xx o falta de red muestra «sin conexión, reintentando». Si ya había tabla, la conserva atenuada.
+- **429.** Conserva lo que muestra y reintenta a su ritmo normal. Si es la primera carga, muestra «cargando». Varias pestañas detrás de la misma IP comparten el cupo.
+- **Heartbeats y segundo plano.** Los heartbeats de 10 s salen de un Web Worker, para que una pestaña oculta no los frene. Al volver a la pestaña, pide REST y reconecta si hace falta.
+- **Sala llena.** Apaga la reconexión automática, muestra «sala llena» sin tabla y reintenta cada 10 s sin sacar el mensaje. El servidor no confirma la suscripción: se da por aceptada si llega una foto o pasan 2 s sin `ERROR`. Tras un corte, la propia página puede verlo hasta 40 s, y se acepta.
+
+**Pantalla**
+
+- **Celular.** En menos de 600 px cada auto ocupa dos líneas, con todos los datos. A 360 px no hay scroll horizontal.
+- **Navegadores.** Se prueban a mano Chrome y Edge. Firefox y Safari quedan anotados como no verificados.
+- **Marcas.** Violeta con `◆` y verde con `▲`, con contraste mínimo de 4,5:1.
+- **Dato viejo.** En una sala `activa`, la fila `viejo` va en gris y cursiva. En `sin_datos` y `finalizada` no se marca fila por fila.
+- **Textos.** Tipo: «Práctica», «Qualy», «Carrera» y `—` para -1. Autos: «En pista», «Boxes» y «Desconectado». `pista` `null` o vacía es `—`; un `layout` vacío se omite. Con la sala abierta y `autos` vacío: «sin pilotos todavía».
+- **Sin datos.** «sin datos hace N s», con N en segundos enteros hacia abajo, siempre en segundos. `finalizada` no muestra N.
+- **Formatos.** Gaps con un decimal y siempre en segundos (`+83.4`); 0 ms es `+0.0`. «+1 vuelta» o «+N vueltas» va en la columna Gap. El gap del líder es `—`. Los minutos de un tiempo crecen (`12:03.456`). `vueltas` `null` es `—`.
+- **Nombres.** Los largos se cortan con `…`. El nombre del auto se muestra tal como llega.
+
 ## Entrada por la ruta principal
 
 Quien abre la ruta principal sin código es llevado a su sala si el sistema puede reconocerlo; si no, ve una pantalla de inicio. Es una función de V2, no del MVP.
