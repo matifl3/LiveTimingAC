@@ -17,7 +17,7 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 
 ## Pendientes
 
-- [ ] **Siguiente paso:** implementar la rama 09 (`/sdd-implements 09-frontend-sala T-87`).
+- [ ] **Siguiente paso:** probar la sala en Firefox para cerrar T-98 (rama 09); después `/sdd-validate 09-frontend-sala` y sacar el PR #22 de borrador.
 - [ ] Code review de la rama 08: quedan los hallazgos menores sin arreglar. Antes del despliegue (rama 11), medir el canal de salida del WebSocket (dos clientes con la red colgada podrían frenar a todos). Además: heartbeat 0 declarado por el cliente, `SUBSCRIBE` sin `id`, `@Scheduled` sin scheduler propio, borde del minuto en `LimitadorVentana` y tres tests flojos (`SalaLlenaStompTest` puede colgarse si falla, `EmisorAcksTest` del apagado y `ResumenDeContadoresTest` intermitente).
 - [ ] Rama 11: con más de una IPv4 en el VPS, el ack puede salir por otra IP y la app muestra «Sin conexion» (code review de la 07).
 - [ ] Rama 05, salto de 201 vueltas o más: con la última pendiente queda una vuelta vieja y falta la `numero - 200` (solo con datos absurdos).
@@ -114,3 +114,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Rama 09, T-96** (2026-12-23). Test de que un nombre con HTML se muestra tal cual; comprobado que falla con `innerHTML`. `ng test --watch=false`: 91 tests en verde.
 - **Rama 09, T-97** (2026-12-23). En menos de 600 px cada auto ocupa dos líneas. Medido en Chrome a 360 px con nombres de 64 caracteres: sin scroll horizontal. `ng test --watch=false`: 91 tests en verde.
 - **Rama 09, T-98** (2026-12-23). `proxy.conf.json` y prueba de punta a punta en Chrome y Edge sin errores: 20 filas, unos 2 mensajes STOMP por segundo, «sin datos» al cortar el simulador, «sin conexión» y reconexión al reiniciar el backend, y «sala llena» contra el servidor real. **Sin tildar: falta probar en Firefox, que no está instalado.** La prueba mostró que las celdas marcadas perdían el tiempo y que entre 600 y 999 px había scroll horizontal; los dos quedaron arreglados.
+- **Rama 09, T-98b** (2026-12-23). Job `frontend` en la CI, verde en el PR #22 (borrador). El job del backend falló una vez al bajar Maven y pasó al relanzarlo. Con esto queda solo T-98.
