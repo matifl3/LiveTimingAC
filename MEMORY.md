@@ -17,7 +17,7 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 
 ## Pendientes
 
-- [ ] **Siguiente paso:** implementar la rama 10, sigue T-101 (`/sdd-implements 10-app-python-mejoras T-101`).
+- [ ] **Siguiente paso:** implementar la rama 10, sigue T-102 (`/sdd-implements 10-app-python-mejoras T-102`).
 - [ ] T-113, sin rama asignada: que `tests/listener.py` devuelva un código distinto de 0 si recibió paquetes inválidos (C12).
 - [ ] RB-18: que una conexión muerta libere su lugar en 40 s como máximo no tiene test (el broker usa la hora real, C11). Se midió a mano en la rama 08.
 - [ ] Frontend sin verificar en Firefox ni en Safari (decisión del usuario al cerrar la rama 09). Probarlo antes del despliegue si aparece un equipo.
@@ -125,3 +125,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Rama 10, T-99** (2026-12-23). Código del link de 16 caracteres, ventana de 460 px con el link solo en su línea y `link_base` sin `/` final. Primer test de la app: `AppPython/tests/test_link.py` (`python -m unittest discover -s tests`, los métodos llevan el prefijo `test_`). 4 tests en verde. El ancho real de la ventana se confirma en AC (T-104).
 - **Rama 10, T-99b** (2026-12-23). La clave de sala que no tiene 32 caracteres `0-9a-f` en minúscula se regenera y se avisa en el log (sin escribir la clave). `config.ini` se lee con `utf-8-sig`, así un BOM no esconde la primera línea. 8 tests de la app en verde.
 - **Rama 10, T-100** (2026-12-23). La clave vive en `%APPDATA%\LiveTiming\sala.txt` y se migra desde `config.ini`. `correr_app.py` usa un `sala.txt` en la carpeta temporal (`--archivo-sala`) y ya no toca `config.ini`: después de correrlo solo hay que borrar `link.txt`. Los tests pasan `archivo_sala` por `overrides` para no tocar el `%APPDATA%` real. Si la migración no se puede escribir, se sigue con la clave de `config.ini` y la ventana avisa «link temporal». 17 tests de la app en verde.
+- **Rama 10, T-101** (2026-12-23). La app solo acepta acks de la IP y el puerto de destino, con `t` `ack` y un `seq` enviado y mayor que el último aceptado; el resto se cuenta (`acks_descartados`) y se loguea el primero y cada 500. 25 tests de la app en verde y Conectado contra `listener.py`. Falta confirmar en AC que `json` se importa (T-104).

@@ -14,7 +14,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* AP-6. *Hecho cuando:* pasan los tests de AP-6 y el log avisa cuando se regenera.
 - [x] **T-100** AP-2: clave en `%APPDATA%\LiveTiming\sala.txt`, migración desde `config.ini` y aviso «link temporal». `correr_app.py` usa un archivo temporal salvo que se le pida otro.
   *Cubre:* RF-2, AP-2. *Hecho cuando:* pasan los tests de AP-2 y, tras correr `correr_app.py`, ni `config.ini` ni el `%APPDATA%` real cambiaron.
-- [ ] **T-101** AP-3: validar los acks y contar los descartados.
+- [x] **T-101** AP-3: validar los acks y contar los descartados.
   *Cubre:* AP-3. *Hecho cuando:* pasan los tests de AP-3 y, contra `listener.py`, la app sigue mostrando Conectado.
 - [ ] **T-102** AP-1: reintentar abrir el socket dentro del tick, con tope y causa en la ventana.
   *Cubre:* AP-1, C14. *Hecho cuando:* pasan los tests de AP-1: con un resolutor falso que falla y después responde, la app reintenta en los tiempos fijados y pasa a enviar.

@@ -4,12 +4,18 @@
 No importa `ac`: se puede probar fuera del juego. El socket se importa recien en
 abrir(), asi un fallo de stdlib64 no impide que la app cargue.
 """
+import collections
+import errno
 import time
 
 try:
     _reloj = time.monotonic
 except AttributeError:
     _reloj = time.time
+
+
+MAX_ACK = 2048           # bytes; un datagrama mas grande no es un ack
+_DEMASIADO_GRANDE = 10040  # WSAEMSGSIZE: en Windows recvfrom falla en vez de truncar
 
 
 # ---------------------------------------------------------------- JSON compacto
@@ -96,7 +102,10 @@ class Emisor(object):
         self.max_tam = 0
         self.acks = 0
         self.ultimo_ack = None    # reloj monotono
-        self.ultimo_ack_seq = None
+        self.ultimo_ack_seq = 0
+        self.acks_descartados = 0
+        # seq de los ultimos datagramas que salieron y todavia no se confirmaron (mas de un minuto).
+        self._sin_confirmar = collections.deque(maxlen=1000)
 
     # -------------------------------------------------- socket
 
@@ -154,6 +163,7 @@ class Emisor(object):
         try:
             self.sock.sendto(data, self.destino)
             self.enviados += 1
+            self._sin_confirmar.append(paquete['seq'])
             self.bytes_enviados += len(data)
             return True
         except BlockingIOError:
@@ -215,43 +225,58 @@ class Emisor(object):
     # -------------------------------------------------- acks
 
     def leer_acks(self, maximo=64):
-        """Vacia el buffer de entrada sin bloquear. Cualquier datagrama con "t":"ack" cuenta."""
+        """Vacia el buffer de entrada sin bloquear y devuelve cuantos acks validos habia."""
         if self.sock is None:
             return 0
         n = 0
         for _ in range(maximo):
             try:
-                data, _origen = self.sock.recvfrom(2048)
+                # Un byte de mas: fuera de Windows recvfrom trunca sin avisar.
+                data, origen = self.sock.recvfrom(MAX_ACK + 1)
             except ConnectionResetError:
                 # Windows: ICMP "puerto inalcanzable" de un envio anterior. Seguimos.
                 continue
+            except OSError as e:
+                if _DEMASIADO_GRANDE in (e.errno, getattr(e, 'winerror', None)) or e.errno == errno.EMSGSIZE:
+                    self._descartar_ack('datagrama demasiado grande')
+                    continue
+                break  # BlockingIOError (no hay mas datos) u otro error: cortar sin bloquear.
             except Exception:
-                # BlockingIOError (no hay mas datos) u otro error: cortar sin bloquear.
                 break
-            if b'"ack"' in data:
-                n += 1
-                self.acks += 1
-                self.ultimo_ack = _reloj()
-                self.ultimo_ack_seq = _seq_de(data)
+            motivo = self._revisar_ack(data, origen)
+            if motivo:
+                self._descartar_ack(motivo)
+                continue
+            n += 1
+            self.acks += 1
+            self.ultimo_ack = _reloj()
         return n
+
+    def _revisar_ack(self, data, origen):
+        """None si es un ack del backend para un seq nuestro; si no, el motivo del descarte."""
+        if origen[0] != self.destino[0].decode('ascii') or origen[1] != self.destino[1]:
+            return 'llego de {0}:{1}'.format(origen[0], origen[1])
+        if len(data) > MAX_ACK:
+            return 'datagrama demasiado grande'
+        try:
+            import json
+            ack = json.loads(data.decode('utf-8'))
+            tipo, seq = ack['t'], ack['seq']
+        except Exception as e:
+            return 'no es un ack en JSON ({0!r})'.format(e)[:200]
+        if tipo != 'ack' or type(seq) is not int:
+            return 't no es "ack" o seq no es entero'
+        if seq <= self.ultimo_ack_seq or seq not in self._sin_confirmar:
+            return 'seq no enviado o ya confirmado'
+        self.ultimo_ack_seq = seq
+        return None
+
+    def _descartar_ack(self, motivo):
+        self.acks_descartados += 1
+        if self.acks_descartados == 1 or self.acks_descartados % 500 == 0:
+            self.log('Ack descartado (vez {0}): {1}'.format(self.acks_descartados, motivo))
 
     def segundos_sin_ack(self):
         if self.ultimo_ack is None:
             return None
         return _reloj() - self.ultimo_ack
-
-
-def _seq_de(data):
-    """Extrae "seq":N de un ack sin depender del modulo json."""
-    try:
-        txt = data.decode('ascii', 'replace')
-        k = txt.find('"seq"')
-        if k < 0:
-            return None
-        k = txt.find(':', k) + 1
-        fin = k
-        while fin < len(txt) and (txt[fin].isdigit() or txt[fin] in ' -'):
-            fin += 1
-        return int(txt[k:fin].strip())
-    except Exception:
-        return None
