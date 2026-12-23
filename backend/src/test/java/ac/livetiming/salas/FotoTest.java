@@ -140,6 +140,24 @@ class FotoTest {
 		assertThat(foto().sinDatosMs()).isEqualTo(4200L);
 	}
 
+	// ---------- T-65b ----------
+
+	@Test
+	void laFotoDeCarreraLlevaLosGaps() {
+		sesion("Ana", "Beto", "Ciro");
+		// Desde el inicio de la vuelta 1, de a 0,05 cada 500 ms: Beto va 500 ms atrás y Ciro, sin vuelta completa.
+		for (int paso = 0; paso <= 8; paso++) {
+			timing(paso * 500, auto(0, 1, paso * 0.05, 0, 0));
+			timing(paso * 500 + 500, auto(1, 1, paso * 0.05, 0, 0));
+		}
+		timing(5000, auto(2, 0, 0.1, 0, 0));
+
+		assertThat(foto().autos())
+				.extracting(AutoEstado::piloto, AutoEstado::gapLider, AutoEstado::intervalo, AutoEstado::vueltasDoblado)
+				.containsExactly(tuple("Ana", null, null, null), tuple("Beto", 500, 500, null),
+						tuple("Ciro", null, null, null));
+	}
+
 	// ---------- ayudas ----------
 
 	private EstadoSala.Estado estado() {

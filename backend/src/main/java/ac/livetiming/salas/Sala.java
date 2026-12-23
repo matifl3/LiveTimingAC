@@ -2,6 +2,7 @@ package ac.livetiming.salas;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
@@ -127,19 +128,25 @@ public class Sala {
 	EstadoSala foto(Instant ahora) {
 		EstadoSala.Estado estado = estado(ahora);
 		Long sinDatosMs = estado == EstadoSala.Estado.ACTIVA ? null : silencio(ahora).toMillis();
-		List<AutoEstado> autos = Clasificador.clasificar(this).stream().map(fila -> enLaFoto(fila, ahora)).toList();
+		List<Fila> filas = Clasificador.clasificar(this);
+		List<Gap> gaps = CalculadorGaps.calcular(filas, tipoConfirmado());
+		List<AutoEstado> autos = new ArrayList<>();
+		for (int n = 0; n < filas.size(); n++) {
+			autos.add(enLaFoto(filas.get(n), gaps.get(n), ahora));
+		}
 		return new EstadoSala(codigo, estado, sinDatosMs, referenciaPista, referenciaLayout, tipoConfirmado(), autos);
 	}
 
 	/** Las vueltas y los tiempos son los del juego; un tiempo 0 es «sin tiempo». */
-	private static AutoEstado enLaFoto(Fila fila, Instant ahora) {
+	private static AutoEstado enLaFoto(Fila fila, Gap gap, Instant ahora) {
 		Auto auto = fila.auto();
 		AutoTiming datos = auto.ultimoTiming();
 		boolean viejo = auto.actualizadoEn() == null
 				|| Duration.between(auto.actualizadoEn(), ahora).compareTo(DATO_VIEJO) > 0;
 		return new AutoEstado(auto.i(), fila.posicion(), fila.piloto(), auto.auto(),
 				datos == null ? null : datos.vueltas(), datos == null ? null : tiempo(datos.ultima()),
-				datos == null ? null : tiempo(datos.mejor()), null, null, null, fila.estado(), viejo, false, false);
+				datos == null ? null : tiempo(datos.mejor()), gap.gapLider(), gap.intervalo(), gap.vueltasDoblado(),
+				fila.estado(), viejo, false, false);
 	}
 
 	private static Integer tiempo(Integer ms) {
