@@ -198,6 +198,16 @@ class FotoTest {
 						tuple("Dani", false, false));
 	}
 
+	@Test
+	void mejorGlobalIncluyeAlDesconectado() {
+		sesion("Ana", "Beto");
+		timing(1000, auto(0, 3, 0.5, 0, 90_000),
+				new AutoTiming(1, 2, 2, 3, 0.4, 0.0, 0.0, 0.0, 1000, 0, 89_000, false, false));
+
+		assertThat(foto().autos()).extracting(AutoEstado::piloto, AutoEstado::estado, AutoEstado::mejorGlobal)
+				.containsExactly(tuple("Ana", EstadoAuto.EN_PISTA, false), tuple("Beto", EstadoAuto.DESCONECTADO, true));
+	}
+
 	// ---------- ayudas ----------
 
 	private EstadoSala.Estado estado() {
