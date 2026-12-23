@@ -43,6 +43,7 @@ public class ProcesadorPaquetes implements SmartLifecycle {
 		this(contadores, evento -> switch (evento) {
 			case PaqueteRecibido recibido -> registro.aplicar(recibido);
 			case Tick tick -> {
+				contadores.resumirSiCorresponde(registro.ahora());
 				registro.borrarVencidas();
 				publicador.publicar(registro.fotos());
 				yield false;
@@ -96,6 +97,7 @@ public class ProcesadorPaquetes implements SmartLifecycle {
 			}
 			return aceptado;
 		} catch (RuntimeException e) {
+			contadores.incrementar(ContadoresDiagnostico.ERRORES_ESCRITOR);
 			LOG.warn("Error al procesar un evento: {}", e.toString());
 			return false;
 		}

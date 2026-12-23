@@ -79,6 +79,18 @@ class ProcesadorPaquetesTest {
 	}
 
 	@Test
+	void cuentaLosErroresDelHiloEscritor() {
+		ProcesadorPaquetes procesador = new ProcesadorPaquetes(contadores, evento -> {
+			throw new IllegalStateException("falla de prueba");
+		});
+
+		procesador.procesar(new Tick());
+		procesador.procesar(timing(1));
+
+		assertThat(contadores.valor(ContadoresDiagnostico.ERRORES_ESCRITOR)).isEqualTo(2);
+	}
+
+	@Test
 	void unErrorEnUnEventoNoCortaElHilo() throws Exception {
 		CountDownLatch segundo = new CountDownLatch(1);
 		ProcesadorPaquetes procesador = new ProcesadorPaquetes(contadores, evento -> {

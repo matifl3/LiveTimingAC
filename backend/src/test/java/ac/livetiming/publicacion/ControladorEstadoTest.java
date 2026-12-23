@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,9 +26,12 @@ class ControladorEstadoTest {
 
 	private final JsonMapper json = JsonMapper.builder().build();
 	private final List<Object> porStomp = new ArrayList<>();
+	private final RelojFalso reloj = new RelojFalso(Instant.parse("2026-01-01T00:00:00Z"));
+	private final ContadoresDiagnostico contadores = new ContadoresDiagnostico();
 	private final PublicadorEstado publicador = new PublicadorEstado((codigo, mensaje) -> porStomp.add(mensaje),
-			new RelojFalso(Instant.parse("2026-01-01T00:00:00Z")), new ContadoresDiagnostico());
-	private final MockMvc web = MockMvcBuilders.standaloneSetup(new ControladorEstado(publicador)).build();
+			reloj, contadores);
+	private final MockMvc web = MockMvcBuilders
+			.standaloneSetup(new ControladorEstado(publicador, reloj, contadores)).build();
 
 	@Test
 	void restYStompEntreganLaMismaFoto() throws Exception {
@@ -57,7 +61,96 @@ class ControladorEstadoTest {
 		}
 	}
 
+	@Test
+	void limitaA60PedidosPorMinutoPorIp() throws Exception {
+		for (int k = 1; k <= 60; k++) {
+			assertThat(pedir(CODIGO).getStatus()).as("pedido %d", k).isEqualTo(200);
+		}
+
+		MockHttpServletResponse sobra = pedir(CODIGO);
+
+		assertThat(sobra.getStatus()).isEqualTo(429);
+		assertThat(sobra.getContentAsString()).isEmpty();
+		assertThat(sobra.getHeader("Retry-After")).isNull();
+		assertThat(contadores.valor(ContadoresDiagnostico.LIMITADOS_REST)).isEqualTo(1);
+		assertThat(pedir(CODIGO, "198.51.100.1").getStatus()).as("otra IP").isEqualTo(200);
+		reloj.avanzar(Duration.ofMinutes(1));
+		assertThat(pedir(CODIGO).getStatus()).as("minuto siguiente").isEqualTo(200);
+	}
+
+	@Test
+	void cuentaTambienLosPedidosInvalidos() throws Exception {
+		for (int k = 1; k <= 60; k++) {
+			assertThat(pedir("x").getStatus()).isEqualTo(400);
+		}
+
+		assertThat(pedir(CODIGO).getStatus()).isEqualTo(429);
+	}
+
+	@Test
+	void tomaXForwardedForSoloDesdeElProxyLocal() throws Exception {
+		for (String proxy : new String[] { "127.0.0.1", "127.0.0.2", "0:0:0:0:0:0:0:1" }) {
+			reloj.avanzar(Duration.ofMinutes(1));
+			agotar(proxy, "198.51.100.1");
+			assertThat(estadoHttp(proxy, "198.51.100.1")).as("%s: mismo navegador", proxy).isEqualTo(429);
+			assertThat(estadoHttp(proxy, "198.51.100.2")).as("%s: otro navegador", proxy).isEqualTo(200);
+		}
+
+		reloj.avanzar(Duration.ofMinutes(1));
+		agotar("203.0.113.7", "198.51.100.1");
+		assertThat(estadoHttp("203.0.113.7", "198.51.100.2")).as("sin proxy el encabezado no cuenta").isEqualTo(429);
+	}
+
+	@Test
+	void usaElUltimoValorDeXForwardedFor() throws Exception {
+		agotar("127.0.0.1", "192.0.2.1, 198.51.100.1");
+		assertThat(estadoHttp("127.0.0.1", "192.0.2.99, 198.51.100.1")).as("lo anterior lo inventa el cliente")
+				.isEqualTo(429);
+		assertThat(estadoHttp("127.0.0.1", "198.51.100.1", "198.51.100.2")).as("manda el último encabezado")
+				.isEqualTo(200);
+		assertThat(estadoHttp("127.0.0.1", "198.51.100.2", "198.51.100.1")).isEqualTo(429);
+
+		agotar("127.0.0.1", "2001:DB8::1");
+		assertThat(estadoHttp("127.0.0.1", "2001:db8:0:0:0:0:0:1")).as("la misma IP escrita de otra forma")
+				.isEqualTo(429);
+	}
+
+	@Test
+	void sinXForwardedForValidoUsaLaConexion() throws Exception {
+		agotar("127.0.0.1");
+
+		for (String valor : new String[] { "", " ", "basura", "proxy.ejemplo", "999.1.1.1", "1.2.3", "198.51.100.1,",
+				"198.51.100.1:443", "1::2::3", "::1%eth0" }) {
+			assertThat(estadoHttp("127.0.0.1", valor)).as("[%s]", valor).isEqualTo(429);
+		}
+	}
+
+	private void agotar(String conexion, String... reenviado) throws Exception {
+		for (int k = 1; k <= 60; k++) {
+			assertThat(estadoHttp(conexion, reenviado)).as("pedido %d", k).isEqualTo(200);
+		}
+	}
+
+	/** El estado HTTP de un pedido con esa IP de conexión y esos encabezados X-Forwarded-For. */
+	private int estadoHttp(String conexion, String... reenviado) throws Exception {
+		var pedido = get("/api/salas/{codigo}/estado", CODIGO).with(p -> {
+			p.setRemoteAddr(conexion);
+			return p;
+		});
+		for (String valor : reenviado) {
+			pedido.header("X-Forwarded-For", valor);
+		}
+		return web.perform(pedido).andReturn().getResponse().getStatus();
+	}
+
 	private MockHttpServletResponse pedir(String codigo) throws Exception {
-		return web.perform(get("/api/salas/{codigo}/estado", codigo)).andReturn().getResponse();
+		return pedir(codigo, "203.0.113.7");
+	}
+
+	private MockHttpServletResponse pedir(String codigo, String ip) throws Exception {
+		return web.perform(get("/api/salas/{codigo}/estado", codigo).with(pedido -> {
+			pedido.setRemoteAddr(ip);
+			return pedido;
+		})).andReturn().getResponse();
 	}
 }

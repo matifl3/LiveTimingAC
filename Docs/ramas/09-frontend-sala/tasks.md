@@ -26,8 +26,8 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RF-8. *Hecho cuando:* un test con reloj simulado cuenta los reintentos a los 3 s y a los 70 s.
 - [ ] **T-89** `servicio-sala`: reconectar solo al perder la conexión y repetir REST y suscripción.
   *Cubre:* RF-5, RNF-4. *Hecho cuando:* un test corta la conexión simulada y verifica un nuevo pedido REST y una nueva suscripción.
-- [ ] **T-90** `servicio-sala`: mostrar «sala llena» cuando se rechaza la suscripción.
-  *Cubre:* RB-18. *Hecho cuando:* un test con el rechazo simulado deja el estado «sala llena».
+- [ ] **T-90** `servicio-sala`: mostrar «sala llena», sin tabla, cuando la suscripción se rechaza con `sala_llena`, y reintentar cada 10 s.
+  *Cubre:* RB-18. *Hecho cuando:* un test con el rechazo simulado y reloj simulado deja el estado «sala llena», reintenta a los 10 s y sale del estado cuando el reintento se acepta.
 - [ ] **T-91** `pantalla-sala`: cabecera con pista, layout, tipo, estado y «sin datos hace N s».
   *Cubre:* RF-4, RF-5. *Hecho cuando:* los tests cubren los estados `activa`, `sin_datos` y `finalizada`.
 - [ ] **T-92** `pantalla-sala`: tabla con las columnas de RF-3, en el orden de `posicion`.

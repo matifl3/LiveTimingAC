@@ -17,18 +17,17 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 
 ## Pendientes
 
-- [ ] **Siguiente paso:** mergear el PR de la rama 07 en `developer`, tildar C15 en su spec y empezar la rama 08 (`/sdd-implements 08-limites-y-diagnostico T-75`).
-- [ ] Rama 08, antes de implementar T-77: Spring puede procesar `SUBSCRIBE` y `DISCONNECT` en desorden y dejar suscripciones huérfanas. El arreglo (`setPreserveReceiveOrder(true)`) haría que un rechazo no mande la trama `ERROR`, de la que depende `sala_llena` (RB-18). Sale del code review de la 07, sin reproducir.
+- [ ] **Siguiente paso:** validar la rama 08 (`/sdd-validate 08-limites-y-diagnostico`) y abrir su PR a `developer`.
+- [ ] Code review de la rama 08: quedan los hallazgos menores sin arreglar. Antes del despliegue (rama 11), medir el canal de salida del WebSocket (dos clientes con la red colgada podrían frenar a todos). Además: heartbeat 0 declarado por el cliente, `SUBSCRIBE` sin `id`, `@Scheduled` sin scheduler propio, borde del minuto en `LimitadorVentana` y tres tests flojos (`SalaLlenaStompTest` puede colgarse si falla, `EmisorAcksTest` del apagado y `ResumenDeContadoresTest` intermitente).
 - [ ] Rama 11: con más de una IPv4 en el VPS, el ack puede salir por otra IP y la app muestra «Sin conexion» (code review de la 07).
+- [ ] Rama 08: al implementarla, el frontend (T-87 y T-89) tiene que mandar heartbeats STOMP cada 10 s (RB-18).
 - [ ] Rama 05, salto de 201 vueltas o más: con la última pendiente queda una vuelta vieja y falta la `numero - 200` (solo con datos absurdos).
 - [ ] Probar dentro de AC qué manda la app al mirar una repetición y al desconectarse un piloto: si `vueltas` baja, el backend borra el historial y los cruces.
 - [ ] Probar dentro de AC si `vueltas` y `spline` cambian juntos en la línea y si el `ts` avanza con el juego en pausa (gaps, rama 06).
 - [ ] Decidir si un `sesion` válido atrasado, anterior a uno de tipo 3 a 6, puede reactivar la sala. Hoy la reactiva hasta el siguiente `sesion` (5 s como máximo), y cumple la letra de RB-07 y RB-11.
-- [ ] Un error del hilo escritor se loguea pero no suma ningún contador (C7).
 - [ ] Tildar el criterio «La rama entra a `developer` por pull request (C15)» en `Docs/ramas/01-esqueleto-backend/spec.md`. Ya se cumplió con el PR #4.
 - [ ] Verificar que `main` tenga activada la protección de rama que exige PR, porque así se verifica C15.
 - [ ] Rama 10: `Docs/task.md` dice T-99 a T-104 (6 tareas), pero su `tasks.md` tiene 7. Corregir una de las dos.
-- [ ] Correr alguna vez los tests con un JDK 21 real. Hoy corren con JDK 24 compilando con `release 21`.
 - [ ] Rama 10: sumar una tarea para la mejora 6 de la app («validar la clave `sala` al arrancar»), agregada a la spec general en la clarificación de la rama 02.
 
 ## Hecho
@@ -86,3 +85,10 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Rama 07, T-63 a T-74** (2026-12-23). Estado de la sala, foto por REST y STOMP, `Tick`, borrado a los 10 minutos y acks. La foto la arma `Sala`, no `PublicadorEstado`. `./mvnw -B clean test`: 304 tests en verde. T-74 con el jar y `correr_app.py`: sala `activa` con 20 autos, gaps cargados y la ventana Conectado. `correr_app.py` escribe la clave en `config.ini` y crea `link.txt`: restaurarlos siempre antes de commitear.
 - **Code review de la rama 07** (2026-12-23). 12 hallazgos; arreglados en la 07 el origen de `/ws` detrás del proxy (`livetiming.origen-publico`), el orden de las fotos, los errores de ack al apagar, el log de sala borrada y los huecos de tests. Suscripciones sin límite y heartbeats quedan para la 08. `./mvnw -B clean test`: 308 tests en verde.
 - **Validación de la rama 07** (2026-12-23). `./mvnw -B clean test`: 308 tests en verde y T-74 repetida con el jar. Corregido el mismo día (309 tests en verde); falta solo el PR. Se había encontrado: la matriz del plan pide `maximoUnAckPorSegundoPorEmisor`, renombrado a `...PorSalaYEmisor` (C9); ningún test cubre que `mejorGlobal` incluya a los desconectados (RC); y la spec no menciona `livetiming.origen-publico`.
+- **Clarificación de la rama 08** (2026-12-23). Resueltos los 32 puntos de la revisión QA en la spec general, el plan maestro y las ramas 08, 09 y 11 (suma T-78b y 4 contadores). Decididos por el usuario: los espectadores cuentan por código, «sala llena» muestra el mensaje y reintenta cada 10 s, y el límite REST queda en 60. El resto, propuesto por Claude.
+- **Cierre de la rama 07** (2026-12-23). Integrada a `developer` con el PR #19 (C15). La CI corrió los tests con JDK 21 y pasó.
+- **Rama 08, T-75** (2026-12-23). `LimitadorVentana` con largo configurable y 60 pedidos por minuto por IP en `/estado`, con 429 sin cuerpo y `limitados_rest` (RB-17, RNF-9). `./mvnw -B clean test`: 312 tests en verde.
+- **Rama 08, T-76** (2026-12-23). El límite REST usa el último valor de `X-Forwarded-For`, solo si la conexión llega por loopback (RB-20). Los nombres nunca se resuelven por DNS. `./mvnw -B clean test`: 315 tests en verde.
+- **Rama 08, T-76b** (2026-12-23). La entrada del WebSocket usa un solo hilo (D18), así no quedan suscripciones huérfanas y el rechazo sigue saliendo como `ERROR`. Elegido por el usuario tras medirlo con 3000 clientes. `./mvnw -B clean test`: 316 tests en verde.
+- **Rama 08, T-77 a T-80** (2026-12-23). Tope de 3 espectadores por código (`ControlEspectadores`), heartbeats de 10 s, resumen de contadores cada 60 s desde el `Tick`, `errores_escritor` y `suscripciones_rechazadas`. Con esto la rama tiene todas sus tareas. `./mvnw -B clean test`: 331 tests en verde. Medido aparte: una conexión muerta libera su lugar a los 38,7 s; un cliente que declara heartbeat 0 no vence mientras siga conectado.
+- **Code review de la rama 08** (2026-12-23). Arreglados: una sesión ya cerrada podía ocupar un lugar para siempre (Spring sigue procesando sus tramas), la carrera entre el cierre y la suscripción, `DISCONNECT` con el socket abierto no liberaba el lugar y el test de comodines no podía fallar. `./mvnw -B clean test`: 334 tests en verde.
