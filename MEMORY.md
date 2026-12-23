@@ -17,7 +17,7 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 
 ## Pendientes
 
-- [ ] **Siguiente paso:** implementar la rama 09 (`/sdd-implements 09-frontend-sala T-81`).
+- [ ] **Siguiente paso:** implementar la rama 09 (`/sdd-implements 09-frontend-sala T-82`).
 - [ ] Code review de la rama 08: quedan los hallazgos menores sin arreglar. Antes del despliegue (rama 11), medir el canal de salida del WebSocket (dos clientes con la red colgada podrían frenar a todos). Además: heartbeat 0 declarado por el cliente, `SUBSCRIBE` sin `id`, `@Scheduled` sin scheduler propio, borde del minuto en `LimitadorVentana` y tres tests flojos (`SalaLlenaStompTest` puede colgarse si falla, `EmisorAcksTest` del apagado y `ResumenDeContadoresTest` intermitente).
 - [ ] Rama 11: con más de una IPv4 en el VPS, el ack puede salir por otra IP y la app muestra «Sin conexion» (code review de la 07).
 - [ ] Rama 05, salto de 201 vueltas o más: con la última pendiente queda una vuelta vieja y falta la `numero - 200` (solo con datos absurdos).
@@ -92,3 +92,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Rama 08, T-77 a T-80** (2026-12-23). Tope de 3 espectadores por código (`ControlEspectadores`), heartbeats de 10 s, resumen de contadores cada 60 s desde el `Tick`, `errores_escritor` y `suscripciones_rechazadas`. Con esto la rama tiene todas sus tareas. `./mvnw -B clean test`: 331 tests en verde. Medido aparte: una conexión muerta libera su lugar a los 38,7 s; un cliente que declara heartbeat 0 no vence mientras siga conectado.
 - **Code review de la rama 08** (2026-12-23). Arreglados: una sesión ya cerrada podía ocupar un lugar para siempre (Spring sigue procesando sus tramas), la carrera entre el cierre y la suscripción, `DISCONNECT` con el socket abierto no liberaba el lugar y el test de comodines no podía fallar. `./mvnw -B clean test`: 334 tests en verde.
 - **Clarificación de la rama 09** (2026-12-23). Resueltos los 38 puntos de la revisión QA en la spec general, la constitución (C1 y C3), el plan maestro y la rama 09 (suma T-83b, T-89b, T-89c y T-98b; depende también de la 08). Todo propuesto por Claude y aprobado por el usuario: ruta `/s/{código}`, refresco por REST cada 10 s, dos líneas por auto en el celular y `ng test` en la CI.
+- **Rama 09, T-81** (2026-12-23). App Angular 21 (la LTS; la 22 es la activa) en `frontend/`, con `@stomp/stompjs` y `constitucion.spec.ts` (C1). Se quitó el `.vscode/mcp.json` que genera `ng new`. `ng test --watch=false`: 3 tests en verde. `npm audit` marca avisos solo en `devDependencies`.
