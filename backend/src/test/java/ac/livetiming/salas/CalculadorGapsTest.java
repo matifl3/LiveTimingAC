@@ -250,6 +250,30 @@ class CalculadorGapsTest {
 				new Gap(800, null, null));
 	}
 
+	@Test
+	void borrarLosCrucesTambienBorraLosDeLaVueltaAnterior() {
+		recorrer(auto, 24, 0);
+		assertThat(auto.crucesAnteriores()[1]).as("ya dio más de una vuelta").isNotNull();
+
+		auto.borrarCruces();
+
+		assertThat(auto.cruces()).containsOnlyNulls();
+		assertThat(auto.crucesAnteriores()).containsOnlyNulls();
+	}
+
+	@Test
+	void unAutoDetenidoConservaElUltimoGap() {
+		Auto lider = new Auto(0);
+		Auto segundo = new Auto(1);
+		recorrer(lider, 8, 0);
+		recorrer(segundo, 4, 500);
+
+		timing(segundo, 1, 0.2000, 9000);
+		timing(lider, 1, 0.4500, 9000);
+
+		assertThat(gaps(lider, segundo).get(1)).isEqualTo(new Gap(500, 500, null));
+	}
+
 	// ---------- T-59 ----------
 
 	@Test

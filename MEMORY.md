@@ -17,8 +17,7 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 
 ## Pendientes
 
-- [ ] **Siguiente paso:** cerrar lo que marcó la validación de la rama 06 (aclarar en RB-14 los saltos de casi una vuelta; test de que `borrarCruces` borra los cruces anteriores y de que un auto detenido conserva el gap) y abrir su PR a `developer`.
-- [ ] RB-14 dice que tras un avance de más de 0,1 de vuelta «se sigue desde la muestra nueva», pero un salto de entre 0,9 y 1,1 vueltas, en cualquier sentido, no se adopta (retroceso sobre la línea o desfase de `vueltas` y `spline`). Falta aclararlo en la spec.
+- [ ] **Siguiente paso:** mergear el PR de la rama 06 a `developer`, tildar su criterio C15 y empezar la rama 07.
 - [ ] Rama 05, salto de 201 vueltas o más: con la última pendiente queda una vuelta vieja y falta la `numero - 200` (solo con datos absurdos).
 - [ ] Probar dentro de AC qué manda la app al mirar una repetición y al desconectarse un piloto: si `vueltas` baja, el backend borra el historial y los cruces.
 - [ ] Rama 07: sumar un test de que Última y Mejor salen del juego y no del historial (C9); la spec de la rama 05 lo da por hecho y la 07 no lo planifica.
@@ -82,4 +81,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Rama 06, T-58** (2026-12-22). `CalculadorGaps.calcular(filas, tipo)` devuelve un `Gap` por fila del clasificador; todavía no lo llama nadie (rama 07). `./mvnw -B clean test`: 249 tests en verde.
 - **Rama 06, T-59 a T-61** (2026-12-22). Doblados, sin gaps hasta completar 1 vuelta, diferencia de `mejor` en práctica y qualy y nada sin tipo confirmado. Con esto la rama tiene sus 6 tareas. `./mvnw -B clean test`: 255 tests en verde.
 - **Revisión de la rama 06** (2026-12-22). Arreglados los hallazgos 1 (retroceso sobre la línea), 4 (spline 1.0), 6 y 7 (tests) de `revision.md`, cada test nuevo de 6 y 7 comprobado con una mutación. `./mvnw -B clean test`: 262 tests en verde. Después, el hallazgo 5: en el simulador toda la grilla larga detrás de la línea. `check_py33.py` sin problemas y `listener.py` + `correr_app.py --tipo 2` sin paquetes perdidos ni inválidos. El 8 quedó anotado como T-65b en la rama 07. El 2 quedó cubierto descartando los saltos de casi una vuelta (264 tests en verde), sin probar en AC. El 3 (pausa offline) quedó como límite aceptado, decidido por el usuario: `revision.md` está cerrado.
-- **Validación de la rama 06** (2026-12-22). `./mvnw -B clean test`: 264 tests en verde y `check_py33.py` sin problemas. De 16 cláusulas de RB-14 rotas a propósito, los tests detectan 15. Veredicto: falta lo del «Siguiente paso» para darla por cumplida.
+- **Validación de la rama 06** (2026-12-22). `./mvnw -B clean test`: 264 tests en verde y `check_py33.py` sin problemas. De 16 cláusulas de RB-14 rotas a propósito, los tests detectan 15. Veredicto: faltaban aclarar en RB-14 los saltos de casi una vuelta, dos tests y el PR. Los dos primeros quedaron hechos (266 tests en verde).

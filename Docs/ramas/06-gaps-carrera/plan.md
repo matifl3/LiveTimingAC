@@ -31,7 +31,7 @@ Cada `Auto` guarda dos arreglos de 100 cruces (el último de cada borde y el de 
 
 | Regla | Tests (nombres propuestos) |
 | --- | --- |
-| RB-14 | `gapEnCarreraPorMiniSectores`, `intervaloContraLaFilaAnterior`, `interpolaConElTsDeLaApp`, `retrocesoDelSplineNoRegistraCruces`, `saltoDeMasDeUnDecimoNoRegistraCruces`, `muestraSinDatoOBajaAisladaNoRegistraCruces`, `borrarLosCrucesDejaElGapSinDato`, `desconectadoYResultadoNegativoSinDato`, `doblado`, `antesDeLaLargadaGapsVacios`, `practicaYQualyUsanDiferenciaDeMejor`, `sinTipoConfirmadoNoHayGaps` |
+| RB-14 | `gapEnCarreraPorMiniSectores`, `intervaloContraLaFilaAnterior`, `interpolaConElTsDeLaApp`, `retrocesoDelSplineNoRegistraCruces`, `saltoDeMasDeUnDecimoNoRegistraCruces`, `muestraSinDatoOBajaAisladaNoRegistraCruces`, `borrarLosCrucesDejaElGapSinDato`, `desconectadoYResultadoNegativoSinDato`, `doblado`, `antesDeLaLargadaGapsVacios`, `practicaYQualyUsanDiferenciaDeMejor`, `sinTipoConfirmadoNoHayGaps`, `retrocesoSobreLaLineaNoRegistraCruces`, `splineRedondeadoAUnoNoAdelantaUnaVuelta`, `splineQueCambiaAntesQueVueltasNoPierdeBordes`, `vueltasQueCambiaAntesQueSplineNoAdelantaUnaVuelta`, `borrarLosCrucesTambienBorraLosDeLaVueltaAnterior`, `unAutoDetenidoConservaElUltimoGap` |
 
 Los instantes esperados en los tests admiten 1 ms de diferencia.
 
