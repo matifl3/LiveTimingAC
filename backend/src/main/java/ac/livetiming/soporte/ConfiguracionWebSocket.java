@@ -34,6 +34,8 @@ public class ConfiguracionWebSocket implements WebSocketMessageBrokerConfigurer 
 	@Override
 	public void configureClientInboundChannel(ChannelRegistration canal) {
 		canal.interceptors(filtroDeClientes());
+		// Un solo hilo: con varios, un DISCONNECT puede adelantarse a su SUBSCRIBE y dejarla registrada (RB-15).
+		canal.taskExecutor().corePoolSize(1).maxPoolSize(1);
 	}
 
 	/** El navegador solo lee: se rechaza todo envío y toda suscripción que no sea a una sala exacta. */

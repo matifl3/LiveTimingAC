@@ -18,7 +18,6 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 ## Pendientes
 
 - [ ] **Siguiente paso:** implementar la rama 08 (`/sdd-implements 08-limites-y-diagnostico T-77`).
-- [ ] Rama 08, antes de implementar T-77: Spring puede procesar `SUBSCRIBE` y `DISCONNECT` en desorden y dejar suscripciones huérfanas. El arreglo (`setPreserveReceiveOrder(true)`) haría que un rechazo no mande la trama `ERROR`, de la que depende `sala_llena` (RB-18). Sale del code review de la 07, sin reproducir.
 - [ ] Rama 11: con más de una IPv4 en el VPS, el ack puede salir por otra IP y la app muestra «Sin conexion» (code review de la 07).
 - [ ] Rama 08: al implementarla, el frontend (T-87 y T-89) tiene que mandar heartbeats STOMP cada 10 s (RB-18).
 - [ ] Rama 05, salto de 201 vueltas o más: con la última pendiente queda una vuelta vieja y falta la `numero - 200` (solo con datos absurdos).
@@ -90,3 +89,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Cierre de la rama 07** (2026-12-23). Integrada a `developer` con el PR #19 (C15). La CI corrió los tests con JDK 21 y pasó.
 - **Rama 08, T-75** (2026-12-23). `LimitadorVentana` con largo configurable y 60 pedidos por minuto por IP en `/estado`, con 429 sin cuerpo y `limitados_rest` (RB-17, RNF-9). `./mvnw -B clean test`: 312 tests en verde.
 - **Rama 08, T-76** (2026-12-23). El límite REST usa el último valor de `X-Forwarded-For`, solo si la conexión llega por loopback (RB-20). Los nombres nunca se resuelven por DNS. `./mvnw -B clean test`: 315 tests en verde.
+- **Rama 08, T-76b** (2026-12-23). La entrada del WebSocket usa un solo hilo (D18), así no quedan suscripciones huérfanas y el rechazo sigue saliendo como `ERROR`. Elegido por el usuario tras medirlo con 3000 clientes. `./mvnw -B clean test`: 316 tests en verde.
