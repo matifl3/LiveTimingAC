@@ -2,7 +2,9 @@ package ac.livetiming.soporte;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
@@ -12,13 +14,21 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.messaging.MessagingException;
 import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
 import org.springframework.messaging.simp.SimpMessageType;
 import org.springframework.messaging.support.ChannelInterceptor;
 import org.springframework.messaging.support.MessageBuilder;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.socket.CloseStatus;
+import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 
 import ac.livetiming.publicacion.ControlEspectadores;
+import ac.livetiming.publicacion.ControlEspectadores.Resultado;
+import ac.livetiming.publicacion.ControladorEstado;
+import ac.livetiming.publicacion.PublicadorEstado;
 
 /** Hasta 3 conexiones STOMP por código (RB-18). */
 class EspectadoresTest {
@@ -99,6 +109,63 @@ class EspectadoresTest {
 				assertThat(aceptados).isEqualTo(3);
 			}
 		}
+	}
+
+	@Test
+	void restNoCuenta() throws Exception {
+		PublicadorEstado publicador = new PublicadorEstado((codigo, mensaje) -> {
+		}, Clock.systemUTC(), contadores);
+		MockMvc web = MockMvcBuilders
+				.standaloneSetup(new ControladorEstado(publicador, Clock.systemUTC(), contadores)).build();
+		for (int k = 0; k < 10; k++) {
+			assertThat(web.perform(get("/api/salas/{codigo}/estado", CODIGO)).andReturn().getResponse().getStatus())
+					.isEqualTo(200);
+		}
+
+		llenar();
+	}
+
+	@Test
+	void liberaElLugarAlDesconectar() {
+		// Con un contexto de Spring mínimo se prueba también que el control escucha el evento.
+		try (var contexto = new AnnotationConfigApplicationContext(ControlEspectadores.class)) {
+			ControlEspectadores delContexto = contexto.getBean(ControlEspectadores.class);
+			for (String sesion : new String[] { "a", "b", "c" }) {
+				delContexto.suscribir(sesion, "0", CODIGO);
+			}
+
+			contexto.publishEvent(desconexion("b"));
+			contexto.publishEvent(desconexion("b"));
+			contexto.publishEvent(desconexion("nunca-suscrita"));
+
+			assertThat(delContexto.suscribir("d", "0", CODIGO)).isEqualTo(Resultado.ACEPTADA);
+			assertThat(delContexto.suscribir("e", "0", CODIGO)).isEqualTo(Resultado.SALA_LLENA);
+		}
+	}
+
+	@Test
+	void liberaElLugarAlCancelar() {
+		llenar();
+
+		cancelar("a", "otro-id");
+		assertThatThrownBy(() -> suscribir("d", CODIGO)).as("ese id no es su suscripción").hasMessage("sala_llena");
+		cancelar("a", "0");
+
+		suscribir("d", CODIGO);
+		assertThatThrownBy(() -> suscribir("a", CODIGO)).as("la que canceló vuelve a la fila")
+				.hasMessage("sala_llena");
+	}
+
+	private static SessionDisconnectEvent desconexion(String sesion) {
+		return new SessionDisconnectEvent(sesion, MessageBuilder.withPayload(new byte[0]).build(), sesion,
+				CloseStatus.NORMAL);
+	}
+
+	private void cancelar(String sesion, String id) {
+		SimpMessageHeaderAccessor cabeceras = SimpMessageHeaderAccessor.create(SimpMessageType.UNSUBSCRIBE);
+		cabeceras.setSessionId(sesion);
+		cabeceras.setSubscriptionId(id);
+		filtro.preSend(MessageBuilder.createMessage(new byte[0], cabeceras.getMessageHeaders()), null);
 	}
 
 	private void llenar() {

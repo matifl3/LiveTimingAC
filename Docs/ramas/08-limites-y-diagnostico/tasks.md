@@ -16,7 +16,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RB-15, RB-18. *Hecho cuando:* `procesaLaEntradaDelWebSocketConUnSoloHilo` pasa.
 - [x] **T-77** `ControlEspectadores`: aceptar 3 conexiones STOMP suscritas por código y rechazar la cuarta con `sala_llena`.
   *Cubre:* RB-18. *Hecho cuando:* `aceptaTresEspectadores`, `rechazaElCuarto`, `reinicioConservaEspectadores`, `cuentaPorCodigoSinSala`, `rechazaUnaSegundaSuscripcionDeLaMismaConexion` y `nuncaPasaDeTresConSuscripcionesSimultaneas` pasan.
-- [ ] **T-78** Que REST no cuente y que se libere el lugar al desconectarse.
+- [x] **T-78** Que REST no cuente y que se libere el lugar al desconectarse.
   *Cubre:* RB-18. *Hecho cuando:* `restNoCuenta`, `liberaElLugarAlDesconectar` y `liberaElLugarAlCancelar` pasan.
 - [ ] **T-78b** Configurar heartbeats de 10 s en el broker STOMP.
   *Cubre:* RB-18. *Hecho cuando:* `mandaHeartbeatsCada10Segundos` pasa.

@@ -5,7 +5,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
+import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 
 /**
  * Hasta 3 conexiones STOMP suscritas por código (RB-18). Cuenta por código, exista o no la sala, así que no mira
@@ -45,5 +47,31 @@ public class ControlEspectadores {
 		}
 		porSesion.remove(sesion);
 		return Resultado.SALA_LLENA;
+	}
+
+	/** Libera el lugar si ese id es la suscripción de la conexión. */
+	public void cancelar(String sesion, String id) {
+		Suscripcion suscripcion = porSesion.get(sesion);
+		if (suscripcion != null && suscripcion.id().equals(id)) {
+			liberar(sesion);
+		}
+	}
+
+	/** Cubre también los cortes sin aviso: Spring publica el evento al cerrarse la conexión. */
+	@EventListener
+	public void alDesconectar(SessionDisconnectEvent evento) {
+		liberar(evento.getSessionId());
+	}
+
+	private void liberar(String sesion) {
+		Suscripcion suscripcion = porSesion.remove(sesion);
+		if (suscripcion == null) {
+			return;
+		}
+		porCodigo.computeIfPresent(suscripcion.codigo(), (c, actuales) -> {
+			Set<String> nuevas = new HashSet<>(actuales);
+			nuevas.remove(sesion);
+			return nuevas.isEmpty() ? null : nuevas;
+		});
 	}
 }

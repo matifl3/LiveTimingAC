@@ -67,6 +67,10 @@ public class ConfiguracionWebSocket implements WebSocketMessageBrokerConfigurer 
 					}
 					suscribir(mensaje, sala.group(1));
 				}
+				if (tipo == SimpMessageType.UNSUBSCRIBE) {
+					espectadores.cancelar(SimpMessageHeaderAccessor.getSessionId(mensaje.getHeaders()),
+							SimpMessageHeaderAccessor.getSubscriptionId(mensaje.getHeaders()));
+				}
 				return mensaje;
 			}
 		};
