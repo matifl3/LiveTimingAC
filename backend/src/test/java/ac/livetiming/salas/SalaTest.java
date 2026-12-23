@@ -422,7 +422,7 @@ class SalaTest {
 	/** El historial lo llenan las ramas 5 y 6; acá se carga a mano. */
 	private void cargarHistorial(int i) {
 		sala().auto(i).vueltas().add(new Vuelta(1, 90_000, 1000));
-		sala().auto(i).cruces()[0] = 500L;
+		sala().auto(i).cruces()[0] = new Cruce(0, 500);
 	}
 
 	private boolean aplicar(Paquete paquete) {
