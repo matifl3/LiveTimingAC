@@ -68,15 +68,20 @@ El MVP cubre la tabla en vivo de una sala; el mapa, el detalle por piloto y las 
 **V2**
 
 - Tiempo restante y vueltas totales en la cabecera. Requiere campos nuevos en el protocolo y en la app de Python, que hoy no los leen.
+- Bandera a cuadros y resultado final: al terminar la carrera, el orden y los gaps quedan fijos, y quien ya llegó conserva su puesto aunque se desconecte. Antes hay que probar en AC cómo se detecta la llegada de cada auto; puede requerir campos nuevos en el protocolo.
+- Resultado de la sesión anterior: si el servidor pasa a otra sesión, el último resultado sigue disponible en memoria mientras exista la sala.
 - PIN de emparejamiento, en el ack y en la pantalla de inicio (ver Entrada por la ruta principal).
 - Mapa de la pista con los autos y movimiento interpolado.
+- Barra de posición en pista, con cada auto según su `spline`: una vista más simple que el mapa, que no necesita el trazado.
 - Sectores violeta y verde. Antes hay que resolver de dónde salen los tiempos de sector de todos los autos (la API del juego, o los límites de sector sobre el spline medidos en el backend); el protocolo actual no los incluye.
-- Detalle por piloto con gráfico de ritmo.
-- Posiciones ganadas y perdidas, paradas en boxes y velocidad máxima.
+- Detalle por piloto con la lista de vueltas y un gráfico de ritmo.
+- Columna de ritmo en la tabla: promedio de las últimas 5 vueltas.
+- Posiciones ganadas y perdidas, paradas en boxes y velocidad máxima. Las paradas incluyen la cantidad, el tiempo en boxes y las vueltas desde la última.
 - Aviso de “posible incidente”.
 - Emisor de respaldo y filtro por clase.
-- Seguir a un piloto con `?piloto=7`.
-- Feed de eventos: nueva mejor vuelta, entradas a boxes.
+- Seguir a un piloto con `?piloto=7`: resalta su fila y muestra si se acerca o se aleja del de adelante y del de atrás.
+- Feed de eventos: nueva mejor vuelta, entradas a boxes, cambios de posición y desconexiones.
+- Aviso sonoro, solo para los eventos del piloto que se sigue.
 - Exportar CSV o JSON antes de que cierre la sala.
 - Modo pantalla completa o compacto, tema oscuro, QR y ES/EN.
 - Entrada por la ruta principal sin link: sala recordada, coincidencia por IP, botón “Copiar link”, pantalla de inicio con la sección “Soy piloto” y campo de PIN.
