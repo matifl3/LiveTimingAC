@@ -34,7 +34,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RF-5, RC. *Hecho cuando:* los tests ven el pedido a los 10 s y al volver a ser visible, y que se descarta la respuesta si llegó un mensaje STOMP después del pedido.
 - [x] **T-90** `servicio-sala`: mostrar «sala llena», sin tabla, cuando la suscripción se rechaza con `sala_llena`, y reintentar cada 10 s.
   *Cubre:* RB-18. *Hecho cuando:* un test con el rechazo simulado y reloj simulado deja el estado «sala llena», reintenta a los 10 s sin reconexión automática, mantiene el mensaje mientras reintenta y sale al llegar una foto o a los 2 s sin `ERROR`.
-- [ ] **T-91** `pantalla-sala`: cabecera con pista, layout, tipo, estado y «sin datos hace N s».
+- [x] **T-91** `pantalla-sala`: cabecera con pista, layout, tipo, estado y «sin datos hace N s».
   *Cubre:* RF-4, RF-5. *Hecho cuando:* los tests cubren los estados `activa`, `sin_datos` (con 4900 ms → «hace 4 s») y `finalizada`, los cuatro textos de tipo y `pista` `null`.
 - [ ] **T-92** `pantalla-sala`: tabla con las columnas de RF-3, en el orden de `posicion`.
   *Cubre:* RF-3, RF-6. *Hecho cuando:* un test comprueba columnas y filas para tres autos, «sin pilotos todavía» con `autos` vacío y `—` con `vueltas` `null`.

@@ -1,0 +1,21 @@
+:host {
+  display: block;
+  padding: 0.5rem;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.atenuada {
+  opacity: 0.5;
+}

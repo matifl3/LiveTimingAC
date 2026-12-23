@@ -1,0 +1,23 @@
+@if (!codigoValido() || servicio.problema() === 'link_invalido') {
+  <p>{{ textos.linkInvalido }}</p>
+} @else if (servicio.problema() === 'sala_llena') {
+  <p>{{ textos.salaLlena }}</p>
+} @else {
+  @if (servicio.problema() === 'sin_conexion') {
+    <p class="aviso">{{ textos.sinConexion }}</p>
+  } @else if (!servicio.foto()) {
+    <p>{{ textos.cargando }}</p>
+  }
+  @if (abierta(); as sala) {
+    <div [class.atenuada]="servicio.problema() === 'sin_conexion'">
+      <header>
+        <h1 class="pista">{{ sala.pista || textos.sinDato }}</h1>
+        @if (sala.layout) {
+          <span class="layout">{{ sala.layout }}</span>
+        }
+        <span class="tipo">{{ textos.tipos[sala.tipo] ?? textos.sinDato }}</span>
+        <span class="estado">{{ estadoDeLaSala(sala) }}</span>
+      </header>
+    </div>
+  }
+}

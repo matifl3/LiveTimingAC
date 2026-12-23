@@ -106,3 +106,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Rama 09, T-89b** (2026-12-23). Heartbeats de 10 s en los dos sentidos con `TickerStrategy.Worker`. `ng test --watch=false`: 57 tests en verde.
 - **Rama 09, T-89c** (2026-12-23). Refresca por REST cada 10 s y al volver a la pestaña; descarta la respuesta si antes llegó una foto por STOMP. `ng test --watch=false`: 63 tests en verde.
 - **Rama 09, T-90** (2026-12-23). Con `sala_llena` cierra, reintenta cada 10 s sin sacar el mensaje y lo da por aceptado al llegar una foto o a los 2 s. `ng test --watch=false`: 67 tests en verde.
+- **Rama 09, T-91** (2026-12-23). Cabecera con pista, layout, tipo y estado; la plantilla pasó a `pantalla-sala.html`. `pantalla-falsa.ts` arma la sala en los tests. `ng test --watch=false`: 76 tests en verde.
