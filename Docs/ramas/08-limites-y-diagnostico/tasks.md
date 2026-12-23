@@ -18,7 +18,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RB-18. *Hecho cuando:* `aceptaTresEspectadores`, `rechazaElCuarto`, `reinicioConservaEspectadores`, `cuentaPorCodigoSinSala`, `rechazaUnaSegundaSuscripcionDeLaMismaConexion` y `nuncaPasaDeTresConSuscripcionesSimultaneas` pasan.
 - [x] **T-78** Que REST no cuente y que se libere el lugar al desconectarse.
   *Cubre:* RB-18. *Hecho cuando:* `restNoCuenta`, `liberaElLugarAlDesconectar` y `liberaElLugarAlCancelar` pasan.
-- [ ] **T-78b** Configurar heartbeats de 10 s en el broker STOMP.
+- [x] **T-78b** Configurar heartbeats de 10 s en el broker STOMP.
   *Cubre:* RB-18. *Hecho cuando:* `mandaHeartbeatsCada10Segundos` pasa.
 - [ ] **T-79** Imprimir el resumen de contadores en el log cada 60 s desde el `Tick`.
   *Cubre:* RNF-8. *Hecho cuando:* un test con `RelojFalso` comprueba que no hay línea antes de los 60 s, que hay una por cada 60 s aunque no haya actividad y una sola si el reloj salta varios minutos.

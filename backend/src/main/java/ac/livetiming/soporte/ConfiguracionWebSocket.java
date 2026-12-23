@@ -3,8 +3,11 @@ package ac.livetiming.soporte;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageChannel;
 import org.springframework.messaging.MessagingException;
@@ -13,6 +16,7 @@ import org.springframework.messaging.simp.SimpMessageType;
 import org.springframework.messaging.simp.config.ChannelRegistration;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;
 import org.springframework.messaging.support.ChannelInterceptor;
+import org.springframework.scheduling.TaskScheduler;
 import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
@@ -30,6 +34,9 @@ public class ConfiguracionWebSocket implements WebSocketMessageBrokerConfigurer 
 	/** El origen que ve el navegador detrás del proxy con TLS, por ejemplo {@code https://dominio}; vacío sin proxy. */
 	private final String origenPublico;
 
+	private static final long HEARTBEAT_MS = 10_000;
+
+	private TaskScheduler planificador;
 	private final ControlEspectadores espectadores;
 	private final ContadoresDiagnostico contadores;
 
@@ -38,6 +45,12 @@ public class ConfiguracionWebSocket implements WebSocketMessageBrokerConfigurer 
 		this.origenPublico = origenPublico;
 		this.espectadores = espectadores;
 		this.contadores = contadores;
+	}
+
+	/** El scheduler que Spring ya crea para STOMP; {@code @Lazy} porque sale de esta misma configuración. */
+	@Autowired
+	void usar(@Lazy @Qualifier("messageBrokerTaskScheduler") TaskScheduler planificador) {
+		this.planificador = planificador;
 	}
 
 	@Override
@@ -100,7 +113,10 @@ public class ConfiguracionWebSocket implements WebSocketMessageBrokerConfigurer 
 
 	@Override
 	public void configureMessageBroker(MessageBrokerRegistry registro) {
-		registro.enableSimpleBroker("/topic");
+		// El broker da por muerta la conexión que calla 3 intervalos: libera su lugar en 40 s como máximo (RB-18).
+		registro.enableSimpleBroker("/topic")
+				.setHeartbeatValue(new long[] { HEARTBEAT_MS, HEARTBEAT_MS })
+				.setTaskScheduler(planificador);
 		// Sin esto, el pool de salida puede entregar al revés dos fotos de la misma sala.
 		registro.setPreservePublishOrder(true);
 	}
