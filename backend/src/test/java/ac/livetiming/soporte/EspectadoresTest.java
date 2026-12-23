@@ -7,6 +7,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -131,15 +133,15 @@ class EspectadoresTest {
 		try (var contexto = new AnnotationConfigApplicationContext(ControlEspectadores.class)) {
 			ControlEspectadores delContexto = contexto.getBean(ControlEspectadores.class);
 			for (String sesion : new String[] { "a", "b", "c" }) {
-				delContexto.suscribir(sesion, "0", CODIGO);
+				delContexto.suscribir(sesion, null, "0", CODIGO);
 			}
 
 			contexto.publishEvent(desconexion("b"));
 			contexto.publishEvent(desconexion("b"));
 			contexto.publishEvent(desconexion("nunca-suscrita"));
 
-			assertThat(delContexto.suscribir("d", "0", CODIGO)).isEqualTo(Resultado.ACEPTADA);
-			assertThat(delContexto.suscribir("e", "0", CODIGO)).isEqualTo(Resultado.SALA_LLENA);
+			assertThat(delContexto.suscribir("d", null, "0", CODIGO)).isEqualTo(Resultado.ACEPTADA);
+			assertThat(delContexto.suscribir("e", null, "0", CODIGO)).isEqualTo(Resultado.SALA_LLENA);
 		}
 	}
 
@@ -154,6 +156,32 @@ class EspectadoresTest {
 		suscribir("d", CODIGO);
 		assertThatThrownBy(() -> suscribir("a", CODIGO)).as("la que canceló vuelve a la fila")
 				.hasMessage("sala_llena");
+	}
+
+	/** El cierre llega desde otro hilo justo cuando la suscripción ya miró que la sesión seguía abierta. */
+	@Test
+	void unCierreSimultaneoConLaSuscripcionNoDejaElLugarTomado() throws Exception {
+		Thread[] cierre = new Thread[1];
+		Map<String, Object> atributos = new ConcurrentHashMap<>() {
+			@Override
+			public boolean containsKey(Object clave) {
+				boolean estaba = super.containsKey(clave);
+				cierre[0] = new Thread(() -> control.cerrar("a", this));
+				cierre[0].start();
+				// Hasta que termine o quede esperando a que termine la suscripción.
+				while (cierre[0].isAlive() && cierre[0].getState() != Thread.State.BLOCKED) {
+					Thread.onSpinWait();
+				}
+				return estaba;
+			}
+		};
+
+		control.suscribir("a", atributos, "0", CODIGO);
+		cierre[0].join(5_000);
+
+		for (String sesion : new String[] { "b", "c", "d" }) {
+			suscribir(sesion, CODIGO);
+		}
 	}
 
 	private static SessionDisconnectEvent desconexion(String sesion) {

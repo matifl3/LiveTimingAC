@@ -18,6 +18,7 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 ## Pendientes
 
 - [ ] **Siguiente paso:** validar la rama 08 (`/sdd-validate 08-limites-y-diagnostico`) y abrir su PR a `developer`.
+- [ ] Code review de la rama 08: quedan los hallazgos menores sin arreglar. Antes del despliegue (rama 11), medir el canal de salida del WebSocket (dos clientes con la red colgada podrían frenar a todos). Además: heartbeat 0 declarado por el cliente, `SUBSCRIBE` sin `id`, `@Scheduled` sin scheduler propio, borde del minuto en `LimitadorVentana` y tres tests flojos (`SalaLlenaStompTest` puede colgarse si falla, `EmisorAcksTest` del apagado y `ResumenDeContadoresTest` intermitente).
 - [ ] Rama 11: con más de una IPv4 en el VPS, el ack puede salir por otra IP y la app muestra «Sin conexion» (code review de la 07).
 - [ ] Rama 08: al implementarla, el frontend (T-87 y T-89) tiene que mandar heartbeats STOMP cada 10 s (RB-18).
 - [ ] Rama 05, salto de 201 vueltas o más: con la última pendiente queda una vuelta vieja y falta la `numero - 200` (solo con datos absurdos).
@@ -90,3 +91,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Rama 08, T-76** (2026-12-23). El límite REST usa el último valor de `X-Forwarded-For`, solo si la conexión llega por loopback (RB-20). Los nombres nunca se resuelven por DNS. `./mvnw -B clean test`: 315 tests en verde.
 - **Rama 08, T-76b** (2026-12-23). La entrada del WebSocket usa un solo hilo (D18), así no quedan suscripciones huérfanas y el rechazo sigue saliendo como `ERROR`. Elegido por el usuario tras medirlo con 3000 clientes. `./mvnw -B clean test`: 316 tests en verde.
 - **Rama 08, T-77 a T-80** (2026-12-23). Tope de 3 espectadores por código (`ControlEspectadores`), heartbeats de 10 s, resumen de contadores cada 60 s desde el `Tick`, `errores_escritor` y `suscripciones_rechazadas`. Con esto la rama tiene todas sus tareas. `./mvnw -B clean test`: 331 tests en verde. Medido aparte: una conexión muerta libera su lugar a los 38,7 s; un cliente que declara heartbeat 0 no vence mientras siga conectado.
+- **Code review de la rama 08** (2026-12-23). Arreglados: una sesión ya cerrada podía ocupar un lugar para siempre (Spring sigue procesando sus tramas), la carrera entre el cierre y la suscripción, `DISCONNECT` con el socket abierto no liberaba el lugar y el test de comodines no podía fallar. `./mvnw -B clean test`: 334 tests en verde.

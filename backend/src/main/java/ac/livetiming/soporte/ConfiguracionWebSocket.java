@@ -78,7 +78,14 @@ public class ConfiguracionWebSocket implements WebSocketMessageBrokerConfigurer 
 					if (sala == null || !sala.matches()) {
 						throw prohibido("Destino no permitido");
 					}
-					suscribir(mensaje, sala.group(1));
+					if (!suscribir(mensaje, sala.group(1))) {
+						return null;
+					}
+				}
+				// También llega el DISCONNECT del cliente, que puede dejar el socket abierto (RB-18).
+				if (tipo == SimpMessageType.DISCONNECT) {
+					espectadores.cerrar(SimpMessageHeaderAccessor.getSessionId(mensaje.getHeaders()),
+							SimpMessageHeaderAccessor.getSessionAttributes(mensaje.getHeaders()));
 				}
 				if (tipo == SimpMessageType.UNSUBSCRIBE) {
 					espectadores.cancelar(SimpMessageHeaderAccessor.getSessionId(mensaje.getHeaders()),
@@ -89,9 +96,11 @@ public class ConfiguracionWebSocket implements WebSocketMessageBrokerConfigurer 
 		};
 	}
 
-	private void suscribir(Message<?> mensaje, String codigo) {
+	/** Falso si la trama es de una sesión ya cerrada y hay que descartarla. */
+	private boolean suscribir(Message<?> mensaje, String codigo) {
 		ControlEspectadores.Resultado resultado = espectadores.suscribir(
 				SimpMessageHeaderAccessor.getSessionId(mensaje.getHeaders()),
+				SimpMessageHeaderAccessor.getSessionAttributes(mensaje.getHeaders()),
 				SimpMessageHeaderAccessor.getSubscriptionId(mensaje.getHeaders()), codigo);
 		if (resultado == ControlEspectadores.Resultado.SALA_LLENA) {
 			contadores.incrementar(ContadoresDiagnostico.ESPECTADORES_RECHAZADOS);
@@ -100,6 +109,7 @@ public class ConfiguracionWebSocket implements WebSocketMessageBrokerConfigurer 
 		if (resultado == ControlEspectadores.Resultado.YA_SUSCRITA) {
 			throw prohibido("Ya hay una suscripción en esta conexión");
 		}
+		return resultado != ControlEspectadores.Resultado.SESION_CERRADA;
 	}
 
 	private MessagingException prohibido(String motivo) {
