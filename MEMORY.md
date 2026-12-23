@@ -17,7 +17,7 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 
 ## Pendientes
 
-- [ ] **Siguiente paso:** validar la rama 06 (`/sdd-validate 06-gaps-carrera`) y abrir su PR a `developer`.
+- [ ] **Siguiente paso:** resolver los hallazgos de [`revision.md`](Docs/ramas/06-gaps-carrera/revision.md), validar la rama 06 (`/sdd-validate 06-gaps-carrera`) y abrir su PR a `developer`.
 - [ ] Rama 05, salto de 201 vueltas o más: con la última pendiente queda una vuelta vieja y falta la `numero - 200` (solo con datos absurdos).
 - [ ] Probar dentro de AC qué manda la app al mirar una repetición y al desconectarse un piloto: si `vueltas` baja, el backend borra el historial y los cruces.
 - [ ] Rama 07: sumar un test de que Última y Mejor salen del juego y no del historial (C9); la spec de la rama 05 lo da por hecho y la 07 no lo planifica.
