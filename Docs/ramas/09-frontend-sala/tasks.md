@@ -20,7 +20,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RF-9. *Hecho cuando:* los tests cubren 83456 → `1:23.456`, 723456 → `12:03.456`, `null` → `—` y 0 → `—`.
 - [x] **T-85** `formatos`: gap con un decimal (`+1.2`) y `+N vueltas`.
   *Cubre:* RF-9, RF-3. *Hecho cuando:* los tests cubren 1234 ms → `+1.2`, 83400 ms → `+83.4`, 0 → `+0.0`, `null` → `—`, 1 vuelta → `+1 vuelta` y 2 → `+2 vueltas`.
-- [ ] **T-86** `servicio-sala`: pedir la foto inicial por REST y guardarla en un *signal*.
+- [x] **T-86** `servicio-sala`: pedir la foto inicial por REST y guardarla en un *signal*.
   *Cubre:* RF-8, RC. *Hecho cuando:* los tests con REST simulado dejan el estado cargado; con 400 queda «link inválido», con 429 en la primera carga «cargando» y con 5xx «sin conexión».
 - [ ] **T-87** `servicio-sala`: suscribirse a STOMP y reemplazar la foto con cada mensaje.
   *Cubre:* RF-5, RC. *Hecho cuando:* un test con STOMP simulado actualiza el *signal* con tres mensajes, no se suscribe con la sala inactiva y cierra la conexión al recibir `inactiva`.

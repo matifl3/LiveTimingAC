@@ -11,13 +11,32 @@ async function abrir(url: string): Promise<string> {
     providers: [...appConfig.providers, provideHttpClientTesting()],
   });
   const harness = await RouterTestingHarness.create(url);
-  await harness.fixture.whenStable();
+  harness.detectChanges();
   return harness.routeNativeElement?.textContent?.trim() ?? '';
 }
 
 describe('Ruta de la sala', () => {
   it('con un código válido abre la sala', async () => {
     expect(await abrir('/s/0123456789abcdef')).toBe(TEXTOS.cargando);
+  });
+
+  it.each([
+    [400, TEXTOS.linkInvalido],
+    [500, TEXTOS.sinConexion],
+    [429, TEXTOS.cargando],
+  ])('si el pedido responde %i muestra «%s»', async (status, texto) => {
+    TestBed.configureTestingModule({
+      providers: [...appConfig.providers, provideHttpClientTesting()],
+    });
+    const harness = await RouterTestingHarness.create('/s/0123456789abcdef');
+    harness.detectChanges();
+
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/salas/0123456789abcdef/estado')
+      .flush(null, { status, statusText: 'error' });
+    harness.detectChanges();
+
+    expect(harness.routeNativeElement?.textContent?.trim()).toBe(texto);
   });
 
   it.each([
