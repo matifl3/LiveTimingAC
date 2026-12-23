@@ -16,6 +16,7 @@ Cerrar los límites de abuso del backend y el diagnóstico por contadores.
 - Límite de 60 pedidos por minuto por IP en REST, con 429.
 - IP del navegador detrás del proxy.
 - Máximo de 3 espectadores STOMP por código, con heartbeats de 10 s.
+- Un solo hilo para los mensajes que entran por el WebSocket.
 - Resumen de contadores cada 60 s y un test por contador, incluidos `errores_escritor`, `limitados_rest`, `espectadores_rechazados` y `suscripciones_rechazadas`.
 
 ## No entra en esta rama
@@ -33,6 +34,7 @@ Texto tomado de la spec general. Si difiere de ella, manda la spec general.
 
 | ID | Pieza | Regla |
 | --- | --- | --- |
+| RB-15 | Publicación (solo la entrada del WebSocket) | Los mensajes que entran por el WebSocket se procesan con un solo hilo, en el orden en que llegan: con varios, una desconexión puede adelantarse a su suscripción y dejarla registrada para siempre. |
 | RB-17 | Limpieza | Las salas se borran a los 10 minutos sin paquetes. `GET /api/salas/{código}/estado` limita a 60 pedidos por minuto por IP, con una ventana fija por minuto de reloj (en el borde entre dos pueden pasar hasta el doble, y se acepta). Cuentan todos los pedidos a esa ruta, también los que responden 400 o `inactiva`; no cuentan otras rutas ni `/ws`. El pedido que sobra recibe 429 sin cuerpo ni `Retry-After` y se cuenta como `limitados_rest`. La página conserva lo que muestra y reintenta a su ritmo normal. Varias pestañas detrás de la misma IP comparten el cupo, y se acepta. |
 | RB-18 | Espectadores | Hasta 3 conexiones STOMP simultáneas por código, incluida la del piloto si mira la página. Cuentan por código, exista o no la sala: el lugar se conserva aunque la sala se borre, se recree o se reinicie. Cada conexión tiene una sola suscripción a la vez; otra mientras está activa, repetida o a otro código, se rechaza. El lugar se libera al cancelar la suscripción o al cerrarse la conexión. Cliente y servidor mandan heartbeats cada 10 s, y una conexión muerta libera su lugar en 40 s como máximo. El conteo es atómico: nunca hay más de 3. Las consultas REST no cuentan. La cuarta recibe una trama `ERROR` con la cabecera `message` igual a `sala_llena`, se cierra esa conexión y se cuenta como `espectadores_rechazados`; la página muestra “sala llena” sin tabla y vuelve a intentar cada 10 s. Los envíos y suscripciones no permitidos se cuentan como `suscripciones_rechazadas`. No hay tope de conexiones WebSocket por IP: es un riesgo aceptado. |
 | RB-20 | IP del navegador | Detrás de Caddy o nginx, en el mismo servidor, se toma de `X-Forwarded-For`, y solo si la conexión llega desde el proxy local (loopback, `127.0.0.0/8` o `::1`). Se usa el último valor del último encabezado, que es el que agrega el proxy; lo anterior lo puede inventar el cliente. Si falta, está vacío o no es una IP, se usa la dirección de la conexión. La IP se compara en su forma canónica. Que un cliente IPv6 rote direcciones para esquivar el límite es un riesgo aceptado. |
