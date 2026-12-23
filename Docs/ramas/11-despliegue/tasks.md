@@ -12,7 +12,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RNF-7. *Hecho cuando:* `./mvnw package` termina en verde y `java -jar` arranca con HTTP y UDP 9600.
 - [ ] **T-106** Compilar el frontend.
   *Cubre:* RNF-6. *Hecho cuando:* `ng build` genera la carpeta de salida sin errores.
-- [ ] **T-107** Escribir el `Caddyfile`: estáticos, `/api` y `/ws` al backend, con `wss`.
+- [ ] **T-107** Escribir el `Caddyfile`: estáticos, `/api` y `/ws` al backend, con `wss`. El backend se levanta con `livetiming.origen-publico=https://<dominio>`; sin eso `/ws` responde 403 detrás del proxy.
   *Cubre:* RNF-6, D16. *Hecho cuando:* `curl https://<dominio>/api/salas/<código>/estado` responde 200 y el navegador conecta por `wss`.
 - [ ] **T-108** Abrir UDP 9600 en el VPS y dejar el backend como servicio que arranca solo.
   *Cubre:* RNF-5, RNF-4. *Hecho cuando:* `python tests/correr_app.py --host <vps>` muestra Conectado, y tras reiniciar el VPS el backend vuelve solo.

@@ -14,7 +14,7 @@ import org.springframework.messaging.support.MessageBuilder;
 /** El navegador solo lee: no envía, y se suscribe a una sala por su código exacto (RB-15, RNF-9). */
 class ConfiguracionWebSocketTest {
 
-	private final ChannelInterceptor filtro = new ConfiguracionWebSocket().filtroDeClientes();
+	private final ChannelInterceptor filtro = new ConfiguracionWebSocket("").filtroDeClientes();
 
 	@Test
 	void rechazaEnviosDeUnCliente() {

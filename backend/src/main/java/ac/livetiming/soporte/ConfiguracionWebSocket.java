@@ -2,6 +2,7 @@ package ac.livetiming.soporte;
 
 import java.util.regex.Pattern;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageChannel;
@@ -22,6 +23,13 @@ public class ConfiguracionWebSocket implements WebSocketMessageBrokerConfigurer 
 
 	/** El único destino al que puede suscribirse un cliente: el broker simple acepta comodines. */
 	private static final Pattern TOPIC_DE_SALA = Pattern.compile("/topic/sala/[0-9a-f]{16}");
+
+	/** El origen que ve el navegador detrás del proxy con TLS, por ejemplo {@code https://dominio}; vacío sin proxy. */
+	private final String origenPublico;
+
+	public ConfiguracionWebSocket(@Value("${livetiming.origen-publico:}") String origenPublico) {
+		this.origenPublico = origenPublico;
+	}
 
 	@Override
 	public void configureClientInboundChannel(ChannelRegistration canal) {
@@ -50,7 +58,10 @@ public class ConfiguracionWebSocket implements WebSocketMessageBrokerConfigurer 
 
 	@Override
 	public void registerStompEndpoints(StompEndpointRegistry registro) {
-		registro.addEndpoint("/ws");
+		var ws = registro.addEndpoint("/ws");
+		if (!origenPublico.isBlank()) {
+			ws.setAllowedOrigins(origenPublico);
+		}
 	}
 
 	@Override
