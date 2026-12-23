@@ -105,3 +105,17 @@ td {
     white-space: nowrap;
   }
 }
+
+/* Entre el celular y el escritorio: entran las nueve columnas si los nombres se cortan antes. */
+@media (min-width: 600px) and (max-width: 999px) {
+  th,
+  td {
+    padding: 0.25rem 0.2rem;
+    font-size: 0.85rem;
+  }
+
+  .piloto,
+  .auto {
+    max-width: 9vw;
+  }
+}
