@@ -8,7 +8,7 @@
 
 Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hecho cuando». Los comandos de backend se corren en `backend/`, los de frontend en `frontend/` y los de Python en `AppPython/`.
 
-- [ ] **T-62** Crear los `record` `EstadoSala` y `AutoEstado` con los campos de RC.
+- [x] **T-62** Crear los `record` `EstadoSala` y `AutoEstado` con los campos de RC.
   *Cubre:* RC, C5, C8. *Hecho cuando:* `estadoSalaNoIncluyeClaveNiPinNiIp`, `laIpNoApareceEnLaFoto` y `contratoDeEstadoSalaCoincideConLaSpec` pasan.
 - [ ] **T-63** Estado derivado de la sala (`activa`, `sin_datos`, `finalizada`) a partir del reloj.
   *Cubre:* RF-5, RB-16. *Hecho cuando:* `activaMenosDe3Segundos`, `sinDatosEntre3SegundosY2Minutos` y `finalizadaEntre2Y10Minutos` pasan.

@@ -17,7 +17,9 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 
 ## Pendientes
 
-- [ ] **Siguiente paso:** mergear el PR de la rama 06 a `developer`, tildar su criterio C15 y empezar la rama 07.
+- [ ] **Siguiente paso:** rama 07, T-63 (estado derivado de la sala). La rama todavía no tuvo su clarificación (revisión QA), que las ramas anteriores sí tuvieron.
+- [ ] Rama 07, T-65: reforzar `estadoSalaNoIncluyeClaveNiPinNiIp` y `laIpNoApareceEnLaFoto` con una foto armada desde una `Sala` real (C8). Hoy solo miran los nombres de los campos.
+- [ ] Rama 07, T-70: la sala inactiva responde solo `{"estado":"inactiva"}` y los `record` de T-62 serializan también los campos en null.
 - [ ] Rama 05, salto de 201 vueltas o más: con la última pendiente queda una vuelta vieja y falta la `numero - 200` (solo con datos absurdos).
 - [ ] Probar dentro de AC qué manda la app al mirar una repetición y al desconectarse un piloto: si `vueltas` baja, el backend borra el historial y los cruces.
 - [ ] Rama 07: sumar un test de que Última y Mejor salen del juego y no del historial (C9); la spec de la rama 05 lo da por hecho y la 07 no lo planifica.
@@ -82,3 +84,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Rama 06, T-59 a T-61** (2026-12-22). Doblados, sin gaps hasta completar 1 vuelta, diferencia de `mejor` en práctica y qualy y nada sin tipo confirmado. Con esto la rama tiene sus 6 tareas. `./mvnw -B clean test`: 255 tests en verde.
 - **Revisión de la rama 06** (2026-12-22). Arreglados los hallazgos 1 (retroceso sobre la línea), 4 (spline 1.0), 6 y 7 (tests) de `revision.md`, cada test nuevo de 6 y 7 comprobado con una mutación. `./mvnw -B clean test`: 262 tests en verde. Después, el hallazgo 5: en el simulador toda la grilla larga detrás de la línea. `check_py33.py` sin problemas y `listener.py` + `correr_app.py --tipo 2` sin paquetes perdidos ni inválidos. El 8 quedó anotado como T-65b en la rama 07. El 2 quedó cubierto descartando los saltos de casi una vuelta (264 tests en verde), sin probar en AC. El 3 (pausa offline) quedó como límite aceptado, decidido por el usuario: `revision.md` está cerrado.
 - **Validación de la rama 06** (2026-12-22). `./mvnw -B clean test`: 264 tests en verde y `check_py33.py` sin problemas. De 16 cláusulas de RB-14 rotas a propósito, los tests detectan 15. Veredicto: faltaban aclarar en RB-14 los saltos de casi una vuelta, dos tests y el PR. Los dos primeros quedaron hechos (266 tests en verde).
+- **Rama 07, T-62** (2026-12-22). `EstadoSala` y `AutoEstado` en el paquete `publicacion`; `EstadoAuto` pasó a público. El PR #17 (rama 06) ya está mergeado y C15 tildado. `./mvnw -B clean test`: 270 tests en verde.
