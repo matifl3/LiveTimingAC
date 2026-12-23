@@ -46,8 +46,16 @@
                 <td class="piloto">{{ fila.piloto }}</td>
                 <td class="auto">{{ fila.auto || textos.sinDato }}</td>
                 <td class="vueltas">{{ fila.vueltas ?? textos.sinDato }}</td>
-                <td class="ultima">{{ tiempo(fila.ultima) }}</td>
-                <td class="mejor">{{ tiempo(fila.mejor) }}</td>
+                <td class="ultima">
+                  <app-marca-vuelta [marca]="fila.mejorPersonal ? 'personal' : null">
+                    {{ tiempo(fila.ultima) }}
+                  </app-marca-vuelta>
+                </td>
+                <td class="mejor">
+                  <app-marca-vuelta [marca]="fila.mejorGlobal ? 'global' : null">
+                    {{ tiempo(fila.mejor) }}
+                  </app-marca-vuelta>
+                </td>
                 <td class="gap">{{ gap(fila.gapLider, fila.vueltasDoblado) }}</td>
                 <td class="intervalo">{{ gap(fila.intervalo) }}</td>
                 <td class="estado-auto">{{ textos.estadosAuto[fila.estado] }}</td>

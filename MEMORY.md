@@ -109,3 +109,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Rama 09, T-91** (2026-12-23). Cabecera con pista, layout, tipo y estado; la plantilla pasó a `pantalla-sala.html`. `pantalla-falsa.ts` arma la sala en los tests. `ng test --watch=false`: 76 tests en verde.
 - **Rama 09, T-92** (2026-12-23). Tabla con las columnas de RF-3 en orden de `posicion`; «sin pilotos todavía» si no hay autos. `ng test --watch=false`: 80 tests en verde.
 - **Rama 09, T-93** (2026-12-23). Desconectados atenuados; `viejo` en gris y cursiva solo con la sala activa. `ng test --watch=false`: 84 tests en verde.
+- **Rama 09, T-94** (2026-12-23). `MarcaVuelta`: violeta `◆` para `mejorGlobal` y verde `▲` para `mejorPersonal`. `ng test --watch=false`: 87 tests en verde.

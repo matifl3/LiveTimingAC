@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, input } from '@angular/core';
 
 import { EstadoSala } from './estado-sala';
 import { formatearGap, formatearTiempo } from './formatos';
+import { MarcaVuelta } from './marcas-vuelta';
 import { ServicioSala } from './servicio-sala';
 import { TEXTOS } from './textos';
 
@@ -10,6 +11,7 @@ const CODIGO = /^[0-9a-f]{16}$/;
 /** La única pantalla: la sala de `/s/{código}`. Cualquier otra URL llega sin un código válido. */
 @Component({
   selector: 'app-pantalla-sala',
+  imports: [MarcaVuelta],
   providers: [ServicioSala],
   templateUrl: './pantalla-sala.html',
   styleUrl: './pantalla-sala.css',
