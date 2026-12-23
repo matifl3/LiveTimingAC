@@ -19,9 +19,11 @@ class Auto {
 	/** Último piloto no vacío, para saber si cambió (RB-09). */
 	private String ultimoNombre;
 	private final HistorialVueltas historial = new HistorialVueltas();
-	/** Los cruces los llena la rama 6. */
-	private final Long[] cruces = new Long[MINI_SECTORES];
-	private final Long[] crucesAnteriores = new Long[MINI_SECTORES];
+	/** Último cruce de cada borde y el de la vuelta anterior (RB-14). */
+	private final Cruce[] cruces = new Cruce[MINI_SECTORES];
+	private final Cruce[] crucesAnteriores = new Cruce[MINI_SECTORES];
+	/** Última muestra con distancia, para interpolar el cruce; null si no hay. */
+	private Muestra muestra;
 	/** {@code ts} del último timing aplicado; null si todavía no hubo (RB-07). */
 	private Long ultimoTs;
 	private AutoTiming ultimoTiming;
@@ -58,6 +60,7 @@ class Auto {
 		if (historial.aplicar(datos.vueltas(), datos.ultima(), ts, ahora)) {
 			borrarCruces();
 		}
+		CalculadorGaps.registrarCruces(this, datos.vueltas(), datos.spline(), ts);
 		Integer mejor = datos.mejor();
 		if (mejor != null && mejor > 0 && !mejor.equals(ultimoMejor)) {
 			ultimoMejor = mejor;
@@ -73,6 +76,7 @@ class Auto {
 	void borrarCruces() {
 		Arrays.fill(cruces, null);
 		Arrays.fill(crucesAnteriores, null);
+		muestra = null;
 	}
 
 	List<Vuelta> vueltas() {
@@ -83,8 +87,20 @@ class Auto {
 		return historial;
 	}
 
-	Long[] cruces() {
+	Cruce[] cruces() {
 		return cruces;
+	}
+
+	Cruce[] crucesAnteriores() {
+		return crucesAnteriores;
+	}
+
+	Muestra muestra() {
+		return muestra;
+	}
+
+	void muestra(Muestra nueva) {
+		muestra = nueva;
 	}
 
 	Long ultimoTs() {
