@@ -34,7 +34,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RB-15, RB-21, RC. *Hecho cuando:* `restYStompEntreganLaMismaFoto` y `codigoSinSalaRespondeInactivaConHttp200` pasan.
 - [x] **T-71** Responder 400 si el código no tiene 16 caracteres `0-9a-f` en minúscula.
   *Cubre:* RC. *Hecho cuando:* `codigoInvalidoDa400` pasa.
-- [ ] **T-72** `EmisorAcks`: enviar el ack por el socket del receptor, como máximo uno por segundo por (`sala`, `emisor`) con `LimitadorVentana`. Un error se cuenta como `errores_ack`.
+- [x] **T-72** `EmisorAcks`: enviar el ack por el socket del receptor, como máximo uno por segundo por (`sala`, `emisor`) con `LimitadorVentana`. Un error se cuenta como `errores_ack`.
   *Cubre:* RB-02, PU. *Hecho cuando:* `maximoUnAckPorSegundoPorEmisor`, `elAckSaleDelPuertoDelReceptor` y `unFalloAlEnviarElAckSeCuentaYNoCortaElHilo` pasan.
 - [ ] **T-73** Pedir el ack solo cuando el paquete fue aceptado.
   *Cubre:* RB-02. *Hecho cuando:* `respondeAckSoloAPaquetesAceptados`, `noRespondeAckSiRechazaPorLimite` y `noRespondeAckAlTipoNoSoportado` pasan.
