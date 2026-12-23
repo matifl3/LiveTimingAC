@@ -104,6 +104,29 @@ class CalculadorGapsTest {
 	}
 
 	@Test
+	void splineQueCambiaAntesQueVueltasNoPierdeBordes() {
+		timing(auto, 5, 0.9900, 1000);
+		timing(auto, 5, 0.0050, 1100);
+		assertThat(auto.muestra().distancia()).as("no retrocede una vuelta").isEqualTo(59_900);
+
+		timing(auto, 6, 0.0150, 1200);
+
+		assertThat(auto.cruces()[0]).isNotNull().extracting(Cruce::vuelta).isEqualTo(6);
+		assertThat(auto.cruces()[1]).isNotNull().extracting(Cruce::vuelta).isEqualTo(6);
+	}
+
+	@Test
+	void vueltasQueCambiaAntesQueSplineNoAdelantaUnaVuelta() {
+		timing(auto, 5, 0.9900, 1000);
+		timing(auto, 6, 0.9990, 1100);
+		assertThat(auto.muestra().distancia()).as("no avanza una vuelta").isEqualTo(59_900);
+
+		timing(auto, 6, 0.0050, 1200);
+
+		assertThat(auto.cruces()[0]).isNotNull().extracting(Cruce::vuelta).isEqualTo(6);
+	}
+
+	@Test
 	void splineRedondeadoAUnoNoAdelantaUnaVuelta() {
 		timing(auto, 0, 0.9800, 1000);
 		timing(auto, 0, 1.0, 1100);

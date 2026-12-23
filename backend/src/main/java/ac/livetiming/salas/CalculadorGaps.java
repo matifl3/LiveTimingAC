@@ -130,8 +130,9 @@ final class CalculadorGaps {
 		long enLaVuelta = Math.min(Math.round(spline * UNA_VUELTA), UNA_VUELTA - 1);
 		Muestra ahora = new Muestra(vueltas * UNA_VUELTA + enLaVuelta, ts);
 		long avanzado = antes == null ? 0 : ahora.distancia() - antes.distancia();
-		// Casi una vuelta de golpe es un retroceso sobre la línea, donde vueltas no baja: no se adopta.
-		if (avanzado >= UNA_VUELTA - AVANCE_MAXIMO && avanzado < UNA_VUELTA) {
+		// Un salto de casi una vuelta, en cualquier sentido, no es real: es un retroceso sobre la línea, donde
+		// vueltas no baja, o vueltas y spline que no cambiaron juntos. La muestra no se adopta.
+		if (Math.abs(Math.abs(avanzado) - UNA_VUELTA) <= AVANCE_MAXIMO) {
 			return;
 		}
 		auto.muestra(ahora);

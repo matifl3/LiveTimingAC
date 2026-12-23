@@ -1,6 +1,6 @@
 # Rama 06: hallazgos de la revisión de código
 
-`/code-review max` del 2026-12-22 sobre `feature/gaps-carrera` (commit `3666652`). **Arreglados: 1, 4, 5, 6, 7 y 8. Quedan 2, 3 y 9.**
+`/code-review max` del 2026-12-22 sobre `feature/gaps-carrera` (commit `3666652`). **Resueltos: 1, 2, 4, 5, 6, 7, 8 y 9. Queda el 3.**
 
 La revisión se hizo solo leyendo código: no se corrió el build ni los tests, así que los escenarios de falla no están reproducidos. Los gaps todavía no se ven en pantalla porque `CalculadorGaps.calcular` recién se llama en la rama 07. Los números de línea son los del commit revisado.
 
@@ -16,7 +16,7 @@ El salto de casi una vuelta se rechaza para los cruces, pero igual queda como mu
 - **Arreglo:** tratar ese salto como retroceso (no adoptarlo como muestra) y sumar un test sobre la línea.
 - **Supuesto sin probar:** AC no baja `vueltas` al cruzar la línea hacia atrás.
 
-### 2. `vueltas` y `spline` desfasados (línea 129)
+### 2. `vueltas` y `spline` desfasados (línea 129) · arreglado, sin probar en AC
 
 La distancia es `vueltas + spline`, sin chequeo de coherencia.
 
@@ -66,7 +66,7 @@ T-62 a T-74 no lo incluyen, así que la foto puede salir con `gapLider`, `interv
 
 - **Arreglo:** sumar a la rama 07 una tarea con un test de que la foto de carrera lleva los gaps.
 
-### 9. `.idea/` en stage
+### 9. `.idea/` en stage · sin nada en stage al revisarlo
 
 En la máquina donde se revisó quedaron cinco archivos de `.idea/` en stage, sin commitear, con `misc.xml` en JDK 25.
 
