@@ -26,18 +26,22 @@ class EmisorAcksTest {
 	private final EmisorAcks acks = new EmisorAcks(contadores, reloj);
 
 	@Test
-	void maximoUnAckPorSegundoPorEmisor() throws IOException {
+	void maximoUnAckPorSegundoPorSalaYEmisor() throws IOException {
 		try (DatagramSocket backend = enLoopback(); DatagramSocket app = enLoopback()) {
 			acks.usar(backend);
 
 			enviar("aaaaaaaa", 1, app);
 			enviar("aaaaaaaa", 2, app);
 			enviar("bbbbbbbb", 3, app);
+			// El mismo emisor en otra sala tiene su propio cupo.
+			acks.enviar("f".repeat(32), "aaaaaaaa", 5,
+					new InetSocketAddress(InetAddress.getLoopbackAddress(), app.getLocalPort()));
 			reloj.avanzar(Duration.ofSeconds(1));
 			enviar("aaaaaaaa", 4, app);
 
 			assertThat(recibir(app)).isEqualTo("{\"t\":\"ack\",\"seq\":1}");
 			assertThat(recibir(app)).as("el 2 no sale; otro emisor sí").isEqualTo("{\"t\":\"ack\",\"seq\":3}");
+			assertThat(recibir(app)).as("otra sala sí").isEqualTo("{\"t\":\"ack\",\"seq\":5}");
 			assertThat(recibir(app)).isEqualTo("{\"t\":\"ack\",\"seq\":4}");
 		}
 	}
