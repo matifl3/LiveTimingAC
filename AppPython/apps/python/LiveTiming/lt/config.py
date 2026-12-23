@@ -99,8 +99,8 @@ def _obtener_sala(archivo, ruta_ini, sala_ini, log):
         if archivo:
             with open(archivo, 'r', encoding='utf-8-sig', errors='replace') as f:
                 texto = f.read().strip()
-    except FileNotFoundError:
-        pass
+    except (FileNotFoundError, NotADirectoryError):
+        pass  # no existe: Linux da el segundo si algo ocupa el lugar de la carpeta
     except Exception as e:
         # No se pisa: puede tener la clave de siempre.
         log('No pude leer sala.txt ({0!r}); el link es temporal'.format(e))

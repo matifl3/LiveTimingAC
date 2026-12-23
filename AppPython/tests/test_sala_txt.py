@@ -118,6 +118,22 @@ class SalaTxtTest(unittest.TestCase):
         self.assertTrue(c.link_temporal)
         self.assertEqual(self.leer(self.ini), 'sala={0}\n'.format(CLAVE))
 
+    def test_unaRutaBloqueadaEsUnArchivoQueNoExiste(self):
+        # Linux da NotADirectoryError donde Windows da FileNotFoundError.
+        self.escribir(self.ini, 'sala={0}\n'.format(CLAVE))
+        abrir = open
+
+        def bloqueada(ruta, *args, **kwargs):
+            if ruta.startswith(self.archivo):
+                raise NotADirectoryError(20, 'no es una carpeta')
+            return abrir(ruta, *args, **kwargs)
+
+        with mock.patch.object(lt_config, 'open', bloqueada, create=True):
+            c = self.cargar()
+
+        self.assertEqual(c.sala, CLAVE)
+        self.assertTrue(c.link_temporal)
+
     def test_noPisaUnArchivoIlegible(self):
         os.makedirs(os.path.dirname(self.archivo))
         self.escribir(self.archivo, CLAVE + '\n')
