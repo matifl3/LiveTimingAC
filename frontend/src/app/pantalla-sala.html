@@ -8,6 +8,9 @@
   } @else if (!servicio.foto()) {
     <p>{{ textos.cargando }}</p>
   }
+  @if (servicio.foto()?.estado === 'inactiva') {
+    <p>{{ textos.salaInactiva }}</p>
+  }
   @if (abierta(); as sala) {
     <div [class.atenuada]="servicio.problema() === 'sin_conexion'">
       <header>
