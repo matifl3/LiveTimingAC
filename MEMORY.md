@@ -17,7 +17,7 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 
 ## Pendientes
 
-- [ ] **Siguiente paso:** rama 07, T-63 (estado derivado de la sala). La rama todavía no tuvo su clarificación (revisión QA), que las ramas anteriores sí tuvieron.
+- [ ] **Siguiente paso:** rama 07, T-63 (estado derivado de la sala). Antes de seguir, resolver los puntos de la clarificación (revisión QA del 2026-12-22, sin resolver todavía).
 - [ ] Rama 07, T-65: reforzar `estadoSalaNoIncluyeClaveNiPinNiIp` y `laIpNoApareceEnLaFoto` con una foto armada desde una `Sala` real (C8). Hoy solo miran los nombres de los campos.
 - [ ] Rama 07, T-70: la sala inactiva responde solo `{"estado":"inactiva"}` y los `record` de T-62 serializan también los campos en null.
 - [ ] Rama 05, salto de 201 vueltas o más: con la última pendiente queda una vuelta vieja y falta la `numero - 200` (solo con datos absurdos).
