@@ -186,4 +186,62 @@ describe('servicio-sala: foto inicial', () => {
       expect(correr(20_000)).toBe(0);
     });
   });
+
+  describe('reconexión', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      rest.expectOne(URL);
+      servicio.abrir(CODIGO);
+    });
+    afterEach(() => vi.useRealTimers());
+
+    const abrirSala = () => {
+      rest.expectOne(URL).flush(SALA);
+      const cliente = stomp.clientes.at(-1)!;
+      cliente.conectar();
+      return cliente;
+    };
+
+    it('reconectaTrasUnCorteConservandoLaTabla', () => {
+      const primero = abrirSala();
+
+      primero.cortar();
+
+      expect(servicio.problema()).toBe('sin_conexion');
+      expect(servicio.foto()).toEqual(SALA);
+      expect(primero.activo).toBe(false);
+      expect(primero.config.reconnectDelay).toBe(0);
+
+      vi.advanceTimersByTime(3000);
+      const segundo = abrirSala();
+
+      expect(segundo).not.toBe(primero);
+      expect(segundo.destinos).toEqual([`/topic/sala/${CODIGO}`]);
+      expect(servicio.problema()).toBeNull();
+    });
+
+    it('si el WebSocket sigue fallando, después de un minuto espacia los intentos', () => {
+      abrirSala().cortar();
+      let pedidos = 0;
+      for (let t = 0; t < 90_000; t += 500) {
+        vi.advanceTimersByTime(500);
+        for (const pedido of rest.match(URL)) {
+          pedido.flush(SALA);
+          stomp.clientes.at(-1)!.cortar();
+          pedidos++;
+        }
+      }
+
+      expect(pedidos).toBe(23);
+    });
+
+    it('un pedido que no responde en 10 s es falta de conexión', () => {
+      const pedido = rest.expectOne(URL);
+
+      vi.advanceTimersByTime(10_000);
+
+      expect(pedido.cancelled).toBe(true);
+      expect(servicio.problema()).toBe('sin_conexion');
+    });
+  });
 });

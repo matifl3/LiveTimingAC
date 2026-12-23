@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, Injectable, InjectionToken, inject, signal } from '@angular/core';
 import { Client, StompConfig } from '@stomp/stompjs';
-import { Subscription } from 'rxjs';
+import { Subscription, timeout } from 'rxjs';
 
 import { RespuestaSala } from './estado-sala';
 
@@ -13,6 +13,8 @@ type ClienteStomp = Pick<Client, 'activate' | 'deactivate' | 'subscribe'>;
 const RAPIDO_MS = 3_000;
 const LENTO_MS = 10_000;
 const UN_MINUTO_MS = 60_000;
+/** Un pedido o una conexión que no responde en este tiempo se da por perdido. */
+const ESPERA_MAXIMA_MS = 10_000;
 
 /** Cómo se crea el cliente STOMP; los tests ponen un doble. */
 export const CREAR_CLIENTE = new InjectionToken<(config: StompConfig) => ClienteStomp>(
@@ -53,16 +55,19 @@ export class ServicioSala {
   private pedir(): void {
     this.pedido?.unsubscribe();
     clearTimeout(this.reintento);
-    this.pedido = this.http.get<RespuestaSala>(`/api/salas/${this.codigo}/estado`).subscribe({
-      next: (foto) => {
-        this.recibir(foto);
-        // Solo se suscribe si la sala existe: así no ocupa un lugar de espectador de más.
-        if (foto.estado !== 'inactiva' && !this.cliente) {
-          this.suscribir();
-        }
-      },
-      error: (error: HttpErrorResponse) => this.fallo(error.status),
-    });
+    this.pedido = this.http
+      .get<RespuestaSala>(`/api/salas/${this.codigo}/estado`)
+      .pipe(timeout(ESPERA_MAXIMA_MS))
+      .subscribe({
+        next: (foto) => {
+          this.recibir(foto);
+          // Solo se suscribe si la sala existe: así no ocupa un lugar de espectador de más.
+          if (foto.estado !== 'inactiva' && !this.cliente) {
+            this.suscribir();
+          }
+        },
+        error: (error: HttpErrorResponse) => this.fallo(error.status),
+      });
   }
 
   private suscribir(): void {
@@ -70,6 +75,16 @@ export class ServicioSala {
       brokerURL: `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`,
       // La reconexión la maneja este servicio, que antes vuelve a pedir la foto por REST.
       reconnectDelay: 0,
+      connectionTimeout: ESPERA_MAXIMA_MS,
+      // Con la red caída, cerrar el socket puede tardar mucho: se lo abandona y se avisa ya.
+      discardWebsocketOnCommFailure: true,
+      onWebSocketClose: () => {
+        if (this.cliente === cliente) {
+          this.desconectar();
+          this.problema.set('sin_conexion');
+          this.programarReintento();
+        }
+      },
       onConnect: () => {
         this.desde = null;
         this.problema.set(null);
