@@ -62,6 +62,20 @@ class EmisorAcksTest {
 
 	@Test
 	void unFalloAlEnviarElAckSeCuentaYNoCortaElHilo() throws IOException {
+		try (DatagramSocket app = enLoopback(); DatagramSocket otro = enLoopback();
+				DatagramSocket roto = enLoopback()) {
+			// Conectado a otra dirección: enviar a la app falla.
+			roto.connect(otro.getLocalSocketAddress());
+			acks.usar(roto);
+
+			enviar("aaaaaaaa", 1, app);
+
+			assertThat(contadores.valor(ContadoresDiagnostico.ERRORES_ACK)).isEqualTo(1);
+		}
+	}
+
+	@Test
+	void alApagarNoCuentaErroresDeAck() throws IOException {
 		try (DatagramSocket app = enLoopback()) {
 			DatagramSocket cerrado = enLoopback();
 			cerrado.close();
@@ -69,7 +83,7 @@ class EmisorAcksTest {
 
 			enviar("aaaaaaaa", 1, app);
 
-			assertThat(contadores.valor(ContadoresDiagnostico.ERRORES_ACK)).isEqualTo(1);
+			assertThat(contadores.valor(ContadoresDiagnostico.ERRORES_ACK)).isZero();
 		}
 	}
 

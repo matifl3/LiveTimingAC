@@ -39,13 +39,17 @@ public class EmisorAcks {
 	/** Un error se cuenta y no se reintenta: la app sigue mandando y habrá otro. */
 	public void enviar(String sala, String emisor, long seq, InetSocketAddress destino) {
 		DatagramSocket abierto = socket;
-		if (abierto == null || !unoPorSegundo.permitir(sala + ":" + emisor)) {
+		if (abierto == null || abierto.isClosed() || !unoPorSegundo.permitir(sala + ":" + emisor)) {
 			return;
 		}
 		byte[] datos = ("{\"t\":\"ack\",\"seq\":" + seq + "}").getBytes(StandardCharsets.US_ASCII);
 		try {
 			abierto.send(new DatagramPacket(datos, datos.length, destino));
 		} catch (IOException | RuntimeException e) {
+			// El receptor cierra el socket al apagar, antes de que pare el hilo escritor: no es un error.
+			if (abierto.isClosed()) {
+				return;
+			}
 			contadores.incrementar(ContadoresDiagnostico.ERRORES_ACK);
 			LOG.warn("Error al enviar un ack a {}: {}", destino, e.toString());
 		}
