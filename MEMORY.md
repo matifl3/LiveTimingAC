@@ -18,6 +18,8 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 ## Pendientes
 
 - [ ] **Siguiente paso:** validar la rama 07 (`/sdd-validate 07-publicacion-rest-stomp`) y abrir su PR a `developer`.
+- [ ] Rama 08, antes de implementar T-77: Spring puede procesar `SUBSCRIBE` y `DISCONNECT` en desorden y dejar suscripciones huérfanas. El arreglo (`setPreserveReceiveOrder(true)`) haría que un rechazo no mande la trama `ERROR`, de la que depende `sala_llena` (RB-18). Sale del code review de la 07, sin reproducir.
+- [ ] Rama 11: con más de una IPv4 en el VPS, el ack puede salir por otra IP y la app muestra «Sin conexion» (code review de la 07).
 - [ ] Rama 05, salto de 201 vueltas o más: con la última pendiente queda una vuelta vieja y falta la `numero - 200` (solo con datos absurdos).
 - [ ] Probar dentro de AC qué manda la app al mirar una repetición y al desconectarse un piloto: si `vueltas` baja, el backend borra el historial y los cruces.
 - [ ] Probar dentro de AC si `vueltas` y `spline` cambian juntos en la línea y si el `ts` avanza con el juego en pausa (gaps, rama 06).
@@ -82,3 +84,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Rama 07, T-62** (2026-12-22). `EstadoSala` y `AutoEstado` en el paquete `publicacion`; `EstadoAuto` pasó a público. El PR #17 (rama 06) ya está mergeado y C15 tildado. `./mvnw -B clean test`: 270 tests en verde.
 - **Clarificación de la rama 07** (2026-12-22). Resueltos los 27 puntos de la revisión QA en la spec general, la spec, el plan y las tareas de la rama 07 (suma T-65c y T-69b), el plan maestro y las ramas 08 y 09. El usuario aprobó las respuestas propuestas. Lo que más cambia: STOMP publica comparando fotos (sin `version`), el interceptor de seguridad entra en la 07 porque el broker simple acepta comodines y envíos de clientes, y al cambiar de piloto se descarta su último `timing`.
 - **Rama 07, T-63 a T-74** (2026-12-23). Estado de la sala, foto por REST y STOMP, `Tick`, borrado a los 10 minutos y acks. La foto la arma `Sala`, no `PublicadorEstado`. `./mvnw -B clean test`: 304 tests en verde. T-74 con el jar y `correr_app.py`: sala `activa` con 20 autos, gaps cargados y la ventana Conectado. `correr_app.py` escribe la clave en `config.ini` y crea `link.txt`: restaurarlos siempre antes de commitear.
+- **Code review de la rama 07** (2026-12-23). 12 hallazgos; arreglados en la 07 el origen de `/ws` detrás del proxy (`livetiming.origen-publico`), el orden de las fotos, los errores de ack al apagar, el log de sala borrada y los huecos de tests. Suscripciones sin límite y heartbeats quedan para la 08. `./mvnw -B clean test`: 308 tests en verde.
