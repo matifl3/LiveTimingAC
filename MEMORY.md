@@ -17,7 +17,7 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 
 ## Pendientes
 
-- [ ] **Siguiente paso:** implementar la rama 09 (`/sdd-implements 09-frontend-sala T-83b`).
+- [ ] **Siguiente paso:** implementar la rama 09 (`/sdd-implements 09-frontend-sala T-84`).
 - [ ] Code review de la rama 08: quedan los hallazgos menores sin arreglar. Antes del despliegue (rama 11), medir el canal de salida del WebSocket (dos clientes con la red colgada podrían frenar a todos). Además: heartbeat 0 declarado por el cliente, `SUBSCRIBE` sin `id`, `@Scheduled` sin scheduler propio, borde del minuto en `LimitadorVentana` y tres tests flojos (`SalaLlenaStompTest` puede colgarse si falla, `EmisorAcksTest` del apagado y `ResumenDeContadoresTest` intermitente).
 - [ ] Rama 11: con más de una IPv4 en el VPS, el ack puede salir por otra IP y la app muestra «Sin conexion» (code review de la 07).
 - [ ] Rama 05, salto de 201 vueltas o más: con la última pendiente queda una vuelta vieja y falta la `numero - 200` (solo con datos absurdos).
@@ -96,3 +96,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Validación de la rama 08** (2026-12-23). Cumplida. `./mvnw -B clean test`: 334 tests en verde; 11 reglas rotas a propósito en una copia y las 11 detectadas. Contra el servidor real: 429 en el pedido 61, la cuarta conexión recibe `sala_llena` y se cierra, las conexiones mudas se liberan a los 38,4 s y el resumen de contadores sale. Sin test automático: el cierre de la cuarta conexión y el máximo de 40 s. Con el tope de espectadores roto, `SalaLlenaStompTest` se cuelga en vez de fallar.
 - **Rama 09, T-82** (2026-12-23). `textos.ts` con los textos de la interfaz; `textos.spec.ts` falla si una plantilla tiene texto escrito a mano. `ng test --watch=false`: 6 tests en verde.
 - **Rama 09, T-83** (2026-12-23). `estado-sala.ts` con `EstadoSala`, `AutoEstado` y `RespuestaSala` (con la sala inactiva llega solo `estado`). `ng test --watch=false`: 9 tests en verde.
+- **Rama 09, T-83b** (2026-12-23). Ruta `/s/{código}` en `PantallaSala`; cualquier otra URL o código muestra «link inválido» sin pedidos. `ng test --watch=false`: 18 tests en verde.

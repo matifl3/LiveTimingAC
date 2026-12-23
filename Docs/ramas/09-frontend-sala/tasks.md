@@ -14,7 +14,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RF-9, C13. *Hecho cuando:* ningún componente tiene texto visible escrito en su plantilla.
 - [x] **T-83** Interfaces TypeScript de `EstadoSala` y `AutoEstado`, iguales a RC.
   *Cubre:* RC. *Hecho cuando:* compila y los nombres de los campos coinciden con la spec.
-- [ ] **T-83b** Ruta `/s/{código}` y pantalla «link inválido».
+- [x] **T-83b** Ruta `/s/{código}` y pantalla «link inválido».
   *Cubre:* RF-2, RC. *Hecho cuando:* los tests cubren un código válido, la raíz, un largo incorrecto y mayúsculas, sin pedidos en los tres últimos.
 - [ ] **T-84** `formatos`: tiempo como `m:ss.mmm` y `—` para `null`.
   *Cubre:* RF-9. *Hecho cuando:* los tests cubren 83456 → `1:23.456`, 723456 → `12:03.456`, `null` → `—` y 0 → `—`.
