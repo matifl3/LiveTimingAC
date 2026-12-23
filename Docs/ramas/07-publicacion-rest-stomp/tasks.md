@@ -16,6 +16,8 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RB-16. *Hecho cuando:* `paqueteAceptadoVuelveAActivaSinReiniciar` y `salaFinalizadaConservaSuCodigo` pasan.
 - [ ] **T-65** Armar la foto desde `Sala`: marcar `viejo` a los 1500 ms sin actualizar.
   *Cubre:* RF-5, RB-15. *Hecho cuando:* `marcaViejoElAutoSinActualizarHace1500ms` pasa.
+- [ ] **T-65b** Llenar `gapLider`, `intervalo` y `vueltasDoblado` de la foto con `CalculadorGaps.calcular`, sobre las filas del clasificador y con el tipo confirmado.
+  *Cubre:* RF-3, RB-14. *Hecho cuando:* `laFotoDeCarreraLlevaLosGaps` pasa.
 - [ ] **T-66** Calcular `mejorGlobal` y `mejorPersonal` en la foto.
   *Cubre:* RF-7. *Hecho cuando:* `marcaMejorGlobalYPersonal` pasa.
 - [ ] **T-67** `Tick`: borrar la sala a los 10 minutos y publicar `inactiva` una vez.

@@ -17,7 +17,7 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 
 ## Pendientes
 
-- [ ] **Siguiente paso:** cerrar lo que queda de [`revision.md`](Docs/ramas/06-gaps-carrera/revision.md) (2 y 3 dependen de probar en AC y de decidir la pausa; 8 y 9), validar la rama 06 (`/sdd-validate 06-gaps-carrera`) y abrir su PR a `developer`.
+- [ ] **Siguiente paso:** cerrar lo que queda de [`revision.md`](Docs/ramas/06-gaps-carrera/revision.md) (2 y 3 dependen de probar en AC y de decidir la pausa; y 9), validar la rama 06 (`/sdd-validate 06-gaps-carrera`) y abrir su PR a `developer`.
 - [ ] RB-14 dice que tras un avance de más de 0,1 de vuelta «se sigue desde la muestra nueva», pero entre 0,9 y 1 vuelta ahora la muestra no se adopta (retroceso sobre la línea). Falta aclararlo en la spec.
 - [ ] Rama 05, salto de 201 vueltas o más: con la última pendiente queda una vuelta vieja y falta la `numero - 200` (solo con datos absurdos).
 - [ ] Probar dentro de AC qué manda la app al mirar una repetición y al desconectarse un piloto: si `vueltas` baja, el backend borra el historial y los cruces.
@@ -81,4 +81,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Rama 06, T-57** (2026-12-22). No registran cruces los retrocesos, el repaso de lo recorrido, los avances de más de 0,1 de vuelta, las muestras sin dato ni las bajas aisladas. `./mvnw -B clean test`: 245 tests en verde.
 - **Rama 06, T-58** (2026-12-22). `CalculadorGaps.calcular(filas, tipo)` devuelve un `Gap` por fila del clasificador; todavía no lo llama nadie (rama 07). `./mvnw -B clean test`: 249 tests en verde.
 - **Rama 06, T-59 a T-61** (2026-12-22). Doblados, sin gaps hasta completar 1 vuelta, diferencia de `mejor` en práctica y qualy y nada sin tipo confirmado. Con esto la rama tiene sus 6 tareas. `./mvnw -B clean test`: 255 tests en verde.
-- **Revisión de la rama 06** (2026-12-22). Arreglados los hallazgos 1 (retroceso sobre la línea), 4 (spline 1.0), 6 y 7 (tests) de `revision.md`, cada test nuevo de 6 y 7 comprobado con una mutación. `./mvnw -B clean test`: 262 tests en verde. Después, el hallazgo 5: en el simulador toda la grilla larga detrás de la línea. `check_py33.py` sin problemas y `listener.py` + `correr_app.py --tipo 2` sin paquetes perdidos ni inválidos.
+- **Revisión de la rama 06** (2026-12-22). Arreglados los hallazgos 1 (retroceso sobre la línea), 4 (spline 1.0), 6 y 7 (tests) de `revision.md`, cada test nuevo de 6 y 7 comprobado con una mutación. `./mvnw -B clean test`: 262 tests en verde. Después, el hallazgo 5: en el simulador toda la grilla larga detrás de la línea. `check_py33.py` sin problemas y `listener.py` + `correr_app.py --tipo 2` sin paquetes perdidos ni inválidos. El 8 quedó anotado como T-65b en la rama 07.

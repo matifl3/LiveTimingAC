@@ -1,6 +1,6 @@
 # Rama 06: hallazgos de la revisión de código
 
-`/code-review max` del 2026-12-22 sobre `feature/gaps-carrera` (commit `3666652`). **Arreglados: 1, 4, 5, 6 y 7. Quedan 2, 3, 8 y 9.**
+`/code-review max` del 2026-12-22 sobre `feature/gaps-carrera` (commit `3666652`). **Arreglados: 1, 4, 5, 6, 7 y 8. Quedan 2, 3 y 9.**
 
 La revisión se hizo solo leyendo código: no se corrió el build ni los tests, así que los escenarios de falla no están reproducidos. Los gaps todavía no se ven en pantalla porque `CalculadorGaps.calcular` recién se llama en la rama 07. Los números de línea son los del commit revisado.
 
@@ -60,7 +60,7 @@ Sin test: la comparación de vuelta de la referencia, `muestra = null` en `borra
 
 - **Arreglo:** probar una referencia con cruces solo de otras vueltas, un cambio de emisor, un auto sin timing o con `mejor` null y un doblado a 1,6 vueltas.
 
-### 8. La rama 07 no planifica llamar a `calcular` (`spec.md:23` de esta rama)
+### 8. La rama 07 no planifica llamar a `calcular` (`spec.md:23` de esta rama) · anotado como T-65b
 
 T-62 a T-74 no lo incluyen, así que la foto puede salir con `gapLider`, `intervalo` y `vueltasDoblado` siempre en null y los tests pasar igual.
 
