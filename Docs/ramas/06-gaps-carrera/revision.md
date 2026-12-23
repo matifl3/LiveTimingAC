@@ -1,6 +1,6 @@
 # Rama 06: hallazgos de la revisión de código
 
-`/code-review max` del 2026-12-22 sobre `feature/gaps-carrera` (commit `3666652`). **Arreglados: 1, 4, 6 y 7. Quedan 2, 3, 5, 8 y 9.**
+`/code-review max` del 2026-12-22 sobre `feature/gaps-carrera` (commit `3666652`). **Arreglados: 1, 4, 5, 6 y 7. Quedan 2, 3, 8 y 9.**
 
 La revisión se hizo solo leyendo código: no se corrió el build ni los tests, así que los escenarios de falla no están reproducidos. Los gaps todavía no se ven en pantalla porque `CalculadorGaps.calcular` recién se llama en la rama 07. Los números de línea son los del commit revisado.
 
@@ -39,7 +39,7 @@ Un spline de 0,99995 o más llega redondeado a 1.0. Con `vueltas` 0 se anota el 
 
 ## Anterior a esta rama
 
-### 5. Grilla del simulador (`AppPython/tests/fake_ac/ac.py:53`)
+### 5. Grilla del simulador (`AppPython/tests/fake_ac/ac.py:53`) · arreglado
 
 El auto 0 arranca justo sobre la línea y es el único que no suma vuelta al largar (líneas 95-99).
 
