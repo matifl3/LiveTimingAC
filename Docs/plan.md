@@ -60,7 +60,7 @@ Notas de la tabla:
 
 | Módulo | Contenido | Cubre |
 | --- | --- | --- |
-| `servicio-sala` | Una sola clase con *signals* y RxJS: pide la foto inicial por REST, se suscribe a STOMP, reconecta y, con la sala inactiva, reintenta cada 3 s y luego cada 10 s (después de un minuto). Mapea el rechazo de la cuarta suscripción a «sala llena». | RF-5, RF-8, RC, RB-18 |
+| `servicio-sala` | Una sola clase con *signals* y RxJS: pide REST, se suscribe a STOMP si la sala existe, refresca por REST cada 10 s y, con la sala inactiva o sin conexión, reintenta cada 3 s y luego cada 10 s (después de un minuto). Mapea el rechazo de la cuarta suscripción a «sala llena». | RF-5, RF-8, RC, RB-18 |
 | `pantalla-sala` | Cabecera (pista, layout, tipo, estado de la sala y «sin datos hace N s») y tabla. Los desconectados van atenuados al final. | RF-3, RF-4, RF-5, RF-6 |
 | `formatos` | Funciones puras: tiempo `m:ss.mmm`, gap con un decimal, `—` para `null`, `+N vueltas`. | RF-9 |
 | `marcas-vuelta` | Violeta (`mejorGlobal`) y verde (`mejorPersonal`) con un marcador además del color. | RF-7 |

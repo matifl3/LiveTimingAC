@@ -7,7 +7,8 @@ este documento antes, explicar el motivo y que lo apruebe el responsable del pro
 
 1. **Stack cerrado.** Backend: Java 21 y Spring Boot (web, websocket, validation y los starters de test de esos módulos, por ejemplo `spring-boot-starter-webmvc-test`).
    Frontend: Angular, RxJS y un cliente STOMP. App del juego: Python 3.3 con solo la
-   librería estándar. Nada más sin aprobación.
+   librería estándar. Nada más sin aprobación. En el frontend también se permite lo que genera
+   `ng new`: sus `devDependencies` y, en `dependencies`, paquetes de soporte como `tslib`.
    *Se verifica:* `pom.xml` y `package.json` solo tienen las dependencias de esta lista.
 
 2. **Un backend, un frontend, un servidor.** Un solo módulo Maven, una sola app Angular y
@@ -16,9 +17,10 @@ este documento antes, explicar el motivo y que lo apruebe el responsable del pro
 
 3. **Sin abstracciones de más.** No se crean interfaces con una sola implementación, y
    tampoco clases o capas que no respondan a una pieza de la tabla «Reglas del backend»
-   de la spec.
+   de la spec. En el frontend, cada módulo responde a una fila de «Frontend Angular» del plan
+   maestro.
    *Se verifica:* en la revisión, cada `interface` tiene 2 o más implementaciones y cada
-   clase se puede ligar a una fila de esa tabla.
+   clase del backend se puede ligar a una fila de esa tabla.
 
 ## Persistencia y consistencia
 
