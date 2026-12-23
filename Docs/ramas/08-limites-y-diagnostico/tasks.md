@@ -10,7 +10,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
 
 - [x] **T-75** Agregar a `LimitadorVentana` la ventana de 1 minuto y aplicar el límite de 60 pedidos por minuto por IP en `GET /api/salas/{código}/estado`, con 429 y el contador `limitados_rest`.
   *Cubre:* RB-17, RNF-9. *Hecho cuando:* `limitaConVentanaDeUnMinuto` pasa (con tope 60, el pedido 61 se rechaza y, adelantando `RelojFalso` 1 minuto, vuelve a aceptarse), y `limitaA60PedidosPorMinutoPorIp` y `cuentaTambienLosPedidosInvalidos` pasan.
-- [ ] **T-76** Tomar la IP del navegador de `X-Forwarded-For` solo si la conexión viene del proxy local.
+- [x] **T-76** Tomar la IP del navegador de `X-Forwarded-For` solo si la conexión viene del proxy local.
   *Cubre:* RB-20. *Hecho cuando:* `tomaXForwardedForSoloDesdeElProxyLocal`, `usaElUltimoValorDeXForwardedFor` y `sinXForwardedForValidoUsaLaConexion` pasan.
 - [ ] **T-77** `ControlEspectadores`: aceptar 3 conexiones STOMP suscritas por código y rechazar la cuarta con `sala_llena`.
   *Cubre:* RB-18. *Hecho cuando:* `aceptaTresEspectadores`, `rechazaElCuarto`, `reinicioConservaEspectadores`, `cuentaPorCodigoSinSala`, `rechazaUnaSegundaSuscripcionDeLaMismaConexion` y `nuncaPasaDeTresConSuscripcionesSimultaneas` pasan.

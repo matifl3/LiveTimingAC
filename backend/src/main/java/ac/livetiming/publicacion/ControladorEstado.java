@@ -1,7 +1,12 @@
 package ac.livetiming.publicacion;
 
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.time.Clock;
 import java.time.Duration;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 import org.springframework.http.HttpStatus;
@@ -22,6 +27,9 @@ public class ControladorEstado {
 	private static final Pattern CODIGO = Pattern.compile("[0-9a-f]{16}");
 
 	private static final int PEDIDOS_POR_MINUTO = 60;
+	private static final String REENVIADA = "X-Forwarded-For";
+	private static final Pattern IPV4 = Pattern.compile("((25[0-5]|2[0-4]\\d|1?\\d?\\d)(\\.|$)){4}(?<!\\.)");
+	private static final Pattern IPV6 = Pattern.compile("[0-9a-fA-F.]*:[0-9a-fA-F:.]*");
 
 	private final PublicadorEstado publicador;
 	private final ContadoresDiagnostico contadores;
@@ -39,7 +47,7 @@ public class ControladorEstado {
 	 */
 	@GetMapping("/api/salas/{codigo}/estado")
 	public ResponseEntity<Object> estado(@PathVariable String codigo, HttpServletRequest pedido) {
-		if (!limite.permitir(pedido.getRemoteAddr())) {
+		if (!limite.permitir(ipDelNavegador(pedido))) {
 			contadores.incrementar(ContadoresDiagnostico.LIMITADOS_REST);
 			return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
 		}
@@ -47,5 +55,38 @@ public class ControladorEstado {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El código son 16 caracteres 0-9a-f");
 		}
 		return ResponseEntity.ok(publicador.foto(codigo).<Object>map(foto -> foto).orElse(EstadoSala.INACTIVA));
+	}
+
+	/**
+	 * La IP del navegador (RB-20). Solo si la conexión llega del proxy local se le cree a
+	 * {@code X-Forwarded-For}, y solo al último valor del último encabezado: es el que agrega el proxy.
+	 */
+	private static String ipDelNavegador(HttpServletRequest pedido) {
+		Optional<InetAddress> conexion = ip(pedido.getRemoteAddr());
+		if (conexion.isPresent() && conexion.get().isLoopbackAddress()) {
+			List<String> encabezados = Collections.list(pedido.getHeaders(REENVIADA));
+			if (!encabezados.isEmpty()) {
+				String[] valores = encabezados.getLast().split(",", -1);
+				Optional<InetAddress> reenviada = ip(valores[valores.length - 1].strip());
+				if (reenviada.isPresent()) {
+					return reenviada.get().getHostAddress();
+				}
+			}
+		}
+		return conexion.map(InetAddress::getHostAddress).orElse(pedido.getRemoteAddr());
+	}
+
+	/** Solo direcciones escritas como tales: un nombre nunca se resuelve. */
+	private static Optional<InetAddress> ip(String texto) {
+		boolean v4 = IPV4.matcher(texto).matches();
+		if (!v4 && !IPV6.matcher(texto).matches()) {
+			return Optional.empty();
+		}
+		try {
+			// Entre corchetes, Java exige que sea una dirección IPv6 y no consulta el DNS.
+			return Optional.of(InetAddress.getByName(v4 ? texto : "[" + texto + "]"));
+		} catch (UnknownHostException e) {
+			return Optional.empty();
+		}
 	}
 }
