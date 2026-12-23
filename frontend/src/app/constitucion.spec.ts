@@ -4,7 +4,8 @@ import paquete from '../../package.json';
 describe('Constitución', () => {
   it('dependencies solo tiene Angular, RxJS, el cliente STOMP y lo que genera ng new', () => {
     const ajenas = Object.keys(paquete.dependencies).filter(
-      (nombre) => !nombre.startsWith('@angular/') && !['rxjs', 'tslib', '@stomp/stompjs'].includes(nombre),
+      (nombre) =>
+        !nombre.startsWith('@angular/') && !['rxjs', 'tslib', '@stomp/stompjs'].includes(nombre),
     );
     expect(ajenas).toEqual([]);
     expect(Object.keys(paquete.dependencies)).toContain('@stomp/stompjs');

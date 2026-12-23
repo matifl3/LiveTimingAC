@@ -10,7 +10,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
 
 - [x] **T-81** Crear la app Angular en `frontend/` (LTS vigente, TypeScript, standalone, sin SSR) y agregar solo `@stomp/stompjs`.
   *Cubre:* C1, RNF-7. *Hecho cuando:* `ng test --watch=false` pasa y `dependencies` no tiene más que Angular, RxJS, `@stomp/stompjs` y lo que genera `ng new`; en `devDependencies`, solo lo que genera `ng new` (C1).
-- [ ] **T-82** Archivo `textos` con todos los textos de la interfaz en español.
+- [x] **T-82** Archivo `textos` con todos los textos de la interfaz en español.
   *Cubre:* RF-9, C13. *Hecho cuando:* ningún componente tiene texto visible escrito en su plantilla.
 - [ ] **T-83** Interfaces TypeScript de `EstadoSala` y `AutoEstado`, iguales a RC.
   *Cubre:* RC. *Hecho cuando:* compila y los nombres de los campos coinciden con la spec.
