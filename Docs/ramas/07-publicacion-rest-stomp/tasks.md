@@ -24,7 +24,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RF-7. *Hecho cuando:* `marcaMejorGlobalYPersonal` pasa.
 - [x] **T-67** `Tick` programado con 250 ms entre uno y otro: borrar la sala a los 10 minutos, también si antes llega un paquete, y publicar `inactiva` una vez cuando una sala con foto ya no existe.
   *Cubre:* RB-17, RB-21. *Hecho cuando:* `borraLaSalaALos10Minutos`, `paqueteTrasDiezMinutosCreaSalaNueva`, `publicaInactivaAlBorrar`, `publicaInactivaAlCerrarPorDoceHoras` y `publicaEnElTickDe250ms` pasan.
-- [ ] **T-68** `PublicadorEstado`: actualizar en cada `Tick` la foto que lee REST y publicar solo si difiere de la última publicada (sin `sinDatosMs`), o cada 1 s en `sin_datos`. Un error se cuenta como `errores_publicacion`.
+- [x] **T-68** `PublicadorEstado`: actualizar en cada `Tick` la foto que lee REST y publicar solo si difiere de la última publicada (sin `sinDatosMs`), o cada 1 s en `sin_datos`. Un error se cuenta como `errores_publicacion`.
   *Cubre:* RB-15, RNF-2. *Hecho cuando:* `publicaSoloSiCambioLaFoto`, `publicaCadaSegundoMientrasEstaSinDatos`, `laFotoSeActualizaEnElTickSiguienteAUnPaquete` y `unFalloAlPublicarSeCuentaYNoCortaElHilo` pasan.
 - [ ] **T-69** Configurar STOMP en `/ws` (sin SockJS, mismo origen) con broker simple y publicar en `/topic/sala/{código}`.
   *Cubre:* RB-15, RNF-6. *Hecho cuando:* `publicaPorStompEnElTopicDeLaSala` pasa.

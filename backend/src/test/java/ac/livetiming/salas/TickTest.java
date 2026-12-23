@@ -118,6 +118,78 @@ class TickTest {
 		assertThat(envios).extracting(Envio::codigo).containsExactly(CODIGO);
 	}
 
+	// ---------- T-68 ----------
+
+	@Test
+	void publicaSoloSiCambioLaFoto() {
+		sesion();
+		tick();
+		tick();
+		assertThat(envios).hasSize(1);
+
+		timing(1000);
+		tick();
+		avanzar(100);
+		tick();
+
+		assertThat(envios).hasSize(2);
+	}
+
+	@Test
+	void publicaCadaSegundoMientrasEstaSinDatos() {
+		sesion();
+		tick();
+		avanzar(3000);
+		tick();
+		assertThat(envios).hasSize(2);
+
+		for (int paso = 0; paso < 8; paso++) {
+			avanzar(250);
+			tick();
+		}
+
+		assertThat(envios).hasSize(4);
+		assertThat(envios.getLast().mensaje()).isInstanceOfSatisfying(EstadoSala.class,
+				foto -> assertThat(foto.sinDatosMs()).isEqualTo(5000L));
+		avanzar(115_000);
+		tick();
+		avanzar(30_000);
+		tick();
+		assertThat(envios).as("finalizada se avisa una sola vez").hasSize(5);
+		assertThat(publicador.foto(CODIGO)).get().extracting(EstadoSala::sinDatosMs)
+				.as("REST no queda congelado").isEqualTo(150_000L);
+	}
+
+	@Test
+	void laFotoSeActualizaEnElTickSiguienteAUnPaquete() {
+		sesion();
+		assertThat(publicador.foto(CODIGO)).isEmpty();
+		tick();
+		timing(1000);
+		assertThat(publicador.foto(CODIGO).orElseThrow().autos().getFirst().vueltas()).isNull();
+
+		tick();
+
+		assertThat(publicador.foto(CODIGO).orElseThrow().autos().getFirst().vueltas()).isEqualTo(1);
+	}
+
+	@Test
+	void unFalloAlPublicarSeCuentaYNoCortaElHilo() {
+		falla = true;
+		sesion();
+		tick();
+		assertThat(contadores.valor(ContadoresDiagnostico.ERRORES_PUBLICACION)).isEqualTo(1);
+		assertThat(publicador.foto(CODIGO)).isPresent();
+		tick();
+		assertThat(contadores.valor(ContadoresDiagnostico.ERRORES_PUBLICACION)).as("sin reintento").isEqualTo(1);
+
+		falla = false;
+		timing(1000);
+		tick();
+
+		assertThat(envios).hasSize(1);
+	}
+
 	// ---------- ayudas ----------
 
 	private void tick() {
