@@ -318,6 +318,18 @@ describe('servicio-sala: foto inicial', () => {
       rest.expectNone(URL);
     });
 
+    it('un refresco que no responde en 10 s es falta de conexión', () => {
+      vi.advanceTimersByTime(10_000);
+      const colgado = rest.expectOne(URL);
+
+      vi.advanceTimersByTime(10_000);
+
+      expect(colgado.cancelled).toBe(true);
+      expect(servicio.problema()).toBe('sin_conexion');
+      vi.advanceTimersByTime(10_000);
+      rest.expectOne(URL);
+    });
+
     it('un 500 en el refresco avisa sin cortar, y el siguiente lo quita', () => {
       vi.advanceTimersByTime(10_000);
       fallar(500);
@@ -392,6 +404,26 @@ describe('servicio-sala: foto inicial', () => {
       vi.advanceTimersByTime(1);
       rest.expectOne(URL);
     });
+
+    it.each(['un 500 en el pedido', 'un corte del WebSocket'])(
+      '%s durante el reintento no saca el mensaje',
+      (caso) => {
+        intentar(true);
+        vi.advanceTimersByTime(10_000);
+
+        if (caso === 'un 500 en el pedido') {
+          fallar(500);
+        } else {
+          intentar(false).cortar();
+        }
+
+        expect(servicio.problema()).toBe('sala_llena');
+        vi.advanceTimersByTime(9999);
+        rest.expectNone(URL);
+        vi.advanceTimersByTime(1);
+        rest.expectOne(URL);
+      },
+    );
 
     it('sale del estado si la sala pasa a inactiva', () => {
       intentar(true);

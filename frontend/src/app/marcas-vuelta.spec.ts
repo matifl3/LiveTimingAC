@@ -36,4 +36,38 @@ describe('marcaVioletaYVerdeConSimbolo', () => {
     expect(dom.querySelector('tbody .marca')).toBeNull();
     expect(dom.querySelector('tbody tr')!.textContent).not.toMatch(/[◆▲]/);
   });
+
+  /** Contraste que se ve de verdad: la opacidad de la marca y de sus contenedores aclara el color. */
+  function contrasteVisible(marca: HTMLElement): number {
+    let opacidad = 1;
+    for (let e: HTMLElement | null = marca; e; e = e.parentElement) {
+      opacidad *= Number(getComputedStyle(e).opacity || 1);
+    }
+    const [r, g, b] = marca.style.color
+      .match(/\d+/g)!
+      .map((v) => Math.round(255 + (Number(v) - 255) * opacidad));
+    return contraste(`rgb(${r}, ${g}, ${b})`);
+  }
+
+  it.each([
+    ['desconectada', 'activa'],
+    ['sin conexión', 'sin conexión'],
+  ])('las marcas mantienen 4,5:1 en una fila %s', async (_fila, caso) => {
+    const marcado = auto({ mejorGlobal: true, mejorPersonal: true });
+    const { dom, stomp, actualizar } = await mostrar(
+      sala({ autos: [caso === 'activa' ? { ...marcado, estado: 'desconectado' } : marcado] }),
+    );
+    if (caso !== 'activa') {
+      stomp.clientes[0].conectar();
+      stomp.clientes[0].cortar();
+      actualizar();
+    }
+
+    const marcas = [...dom.querySelectorAll<HTMLElement>('tbody .marca')];
+
+    expect(marcas.length).toBe(2);
+    for (const marca of marcas) {
+      expect(contrasteVisible(marca)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
 });

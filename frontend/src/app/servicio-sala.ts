@@ -121,7 +121,7 @@ export class ServicioSala {
       onWebSocketClose: () => {
         if (this.cliente === cliente) {
           this.desconectar();
-          this.problema.set('sin_conexion');
+          this.sinConexion();
           this.programarReintento();
         }
       },
@@ -142,7 +142,12 @@ export class ServicioSala {
     });
     this.cliente = cliente;
     cliente.activate();
-    this.refresco = setInterval(() => this.pedir(), REFRESCO_MS);
+    this.refresco = setInterval(() => {
+      // Con un pedido todavía en curso no se pide otro: cancelarlo le impediría vencer y avisar.
+      if (this.pedido?.closed !== false) {
+        this.pedir();
+      }
+    }, REFRESCO_MS);
   }
 
   private aceptar(): void {
@@ -182,10 +187,19 @@ export class ServicioSala {
     this.desconectar();
   }
 
+  /** Mientras se reintenta con la sala llena, el mensaje no cambia por un fallo de la conexión. */
+  private sinConexion(): void {
+    if (this.problema() !== 'sala_llena') {
+      this.problema.set('sin_conexion');
+    }
+  }
+
   /** Un 429 conserva lo que hay; un 400 es del link; el resto (5xx o sin red) es de la conexión. */
   private fallo(status: number): void {
-    if (status !== 429) {
-      this.problema.set(status === 400 ? 'link_invalido' : 'sin_conexion');
+    if (status === 400) {
+      this.problema.set('link_invalido');
+    } else if (status !== 429) {
+      this.sinConexion();
     }
     if (status !== 400 && !this.cliente) {
       this.programarReintento();
