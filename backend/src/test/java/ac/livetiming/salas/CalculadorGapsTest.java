@@ -216,12 +216,36 @@ class CalculadorGapsTest {
 		assertThat(gaps(lider, justo).get(1)).isEqualTo(new Gap(null, null, 1));
 	}
 
+	// ---------- T-60 ----------
+
+	@Test
+	void antesDeLaLargadaGapsVacios() {
+		Auto lider = new Auto(0);
+		Auto segundo = new Auto(1);
+		recorrerDesde(lider, 0, 12, 0);
+		recorrerDesde(segundo, 0, 8, 500);
+		assertThat(gaps(lider, segundo).get(1)).as("los dos en la primera vuelta").isEqualTo(new Gap(null, null, null));
+
+		// En la grilla, detrás de la línea, parece ir adelante por casi una vuelta.
+		Auto enGrilla = new Auto(2);
+		timing(enGrilla, 0, 0.9800, 1000);
+		Auto puntero = new Auto(3);
+		recorrer(puntero, 4, 0);
+		assertThat(gaps(puntero, enGrilla).get(1)).isEqualTo(new Gap(null, null, null));
+		assertThat(gaps(enGrilla, puntero).get(1)).as("la referencia no completó la vuelta")
+				.isEqualTo(new Gap(null, null, null));
+	}
+
 	// ---------- ayudas ----------
 
 	/** Desde el inicio de la vuelta 1, de a 0,05 de vuelta cada 500 ms, arrancando {@code atraso} ms tarde. */
 	private static void recorrer(Auto auto, int pasos, long atraso) {
+		recorrerDesde(auto, 10_000, pasos, atraso);
+	}
+
+	private static void recorrerDesde(Auto auto, int inicio, int pasos, long atraso) {
 		for (int paso = 0; paso <= pasos; paso++) {
-			int diezmilesimas = 10_000 + paso * 500;
+			int diezmilesimas = inicio + paso * 500;
 			timing(auto, diezmilesimas / 10_000, (diezmilesimas % 10_000) / 10_000.0, 1000 + atraso + paso * 500L);
 		}
 	}

@@ -37,12 +37,29 @@ final class CalculadorGaps {
 	}
 
 	private static Gap enCarrera(Auto auto, Auto lider, Auto anterior) {
-		long alLider = distanciaDeVentaja(lider, auto);
-		Integer vueltasDoblado = alLider >= UNA_VUELTA ? (int) (alLider / UNA_VUELTA) : null;
-		Integer gapLider = vueltasDoblado == null ? diferencia(auto, lider) : null;
-		Integer intervalo = Math.abs(distanciaDeVentaja(anterior, auto)) < UNA_VUELTA ? diferencia(auto, anterior)
-				: null;
+		Integer gapLider = null;
+		Integer vueltasDoblado = null;
+		if (completaronUnaVuelta(auto, lider)) {
+			long alLider = distanciaDeVentaja(lider, auto);
+			if (alLider >= UNA_VUELTA) {
+				vueltasDoblado = (int) (alLider / UNA_VUELTA);
+			} else {
+				gapLider = diferencia(auto, lider);
+			}
+		}
+		Integer intervalo = completaronUnaVuelta(auto, anterior)
+				&& Math.abs(distanciaDeVentaja(anterior, auto)) < UNA_VUELTA ? diferencia(auto, anterior) : null;
 		return new Gap(gapLider, intervalo, vueltasDoblado);
+	}
+
+	/** Antes, la grilla detrás de la línea parece ir casi una vuelta adelante. */
+	private static boolean completaronUnaVuelta(Auto auto, Auto referencia) {
+		return completoUnaVuelta(auto) && completoUnaVuelta(referencia);
+	}
+
+	private static boolean completoUnaVuelta(Auto auto) {
+		Integer vueltas = auto.historial().vueltasContadas();
+		return vueltas != null && vueltas >= 1;
 	}
 
 	/** Cuánto más avanzado está uno que otro, en diezmilésimas de vuelta; 0 si no se sabe. */
