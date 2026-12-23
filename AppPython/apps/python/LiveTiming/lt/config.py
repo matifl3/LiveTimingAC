@@ -27,7 +27,7 @@ def leer_ini(ruta):
     datos = {}
     if not os.path.isfile(ruta):
         return datos
-    with open(ruta, 'r', encoding='utf-8') as f:
+    with open(ruta, 'r', encoding='utf-8-sig') as f:
         for linea in f:
             linea = linea.strip()
             if not linea or linea.startswith('#') or linea.startswith(';') or '=' not in linea:
@@ -47,11 +47,16 @@ def aleatorio_hex(nbytes):
         return (semilla * nbytes)[:nbytes * 2]
 
 
+def clave_valida(clave):
+    """32 caracteres 0-9a-f en minuscula: lo que acepta el backend."""
+    return len(clave) == 32 and all(ch in '0123456789abcdef' for ch in clave)
+
+
 def _persistir_sala(ruta, sala):
     """Escribe sala=... en config.ini, reemplazando la linea existente o agregandola."""
     lineas = []
     if os.path.isfile(ruta):
-        with open(ruta, 'r', encoding='utf-8') as f:
+        with open(ruta, 'r', encoding='utf-8-sig') as f:
             lineas = f.read().splitlines()
     reemplazada = False
     for k, linea in enumerate(lineas):
@@ -106,7 +111,9 @@ def cargar(app_dir, overrides=None, log=None):
     c.diagnostico = datos['diagnostico'].strip().lower() in ('1', 'si', 'true', 'yes', 'on')
     c.sala = datos['sala'].strip()
 
-    if not c.sala:
+    if not clave_valida(c.sala):
+        if c.sala and log:
+            log('La clave de sala no es valida (32 caracteres 0-9a-f en minuscula); genero otra y el link cambia')
         c.sala = aleatorio_hex(16)  # 32 caracteres hex = 128 bits
         try:
             _persistir_sala(ruta, c.sala)
