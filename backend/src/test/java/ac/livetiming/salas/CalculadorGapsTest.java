@@ -138,7 +138,7 @@ class CalculadorGapsTest {
 		recorrer(lider, 20, 0);
 		recorrer(segundo, 4, 500);
 
-		assertThat(gaps(lider, segundo)).containsExactly(new Gap(null, null), new Gap(500, 500));
+		assertThat(gaps(lider, segundo)).containsExactly(new Gap(null, null, null), new Gap(500, 500, null));
 
 		// Un líder que ya pasó otra vez por ese punto: se compara la misma vuelta.
 		Auto puntero = new Auto(2);
@@ -156,8 +156,8 @@ class CalculadorGapsTest {
 		recorrer(segundo, 8, 500);
 		recorrer(tercero, 6, 800);
 
-		assertThat(gaps(lider, segundo, tercero)).containsExactly(new Gap(null, null), new Gap(500, 500),
-				new Gap(800, 300));
+		assertThat(gaps(lider, segundo, tercero)).containsExactly(new Gap(null, null, null), new Gap(500, 500, null),
+				new Gap(800, 300, null));
 	}
 
 	@Test
@@ -167,10 +167,10 @@ class CalculadorGapsTest {
 		recorrer(lider, 8, 0);
 		recorrer(segundo, 8, 500);
 
-		assertThat(gaps(segundo, lider).get(1)).as("el orden contradice a los cruces").isEqualTo(new Gap(null, null));
+		assertThat(gaps(segundo, lider).get(1)).as("el orden contradice a los cruces").isEqualTo(new Gap(null, null, null));
 		List<Fila> filas = List.of(new Fila(lider, 1, "a", EstadoAuto.EN_PISTA),
 				new Fila(segundo, 2, "b", EstadoAuto.DESCONECTADO));
-		assertThat(CalculadorGaps.calcular(filas, CARRERA).get(1)).isEqualTo(new Gap(null, null));
+		assertThat(CalculadorGaps.calcular(filas, CARRERA).get(1)).isEqualTo(new Gap(null, null, null));
 	}
 
 	@Test
@@ -184,8 +184,36 @@ class CalculadorGapsTest {
 
 		segundo.borrarCruces();
 
-		assertThat(gaps(lider, segundo, tercero)).containsExactly(new Gap(null, null), new Gap(null, null),
-				new Gap(800, null));
+		assertThat(gaps(lider, segundo, tercero)).containsExactly(new Gap(null, null, null), new Gap(null, null, null),
+				new Gap(800, null, null));
+	}
+
+	// ---------- T-59 ----------
+
+	@Test
+	void doblado() {
+		Auto lider = new Auto(0);
+		Auto segundo = new Auto(1);
+		Auto tercero = new Auto(2);
+		recorrer(lider, 44, 0);
+		recorrer(segundo, 20, 500);
+		recorrer(tercero, 4, 800);
+
+		assertThat(gaps(lider, segundo, tercero)).containsExactly(new Gap(null, null, null), new Gap(null, null, 1),
+				new Gap(null, 300, 2));
+	}
+
+	@Test
+	void dobladoDesdeUnaVueltaJusta() {
+		Auto lider = new Auto(0);
+		Auto casi = new Auto(1);
+		Auto justo = new Auto(2);
+		recorrer(lider, 24, 0);
+		recorrer(casi, 5, 500);
+		recorrer(justo, 4, 800);
+
+		assertThat(gaps(lider, casi).get(1).vueltasDoblado()).as("a 0,95 de vuelta").isNull();
+		assertThat(gaps(lider, justo).get(1)).isEqualTo(new Gap(null, null, 1));
 	}
 
 	// ---------- ayudas ----------

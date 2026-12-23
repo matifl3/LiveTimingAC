@@ -14,6 +14,7 @@ final class CalculadorGaps {
 	private static final long AVANCE_MAXIMO = UNA_VUELTA / 10;
 
 	private static final int CARRERA = 2;
+	private static final Gap SIN_DATO = new Gap(null, null, null);
 
 	private CalculadorGaps() {
 	}
@@ -27,13 +28,29 @@ final class CalculadorGaps {
 		for (int n = 0; n < filas.size(); n++) {
 			Fila fila = filas.get(n);
 			if (tipo != CARRERA || n == 0 || fila.estado() == EstadoAuto.DESCONECTADO) {
-				gaps.add(new Gap(null, null));
+				gaps.add(SIN_DATO);
 			} else {
-				gaps.add(new Gap(diferencia(fila.auto(), filas.get(0).auto()),
-						diferencia(fila.auto(), filas.get(n - 1).auto())));
+				gaps.add(enCarrera(fila.auto(), filas.get(0).auto(), filas.get(n - 1).auto()));
 			}
 		}
 		return List.copyOf(gaps);
+	}
+
+	private static Gap enCarrera(Auto auto, Auto lider, Auto anterior) {
+		long alLider = distanciaDeVentaja(lider, auto);
+		Integer vueltasDoblado = alLider >= UNA_VUELTA ? (int) (alLider / UNA_VUELTA) : null;
+		Integer gapLider = vueltasDoblado == null ? diferencia(auto, lider) : null;
+		Integer intervalo = Math.abs(distanciaDeVentaja(anterior, auto)) < UNA_VUELTA ? diferencia(auto, anterior)
+				: null;
+		return new Gap(gapLider, intervalo, vueltasDoblado);
+	}
+
+	/** Cuánto más avanzado está uno que otro, en diezmilésimas de vuelta; 0 si no se sabe. */
+	private static long distanciaDeVentaja(Auto adelante, Auto atras) {
+		if (adelante.muestra() == null || atras.muestra() == null) {
+			return 0;
+		}
+		return adelante.muestra().distancia() - atras.muestra().distancia();
 	}
 
 	/**

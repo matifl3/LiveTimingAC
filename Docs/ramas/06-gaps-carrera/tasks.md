@@ -14,7 +14,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RB-14. *Hecho cuando:* `retrocesoDelSplineNoRegistraCruces`, `saltoDeMasDeUnDecimoNoRegistraCruces` y `muestraSinDatoOBajaAisladaNoRegistraCruces` pasan.
 - [x] **T-58** Calcular el gap al líder y el intervalo en carrera según el orden del clasificador.
   *Cubre:* RF-3, RB-14. *Hecho cuando:* `gapEnCarreraPorMiniSectores`, `intervaloContraLaFilaAnterior`, `desconectadoYResultadoNegativoSinDato` y `borrarLosCrucesDejaElGapSinDato` pasan.
-- [ ] **T-59** Doblados: `+N vueltas` según `vueltas + spline`.
+- [x] **T-59** Doblados: `+N vueltas` según `vueltas + spline`.
   *Cubre:* RF-3, RB-14. *Hecho cuando:* `doblado` pasa para 1 y 2 vueltas.
 - [ ] **T-60** Sin gap, intervalo ni doblado hasta que el auto y su referencia completen 1 vuelta.
   *Cubre:* RB-14. *Hecho cuando:* `antesDeLaLargadaGapsVacios` pasa.
