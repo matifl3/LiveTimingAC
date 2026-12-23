@@ -17,7 +17,8 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 
 ## Pendientes
 
-- [ ] **Siguiente paso:** clarificar la rama 10 (`/sdd-clarificacion 10-app-python-mejoras`).
+- [ ] **Siguiente paso:** implementar la rama 10, empezando por T-99 (`/sdd-implements 10-app-python-mejoras T-99`).
+- [ ] T-113, sin rama asignada: que `tests/listener.py` devuelva un código distinto de 0 si recibió paquetes inválidos (C12).
 - [ ] RB-18: que una conexión muerta libere su lugar en 40 s como máximo no tiene test (el broker usa la hora real, C11). Se midió a mano en la rama 08.
 - [ ] Frontend sin verificar en Firefox ni en Safari (decisión del usuario al cerrar la rama 09). Probarlo antes del despliegue si aparece un equipo.
 - [ ] `CLAUDE.md` todavía dice que el frontend no existe: actualizar estructura y comandos.
@@ -29,8 +30,6 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - [ ] Decidir si un `sesion` válido atrasado, anterior a uno de tipo 3 a 6, puede reactivar la sala. Hoy la reactiva hasta el siguiente `sesion` (5 s como máximo), y cumple la letra de RB-07 y RB-11.
 - [ ] Tildar el criterio «La rama entra a `developer` por pull request (C15)» en `Docs/ramas/01-esqueleto-backend/spec.md`. Ya se cumplió con el PR #4.
 - [ ] Verificar que `main` tenga activada la protección de rama que exige PR, porque así se verifica C15.
-- [ ] Rama 10: `Docs/task.md` dice T-99 a T-104 (6 tareas), pero su `tasks.md` tiene 7. Corregir una de las dos.
-- [ ] Rama 10: sumar una tarea para la mejora 6 de la app («validar la clave `sala` al arrancar»), agregada a la spec general en la clarificación de la rama 02.
 
 ## Hecho
 
@@ -122,3 +121,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Rama 09, arreglos de la validación** (2026-12-23). Corregidos los tres fallos, cada uno con su test: las filas desconectadas y la tabla sin conexión se atenúan con gris y no con opacidad; «sala llena» se mantiene ante un 5xx o un corte en el reintento; el refresco no cancela un pedido en curso. `ng test --watch=false`: 96 tests en verde. Con STOMP llegando, el aviso de un REST caído se quita con la siguiente foto, porque los datos siguen en vivo. Falta solo Firefox (T-98) y sacar el PR #22 de borrador.
 - **Cierre de la rama 09** (2026-12-23). Firefox salió de las pruebas obligatorias y queda como no verificado, decidido por el usuario; con eso T-98 está tildada. Integrada a `developer` con el PR #22 (C15).
 - **Code review de la rama 09** (2026-12-23). `/code-review max`: 13 hallazgos, arreglados en `fix/code-review-rama-09` (del 40 s de RB-18 quedó pendiente el test). El importante: el aviso «sin conexión» se iba con el WebSocket sin conectar. `ng test --watch=false`: 109 tests en verde; `./mvnw -B clean test` sin fallos; diseño medido en Chrome entre 360 y 1280 px sin scroll horizontal. `estilos.spec.ts` solo comprueba que las reglas CSS estén escritas.
+- **Clarificación de la rama 10** (2026-12-23). Resueltos los 36 puntos de la revisión QA en la spec general, el plan maestro, `CLAUDE.md` y las ramas 10 y 11 (suma AP-6, T-99b y T-103b; T-113 sale de la rama). Decididos por el usuario: la clave va en `%APPDATA%\LiveTiming\sala.txt`, el reintento del socket es dentro del tick con 4 intentos y la validación de la clave entra como AP-6. El resto, propuesto por Claude y aprobado.

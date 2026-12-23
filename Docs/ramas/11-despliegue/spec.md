@@ -15,7 +15,7 @@ Dejar el sistema funcionando en un VPS con HTTPS, UDP abierto y la app lista par
 - Jar del backend y build del frontend.
 - Caddy con estáticos, `/api` y `/ws` por `wss`.
 - UDP 9600 abierto y backend como servicio.
-- Zip de la app con `diagnostico=0`, host real y `sala=` vacío.
+- Zip de la app con `diagnostico=0` y host real, armado solo con archivos versionados (sin clave ni `link.txt`).
 - Pruebas de carga y latencia manuales y revisión final contra la constitución.
 
 ## No entra en esta rama

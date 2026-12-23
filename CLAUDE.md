@@ -94,7 +94,7 @@ El protocolo UDP (tipos `sesion`, `timing` y `ack`, campos, unidades, convencion
 
 Diferencias conocidas entre la spec y el código: la spec decide un código de sala de 16 caracteres y un PIN de emparejamiento que llega en el ack; la app todavía usa 8 caracteres y no lee el PIN. Ver «Mejoras pendientes de la app» en la spec.
 
-Distribución: comprimir `apps/python/LiveTiming/` para Content Manager, con `sala=` vacío (nunca una clave fija), `diagnostico=0` y el host real.
+Distribución: armar el zip de `apps/python/LiveTiming/` para Content Manager solo con los archivos versionados (nunca una clave de sala ni `link.txt`), con `diagnostico=0` y el host real.
 
 ## Reglas
 

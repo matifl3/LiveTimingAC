@@ -2,26 +2,25 @@
 
 **Rama:** `feature/app-python-mejoras`  
 **Depende de:** [07](../07-publicacion-rest-stomp/)  
-**Tareas:** T-99 a T-104  
-**Cubre:** RF: RF-2 · otros: AP-1, AP-2, AP-3, AP-5, C6, C14  
+**Tareas:** T-99 a T-104, con T-99b y T-103b  
+**Cubre:** RF: RF-2 · otros: AP-1, AP-2, AP-3, AP-5, AP-6, C6, C9, C14  
 **Ver también:** [Spec general](../../../Spec%20Live%20timing%20para%20Assetto%20Corsa.md) · [Plan maestro](../../plan.md) · [Constitución](../../constitucion.md) · [Índice](../../task.md)
 
 Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hecho cuando». Los comandos de backend se corren en `backend/`, los de frontend en `frontend/` y los de Python en `AppPython/`.
 
-- [ ] **T-99** AP-5: código del link de 16 caracteres.
-  *Cubre:* RF-2, AP-5. *Hecho cuando:* `python tests/check_py33.py` sale con 0, y con `correr_app.py` el link de la ventana y de `link.txt` tiene 16 caracteres después de `link_base`.
-- [ ] **T-100** AP-2: guardar la clave en un archivo aparte de `config.ini` e ignorarlo en git.
-  *Cubre:* RF-2, AP-2. *Hecho cuando:* tras pisar `config.ini` con una copia con `sala=` vacío, la app conserva la misma clave y el mismo link, y el archivo nuevo no aparece en `git status`.
-- [ ] **T-101** AP-3: descartar acks que no vengan del host y puerto configurados, que no sean JSON con `t` igual a `ack` o cuyo `seq` no se haya enviado.
-  *Cubre:* AP-3. *Hecho cuando:* con el listener enviando un ack falso desde otro puerto, el contador de acks de la ventana no sube; con uno válido, sí.
-- [ ] **T-102** AP-1: reintentar abrir el socket dentro del tick, con un intervalo, sin hilos nuevos.
-  *Cubre:* AP-1, C14. *Hecho cuando:* con un `host` inexistente la app arranca sin error y, al corregir la red y esperar el intervalo, pasa a enviar y la ventana muestra la causa mientras tanto.
-- [ ] **T-103** Actualizar el `README.md` de la app: link de 16 caracteres, clave en archivo aparte y acks validados. El protocolo no cambia.
-  *Cubre:* C6. *Hecho cuando:* el README ya no menciona 8 caracteres ni la clave en `config.ini`.
-- [ ] **T-104** Prueba en el juego real de AP-1 a AP-5.
-  *Cubre:* AP-1 a AP-5. *Hecho cuando:* en AC la ventana dice Conectado contra el backend, el link tiene 16 caracteres y el log no muestra excepciones.
-
-### Pendiente de aprobación (no bloquea nada)
-
-- [ ] **T-113** Hacer que `tests/listener.py` devuelva código de salida distinto de 0 si recibió paquetes inválidos, para poder automatizar C12 en Python. Es un cambio en los tests, no en la app.
-  *Cubre:* C12, C14. *Hecho cuando:* `python tests/listener.py` termina con 0 con la app normal y con 1 si se le envía un datagrama inválido a mano.
+- [ ] **T-99** AP-5: código del link de 16 caracteres, en su propia línea de una ventana más ancha, y `link_base` vacío o sin `/` final. Primer test con `unittest`.
+  *Cubre:* RF-2, AP-5. *Hecho cuando:* pasan los tests de AP-5, y con `correr_app.py` y un `link_base` de 40 caracteres el link de la ventana y de `link.txt` está completo.
+- [ ] **T-99b** AP-6: validar la clave al arrancar.
+  *Cubre:* AP-6. *Hecho cuando:* pasan los tests de AP-6 y el log avisa cuando se regenera.
+- [ ] **T-100** AP-2: clave en `%APPDATA%\LiveTiming\sala.txt`, migración desde `config.ini` y aviso «link temporal». `correr_app.py` usa un archivo temporal salvo que se le pida otro.
+  *Cubre:* RF-2, AP-2. *Hecho cuando:* pasan los tests de AP-2 y, tras correr `correr_app.py`, ni `config.ini` ni el `%APPDATA%` real cambiaron.
+- [ ] **T-101** AP-3: validar los acks y contar los descartados.
+  *Cubre:* AP-3. *Hecho cuando:* pasan los tests de AP-3 y, contra `listener.py`, la app sigue mostrando Conectado.
+- [ ] **T-102** AP-1: reintentar abrir el socket dentro del tick, con tope y causa en la ventana.
+  *Cubre:* AP-1, C14. *Hecho cuando:* pasan los tests de AP-1: con un resolutor falso que falla y después responde, la app reintenta en los tiempos fijados y pasa a enviar.
+- [ ] **T-103** Actualizar el `README.md` de la app y los comentarios de `config.ini`, y sumar `link.txt` a `.gitignore`. El protocolo no cambia.
+  *Cubre:* C6. *Hecho cuando:* describen el reintento, la validación de acks, `sala.txt`, el link de 16 y la reinstalación; no queda «8 caracteres», `sala=` sale de `config.ini` y `link.txt` no aparece en `git status`.
+- [ ] **T-103b** Correr los tests de la app en la CI (job `app-python`) y sumar el comando a `CLAUDE.md`.
+  *Cubre:* C12. *Hecho cuando:* el job pasa en el pull request y falla si se rompe un test.
+- [ ] **T-104** Prueba en el juego real de AP-1, AP-2, AP-3, AP-5 y AP-6, según «Verificación manual» del plan.
+  *Cubre:* AP-1 a AP-3, AP-5, AP-6. *Hecho cuando:* el link de 16 caracteres abre la sala, la app vuelve a Conectado al prender el backend, reinstalar conserva el link y `py_log.txt` no muestra excepciones.

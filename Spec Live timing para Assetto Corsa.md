@@ -90,24 +90,24 @@ La app lee a todos los autos con el módulo `ac` y manda los datos por UDP al ba
 | Lectura | Todos los autos: piloto, auto, posición, posición en vivo, vueltas, `spline`, coordenadas, velocidad, tiempo actual, última y mejor vuelta, boxes y conexión. También pista, layout y servidor. |
 | Tipo de sesión | Lo lee de la memoria compartida `acpmf_graphics` y lo acepta solo cuando se confirma entre dos lecturas. Mientras tanto manda `-1`. |
 | Envío | `timing` cada 0,5 s; `sesion` al cambiar el plantel o cada 5 s. Datagramas de hasta 1200 bytes, con `parte` y `partes` si no entran todos los autos. |
-| Red | Socket UDP no bloqueante, DNS resuelto una sola vez, JSON armado con un codificador propio ASCII. Cuenta lo descartado si el envío falla. |
-| Sala y link | Genera una clave aleatoria de 128 bits la primera vez y la guarda. Arma el link con el código de la sala y lo escribe en `link.txt`. |
+| Red | Socket UDP no bloqueante. El DNS se resuelve al abrir el socket y, una vez que se logra, no se repite. JSON armado con un codificador propio ASCII. Cuenta lo descartado si el envío falla. |
+| Sala y link | Genera una clave aleatoria de 128 bits la primera vez y la guarda en `%APPDATA%\LiveTiming\sala.txt`, fuera de la carpeta de la app. Arma el link con el código de la sala y lo escribe en `link.txt`. |
 | Conexión | Marca Conectado si recibió un `ack` en los últimos 5 s. Un paquete que el backend rechaza (límites, tipo no soportado, código duplicado) no recibe ack: el piloto ve Sin conexión con el motivo «esperando ack». |
-| Ventana | Panel de 300x125 con estado, paquetes, acks, cantidad de autos y link. |
-| Configuración | `config.ini`: `host`, `port`, `send_interval`, `max_bytes`, `diagnostico`, `link_base` y `sala`. |
+| Ventana | Panel con estado, paquetes, acks y cantidad de autos, y el link completo en su propia línea. |
+| Configuración | `config.ini`: `host`, `port`, `send_interval`, `max_bytes`, `diagnostico` y `link_base`. La clave de la sala no va en `config.ini`. |
 | Diagnóstico | Contadores de errores, envíos y descartes, y volcado periódico de la API y de los autos con `diagnostico=1`. Un error en un tick se registra y no tumba el juego. |
 | Compatibilidad | Python 3.3 de AC: sin f-strings ni librerías externas, con `_socket.pyd` x64 en `stdlib64/`. |
-| Distribución | Zip con `apps/python/LiveTiming/` para Content Manager, sin una clave de sala fija. |
+| Distribución | Zip con `apps/python/LiveTiming/` para Content Manager, armado solo con los archivos versionados: sin clave de sala ni `link.txt`. |
 | Pruebas | Listener UDP falso, ejecución con un `ac` simulado y verificador de sintaxis para Python 3.3. Los tres pasaron, y la app ya se probó dentro del juego real. |
 
 **Mejoras pendientes de la app**
 
-1. Reintentar abrir el socket si falla el DNS o la red al arrancar; hoy se intenta una sola vez.
-2. Guardar la clave en un archivo aparte de `config.ini`, para que un zip de reinstalación no la pise.
-3. Validar que los acks vengan del backend: misma IP y puerto configurados, formato JSON con `t` igual a `ack`, y `seq` que la app ya haya enviado. Cualquier otro se descarta.
+1. Reintentar abrir el socket si falla al arrancar. Es falla cualquier error al resolver el host, crear el socket o enlazarlo. Se reintenta dentro del tick, sin hilos, a los 5, 10, 20 y 40 s del fallo anterior; si el cuarto reintento falla, no se intenta más hasta la próxima sesión. La ventana muestra «no resuelve el host», «red no disponible» o «falta _socket.pyd» (este último no se reintenta) y el detalle va al log, que anota la primera falla, los cambios de causa y el éxito. La resolución DNS bloquea: se acepta que el juego pueda trabarse en esos intentos, al arrancar la sesión. Una caída de red o un cambio de IP del backend después de abrir el socket quedan fuera: se reinicia la sesión.
+2. Guardar la clave en `%APPDATA%\LiveTiming\sala.txt` (una línea), para que ni una reinstalación ni un zip la pisen o la copien. Si el archivo no existe y `config.ini` tiene una clave válida en `sala=`, se copia y, solo si la copia se escribió, se vacía `sala=`; después manda `sala.txt`. Al leer se toleran BOM y espacios. Si el archivo no se puede leer, no se pisa. Si no se puede leer o escribir, se usa una clave de esta sesión y la ventana avisa «link temporal».
+3. Validar los acks. Vale solo el que llega de la IP y el puerto a los que la app envía, es un objeto JSON con `t` igual a `ack` y `seq` entero, y ese `seq` ya se envió bien y es mayor que el del último ack aceptado. Los campos extra se ignoran. Cualquier otro se descarta, se cuenta y se loguea el primero y cada 500, con el motivo. Un datagrama de más de 2048 bytes se descarta y se sigue leyendo, hasta 64 por tick. El backend tiene que responder desde la misma IP a la que la app envía.
 4. Entregar con `diagnostico=0` y el host real.
-5. Alargar el código del link a 16 caracteres.
-6. Validar la clave `sala` al arrancar: si no tiene exactamente 32 caracteres `0-9a-f` en minúscula (por ejemplo, porque falló `os.urandom` y se usó el respaldo de `aleatorio_hex`, o porque se cargó a mano en `config.ini`), generar una nueva y avisarlo en el log. Si no, el backend la rechaza siempre y el piloto ve «Sin conexión» sin saber por qué.
+5. Alargar el código del link a 16 caracteres. El link se ve completo en la ventana, en su propia línea. Si `link_base` está vacío se usa el valor por defecto, y si no termina en `/`, se agrega.
+6. Validar la clave de sala al arrancar: si no tiene exactamente 32 caracteres `0-9a-f` en minúscula (por ejemplo, porque falló `os.urandom` y se usó el respaldo de `aleatorio_hex`, o porque se cargó a mano), generar una nueva y avisarlo en el log. Si no, el backend la rechaza siempre y el piloto ve «Sin conexión» sin saber por qué.
 
 En V2 la app además lee el campo `pin` del ack y lo muestra en la ventana.
 

@@ -15,9 +15,9 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
 - [ ] **T-107** Escribir el `Caddyfile`: estáticos, `/api` y `/ws` al backend, con `wss`. El backend se levanta con `livetiming.origen-publico=https://<dominio>`; sin eso `/ws` responde 403 detrás del proxy.
   *Cubre:* RNF-6, D16. *Hecho cuando:* `curl https://<dominio>/api/salas/<código>/estado` responde 200 y el navegador conecta por `wss`.
 - [ ] **T-108** Abrir UDP 9600 en el VPS y dejar el backend como servicio que arranca solo.
-  *Cubre:* RNF-5, RNF-4. *Hecho cuando:* `python tests/correr_app.py --host <vps>` muestra Conectado, y tras reiniciar el VPS el backend vuelve solo.
-- [ ] **T-109** Armar el zip de la app para entrega: `diagnostico=0`, host real, `sala=` vacío.
-  *Cubre:* AP-4. *Hecho cuando:* el `config.ini` del zip tiene esos tres valores y no hay `link.txt` ni archivo de clave.
+  *Cubre:* RNF-5, RNF-4. *Hecho cuando:* `python tests/correr_app.py --host <vps>` muestra Conectado (el ack sale de la misma IP a la que la app envía, AP-3), y tras reiniciar el VPS el backend vuelve solo.
+- [ ] **T-109** Armar el zip de la app para entrega desde los archivos versionados (`git archive`), con `diagnostico=0` y el host real.
+  *Cubre:* AP-4. *Hecho cuando:* el `config.ini` del zip tiene esos dos valores, no trae `sala` y el zip no incluye `link.txt`.
 - [ ] **T-110** Prueba de carga manual con 100 salas.
   *Cubre:* RNF-2. *Hecho cuando:* con 100 instancias de `correr_app.py` y claves distintas durante 5 minutos, el log no muestra descartes de la cola y la tabla de una sala sigue fluida.
 - [ ] **T-111** Medir la latencia de punta a punta.
