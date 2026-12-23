@@ -134,6 +134,7 @@ def acShutdown():
 def _tick():
     ahora = _reloj() - _t0
     if _emisor is not None:
+        _emisor.reintentar()
         _emisor.leer_acks()
         _quizas_enviar_sesion(ahora)
         _emisor.enviar('timing', {'ts': int(ahora * 1000)}, _lector.leer_autos())
@@ -163,7 +164,7 @@ def _quizas_enviar_sesion(ahora):
 def _estado_conexion():
     """(conectado, detalle corto para la ventana)."""
     if _emisor is None or _emisor.sock is None:
-        return False, 'UDP no disponible'
+        return False, (_emisor and _emisor.causa) or 'UDP no disponible'
     sin_ack = _emisor.segundos_sin_ack()
     if sin_ack is None:
         return False, 'esperando ack'

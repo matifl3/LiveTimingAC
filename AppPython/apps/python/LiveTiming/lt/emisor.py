@@ -18,6 +18,13 @@ MAX_ACK = 2048           # bytes; un datagrama mas grande no es un ack
 _DEMASIADO_GRANDE = 10040  # WSAEMSGSIZE: en Windows recvfrom falla en vez de truncar
 
 
+ESPERAS_REINTENTO = (5.0, 10.0, 20.0, 40.0)  # s desde el fallo anterior; despues no se intenta mas
+# Motivos que muestra la ventana cuando el socket no esta abierto.
+SIN_HOST = 'no resuelve el host'
+SIN_RED = 'red no disponible'
+SIN_SOCKET = 'falta _socket.pyd'
+
+
 # ---------------------------------------------------------------- JSON compacto
 # Encoder propio (no dependemos de que AC traiga el modulo json). Solo ASCII.
 
@@ -93,6 +100,10 @@ class Emisor(object):
         self.sock = None
         self.destino = None
         self.error = None
+        self.causa = None
+        self.reloj = _reloj
+        self._fallos = 0
+        self._proximo = None     # cuando reintentar; None si no hay reintento pendiente
         self.seq = 0
 
         self.enviados = 0
@@ -110,13 +121,20 @@ class Emisor(object):
     # -------------------------------------------------- socket
 
     def abrir(self):
-        """Resuelve DNS una sola vez y crea el socket no bloqueante. Devuelve True/False."""
+        """Resuelve el DNS y crea el socket no bloqueante. Devuelve True/False.
+
+        Si falla, deja en `causa` el texto de la ventana y programa el siguiente reintento. La
+        resolucion DNS bloquea el juego: por eso los reintentos tienen tope (ver ESPERAS_REINTENTO).
+        """
         try:
             import socket
         except Exception as e:
-            self.error = 'socket no disponible (ver stdlib64/README.txt): {0!r}'.format(e)
-            self.log(self.error)
+            # Sin el modulo no hay nada que reintentar.
+            self._proximo = None
+            self._fallo(SIN_SOCKET, 'socket no disponible (ver stdlib64/README.txt): {0!r}'.format(e))
             return False
+        causa = SIN_HOST
+        s = None
         try:
             # Hosts siempre como bytes: con str, Python 3.3 los codifica con 'idna', que
             # necesita unicodedata (no viene en el Python de AC -> LookupError 'idna').
@@ -125,20 +143,40 @@ class Emisor(object):
             ip = info[0][4][0]
             if isinstance(ip, str):
                 ip = ip.encode('ascii')
-            self.destino = (ip, info[0][4][1])
+            causa = SIN_RED
             s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
             s.setblocking(False)
             s.bind((b'0.0.0.0', 0))
-            self.sock = s
-            self.error = None
-            self.log('UDP listo -> {0}:{1} (socket: {2})'.format(
-                self.destino[0].decode('ascii'), self.destino[1], getattr(socket, '__file__', '?')))
-            return True
         except Exception as e:
-            self.error = 'No se pudo abrir UDP hacia {0}:{1}: {2!r}'.format(self.host, self.port, e)
-            self.log(self.error)
-            self.sock = None
+            if s is not None:
+                s.close()
+            # Los segundos se cuentan desde que fallo, no desde que empezo el intento.
+            self._proximo = None
+            if self._fallos < len(ESPERAS_REINTENTO):
+                self._proximo = self.reloj() + ESPERAS_REINTENTO[self._fallos]
+                self._fallos += 1
+            self._fallo(causa, 'No se pudo abrir UDP hacia {0}:{1}: {2!r}'.format(self.host, self.port, e))
             return False
+        self.destino = (ip, info[0][4][1])
+        self.sock = s
+        self.error = None
+        self.causa = None
+        self._proximo = None
+        self.log('UDP listo -> {0}:{1} (socket: {2})'.format(
+            self.destino[0].decode('ascii'), self.destino[1], getattr(socket, '__file__', '?')))
+        return True
+
+    def reintentar(self):
+        """Se llama en cada tick: vuelve a abrir el socket cuando toca."""
+        if self.sock is None and self._proximo is not None and self.reloj() >= self._proximo:
+            self.abrir()
+
+    def _fallo(self, causa, detalle):
+        """El log anota la primera falla y los cambios de causa, no cada intento."""
+        self.error = detalle
+        if causa != self.causa:
+            self.log(detalle)
+        self.causa = causa
 
     def cerrar(self):
         if self.sock is not None:
