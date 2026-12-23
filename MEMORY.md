@@ -20,11 +20,12 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - [ ] **Siguiente paso:** mergear el PR de la rama 07 en `developer`, tildar C15 en su spec y empezar la rama 08 (`/sdd-implements 08-limites-y-diagnostico T-75`).
 - [ ] Rama 08, antes de implementar T-77: Spring puede procesar `SUBSCRIBE` y `DISCONNECT` en desorden y dejar suscripciones huérfanas. El arreglo (`setPreserveReceiveOrder(true)`) haría que un rechazo no mande la trama `ERROR`, de la que depende `sala_llena` (RB-18). Sale del code review de la 07, sin reproducir.
 - [ ] Rama 11: con más de una IPv4 en el VPS, el ack puede salir por otra IP y la app muestra «Sin conexion» (code review de la 07).
+- [ ] Rama 08: al implementarla, el frontend (T-87 y T-89) tiene que mandar heartbeats STOMP cada 10 s (RB-18).
 - [ ] Rama 05, salto de 201 vueltas o más: con la última pendiente queda una vuelta vieja y falta la `numero - 200` (solo con datos absurdos).
 - [ ] Probar dentro de AC qué manda la app al mirar una repetición y al desconectarse un piloto: si `vueltas` baja, el backend borra el historial y los cruces.
 - [ ] Probar dentro de AC si `vueltas` y `spline` cambian juntos en la línea y si el `ts` avanza con el juego en pausa (gaps, rama 06).
 - [ ] Decidir si un `sesion` válido atrasado, anterior a uno de tipo 3 a 6, puede reactivar la sala. Hoy la reactiva hasta el siguiente `sesion` (5 s como máximo), y cumple la letra de RB-07 y RB-11.
-- [ ] Un error del hilo escritor se loguea pero no suma ningún contador (C7).
+- [ ] Un error del hilo escritor se loguea pero no suma ningún contador (C7): se resuelve en T-80 con `errores_escritor`.
 - [ ] Tildar el criterio «La rama entra a `developer` por pull request (C15)» en `Docs/ramas/01-esqueleto-backend/spec.md`. Ya se cumplió con el PR #4.
 - [ ] Verificar que `main` tenga activada la protección de rama que exige PR, porque así se verifica C15.
 - [ ] Rama 10: `Docs/task.md` dice T-99 a T-104 (6 tareas), pero su `tasks.md` tiene 7. Corregir una de las dos.
@@ -86,3 +87,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Rama 07, T-63 a T-74** (2026-12-23). Estado de la sala, foto por REST y STOMP, `Tick`, borrado a los 10 minutos y acks. La foto la arma `Sala`, no `PublicadorEstado`. `./mvnw -B clean test`: 304 tests en verde. T-74 con el jar y `correr_app.py`: sala `activa` con 20 autos, gaps cargados y la ventana Conectado. `correr_app.py` escribe la clave en `config.ini` y crea `link.txt`: restaurarlos siempre antes de commitear.
 - **Code review de la rama 07** (2026-12-23). 12 hallazgos; arreglados en la 07 el origen de `/ws` detrás del proxy (`livetiming.origen-publico`), el orden de las fotos, los errores de ack al apagar, el log de sala borrada y los huecos de tests. Suscripciones sin límite y heartbeats quedan para la 08. `./mvnw -B clean test`: 308 tests en verde.
 - **Validación de la rama 07** (2026-12-23). `./mvnw -B clean test`: 308 tests en verde y T-74 repetida con el jar. Corregido el mismo día (309 tests en verde); falta solo el PR. Se había encontrado: la matriz del plan pide `maximoUnAckPorSegundoPorEmisor`, renombrado a `...PorSalaYEmisor` (C9); ningún test cubre que `mejorGlobal` incluya a los desconectados (RC); y la spec no menciona `livetiming.origen-publico`.
+- **Clarificación de la rama 08** (2026-12-23). Resueltos los 32 puntos de la revisión QA en la spec general, el plan maestro y las ramas 08, 09 y 11 (suma T-78b y 4 contadores). Decididos por el usuario: los espectadores cuentan por código, «sala llena» muestra el mensaje y reintenta cada 10 s, y el límite REST queda en 60. El resto, propuesto por Claude.

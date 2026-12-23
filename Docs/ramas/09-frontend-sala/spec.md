@@ -38,7 +38,7 @@ Texto tomado de la spec general. Si difiere de ella, manda la spec general.
 
 ### Contrato hacia el navegador
 
-La página usa REST para la foto inicial y para reintentar mientras la sala no existe, y STOMP para las actualizaciones. Al reconectarse repite el pedido REST y vuelve a suscribirse. Con la sala inactiva reintenta cada 3 s, y de a 10 s después de un minuto.
+La página usa REST para la foto inicial y para reintentar mientras la sala no existe, y STOMP para las actualizaciones. Al reconectarse repite el pedido REST y vuelve a suscribirse. Con la sala inactiva reintenta cada 3 s, y de a 10 s después de un minuto. Cliente y servidor mandan heartbeats cada 10 s. Si la suscripción se rechaza con `sala_llena`, muestra “sala llena” sin tabla y vuelve a intentar cada 10 s. Con un 429 conserva lo que muestra y reintenta a su ritmo normal.
 
 - `GET /api/salas/{código}/estado` responde 200 con `{"estado":"inactiva"}`, sin ningún otro campo, si no hay sala; por STOMP va lo mismo. Responde 400 si el código no tiene 16 caracteres `0-9a-f` en minúscula y 429 si se supera el límite por IP.
 - `EstadoSala` (REST y STOMP): `codigo`, `estado` (`activa`, `sin_datos`, `finalizada` o `inactiva`), `sinDatosMs`, `pista`, `layout`, `tipo` y `autos`.
