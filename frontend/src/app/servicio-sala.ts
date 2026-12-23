@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, Injectable, InjectionToken, inject, signal } from '@angular/core';
-import { Client, StompConfig } from '@stomp/stompjs';
+import { Client, StompConfig, TickerStrategy } from '@stomp/stompjs';
 import { Subscription, timeout } from 'rxjs';
 
 import { RespuestaSala } from './estado-sala';
@@ -15,6 +15,8 @@ const LENTO_MS = 10_000;
 const UN_MINUTO_MS = 60_000;
 /** Un pedido o una conexión que no responde en este tiempo se da por perdido. */
 const ESPERA_MAXIMA_MS = 10_000;
+/** Heartbeats STOMP en los dos sentidos (RB-18). */
+const LATIDO_MS = 10_000;
 
 /** Cómo se crea el cliente STOMP; los tests ponen un doble. */
 export const CREAR_CLIENTE = new InjectionToken<(config: StompConfig) => ClienteStomp>(
@@ -76,6 +78,10 @@ export class ServicioSala {
       // La reconexión la maneja este servicio, que antes vuelve a pedir la foto por REST.
       reconnectDelay: 0,
       connectionTimeout: ESPERA_MAXIMA_MS,
+      heartbeatIncoming: LATIDO_MS,
+      heartbeatOutgoing: LATIDO_MS,
+      // El navegador frena los temporizadores de una pestaña oculta, pero no los de un Web Worker.
+      heartbeatStrategy: TickerStrategy.Worker,
       // Con la red caída, cerrar el socket puede tardar mucho: se lo abandona y se avisa ya.
       discardWebsocketOnCommFailure: true,
       onWebSocketClose: () => {

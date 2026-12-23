@@ -28,7 +28,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RF-8. *Hecho cuando:* un test con reloj simulado cuenta los reintentos a los 3 s y a los 70 s, y el minuto vuelve a empezar tras salir del estado.
 - [x] **T-89** `servicio-sala`: reconectar solo al perder la conexión y repetir REST y suscripción.
   *Cubre:* RF-5, RNF-4. *Hecho cuando:* un test corta la conexión simulada, ve «sin conexión» con la tabla conservada y verifica un nuevo pedido REST y una nueva suscripción.
-- [ ] **T-89b** `servicio-sala`: heartbeats STOMP de 10 s desde un Web Worker.
+- [x] **T-89b** `servicio-sala`: heartbeats STOMP de 10 s desde un Web Worker.
   *Cubre:* RB-18. *Hecho cuando:* un test comprueba 10000 ms de entrada y de salida y la estrategia de Worker.
 - [ ] **T-89c** `servicio-sala`: refrescar por REST cada 10 s con la sala abierta y al volver a la pestaña.
   *Cubre:* RF-5, RC. *Hecho cuando:* los tests ven el pedido a los 10 s y al volver a ser visible, y que se descarta la respuesta si llegó un mensaje STOMP después del pedido.

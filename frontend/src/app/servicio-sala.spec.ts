@@ -4,6 +4,7 @@ import {
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { TickerStrategy } from '@stomp/stompjs';
 
 import { EstadoSala } from './estado-sala';
 import { ServicioSala } from './servicio-sala';
@@ -243,5 +244,15 @@ describe('servicio-sala: foto inicial', () => {
       expect(pedido.cancelled).toBe(true);
       expect(servicio.problema()).toBe('sin_conexion');
     });
+  });
+
+  it('mandaHeartbeatsCada10s', () => {
+    rest.expectOne(URL).flush(SALA);
+    const { config } = stomp.clientes[0];
+
+    expect(config.heartbeatOutgoing).toBe(10_000);
+    expect(config.heartbeatIncoming).toBe(10_000);
+    // Con un Web Worker, una pestaña oculta no frena los heartbeats.
+    expect(config.heartbeatStrategy).toBe(TickerStrategy.Worker);
   });
 });
