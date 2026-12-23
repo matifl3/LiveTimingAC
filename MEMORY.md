@@ -17,7 +17,7 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 
 ## Pendientes
 
-- [ ] **Siguiente paso:** validar la rama 07 (`/sdd-validate 07-publicacion-rest-stomp`) y abrir su PR a `developer`.
+- [ ] **Siguiente paso:** mergear el PR de la rama 07 en `developer`, tildar C15 en su spec y empezar la rama 08 (`/sdd-implements 08-limites-y-diagnostico T-75`).
 - [ ] Rama 08, antes de implementar T-77: Spring puede procesar `SUBSCRIBE` y `DISCONNECT` en desorden y dejar suscripciones huérfanas. El arreglo (`setPreserveReceiveOrder(true)`) haría que un rechazo no mande la trama `ERROR`, de la que depende `sala_llena` (RB-18). Sale del code review de la 07, sin reproducir.
 - [ ] Rama 11: con más de una IPv4 en el VPS, el ack puede salir por otra IP y la app muestra «Sin conexion» (code review de la 07).
 - [ ] Rama 05, salto de 201 vueltas o más: con la última pendiente queda una vuelta vieja y falta la `numero - 200` (solo con datos absurdos).
