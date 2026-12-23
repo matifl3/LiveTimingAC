@@ -7,6 +7,7 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
@@ -48,6 +49,8 @@ class PublicacionStompTest {
 		WebSocketStompClient cliente = new WebSocketStompClient(new StandardWebSocketClient());
 		StompSession espectador = conectar(cliente);
 		BlockingQueue<String> recibidos = new LinkedBlockingQueue<>();
+		// Todo lo que llegó: la espera de abajo consume la cola.
+		List<String> todos = new CopyOnWriteArrayList<>();
 		espectador.subscribe("/topic/sala/" + CODIGO, new StompFrameHandler() {
 			@Override
 			public Type getPayloadType(StompHeaders cabeceras) {
@@ -56,7 +59,9 @@ class PublicacionStompTest {
 
 			@Override
 			public void handleFrame(StompHeaders cabeceras, Object cuerpo) {
-				recibidos.add(new String((byte[]) cuerpo, StandardCharsets.UTF_8));
+				String mensaje = new String((byte[]) cuerpo, StandardCharsets.UTF_8);
+				todos.add(mensaje);
+				recibidos.add(mensaje);
 			}
 		});
 		try {
@@ -65,8 +70,8 @@ class PublicacionStompTest {
 
 			intentarInyectar(cliente);
 
-			assertThat(esperarFoto(recibidos, "Beto")).doesNotContain("INYECTADO");
-			assertThat(recibidos).noneMatch(mensaje -> mensaje.contains("INYECTADO"));
+			esperarFoto(recibidos, "Beto");
+			assertThat(todos).noneMatch(mensaje -> mensaje.contains("INYECTADO"));
 		} finally {
 			espectador.disconnect();
 		}
