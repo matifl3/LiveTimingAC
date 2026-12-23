@@ -35,8 +35,9 @@ class ConfiguracionWebSocketTest {
 		for (String destino : new String[] { "/topic/sala/*", "/topic/**", "/topic/sala/0123456789abcde?",
 				"/topic/sala/{codigo}", "/topic/sala/0123456789ABCDEF", "/topic/sala/0123456789abcde",
 				"/topic/sala/0123456789abcdef0", null }) {
-			assertThatThrownBy(() -> pasar(SimpMessageType.SUBSCRIBE, destino)).as(String.valueOf(destino))
-					.isInstanceOf(MessagingException.class);
+			// Cada caso desde otra conexión: en la misma se rechazaría por segunda suscripción, no por el destino.
+			assertThatThrownBy(() -> pasar("s" + destino, SimpMessageType.SUBSCRIBE, destino))
+					.as(String.valueOf(destino)).hasMessage("Destino no permitido");
 		}
 	}
 
@@ -57,8 +58,12 @@ class ConfiguracionWebSocketTest {
 	}
 
 	private Message<?> pasar(SimpMessageType tipo, String destino) {
+		return pasar("s", tipo, destino);
+	}
+
+	private Message<?> pasar(String sesion, SimpMessageType tipo, String destino) {
 		SimpMessageHeaderAccessor cabeceras = SimpMessageHeaderAccessor.create(tipo);
-		cabeceras.setSessionId("s");
+		cabeceras.setSessionId(sesion);
 		cabeceras.setSubscriptionId("0");
 		if (destino != null) {
 			cabeceras.setDestination(destino);
