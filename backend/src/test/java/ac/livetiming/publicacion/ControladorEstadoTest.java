@@ -1,0 +1,55 @@
+package ac.livetiming.publicacion;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import ac.livetiming.soporte.ContadoresDiagnostico;
+import ac.livetiming.soporte.RelojFalso;
+import tools.jackson.databind.json.JsonMapper;
+
+/** {@code GET /api/salas/{código}/estado} (RB-15, RB-21, RC). */
+class ControladorEstadoTest {
+
+	private static final String CODIGO = "0123456789abcdef";
+
+	private final JsonMapper json = JsonMapper.builder().build();
+	private final List<Object> porStomp = new ArrayList<>();
+	private final PublicadorEstado publicador = new PublicadorEstado((codigo, mensaje) -> porStomp.add(mensaje),
+			new RelojFalso(Instant.parse("2026-01-01T00:00:00Z")), new ContadoresDiagnostico());
+	private final MockMvc web = MockMvcBuilders.standaloneSetup(new ControladorEstado(publicador)).build();
+
+	@Test
+	void restYStompEntreganLaMismaFoto() throws Exception {
+		publicador.publicar(Map.of(CODIGO,
+				new EstadoSala(CODIGO, EstadoSala.Estado.ACTIVA, null, "monza", null, 2, List.of())));
+
+		MockHttpServletResponse respuesta = pedir(CODIGO);
+
+		assertThat(respuesta.getStatus()).isEqualTo(200);
+		assertThat(json.readTree(respuesta.getContentAsString(StandardCharsets.UTF_8)))
+				.isEqualTo(json.readTree(json.writeValueAsString(porStomp.getLast())));
+	}
+
+	@Test
+	void codigoSinSalaRespondeInactivaConHttp200() throws Exception {
+		MockHttpServletResponse respuesta = pedir("ffffffffffffffff");
+
+		assertThat(respuesta.getStatus()).isEqualTo(200);
+		assertThat(respuesta.getContentAsString()).isEqualTo("{\"estado\":\"inactiva\"}");
+	}
+
+	private MockHttpServletResponse pedir(String codigo) throws Exception {
+		return web.perform(get("/api/salas/{codigo}/estado", codigo)).andReturn().getResponse();
+	}
+}
