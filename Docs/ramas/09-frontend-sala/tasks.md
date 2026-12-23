@@ -12,7 +12,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* C1, RNF-7. *Hecho cuando:* `ng test --watch=false` pasa y `dependencies` no tiene más que Angular, RxJS, `@stomp/stompjs` y lo que genera `ng new`; en `devDependencies`, solo lo que genera `ng new` (C1).
 - [x] **T-82** Archivo `textos` con todos los textos de la interfaz en español.
   *Cubre:* RF-9, C13. *Hecho cuando:* ningún componente tiene texto visible escrito en su plantilla.
-- [ ] **T-83** Interfaces TypeScript de `EstadoSala` y `AutoEstado`, iguales a RC.
+- [x] **T-83** Interfaces TypeScript de `EstadoSala` y `AutoEstado`, iguales a RC.
   *Cubre:* RC. *Hecho cuando:* compila y los nombres de los campos coinciden con la spec.
 - [ ] **T-83b** Ruta `/s/{código}` y pantalla «link inválido».
   *Cubre:* RF-2, RC. *Hecho cuando:* los tests cubren un código válido, la raíz, un largo incorrecto y mayúsculas, sin pedidos en los tres últimos.

@@ -1,0 +1,56 @@
+import { AutoEstado, EstadoSala, RespuestaSala } from './estado-sala';
+
+/** RC: los nombres son los del «Contrato hacia el navegador». Un campo de más o de menos no compila. */
+describe('Contrato de EstadoSala', () => {
+  const auto: Required<AutoEstado> = {
+    i: 0,
+    posicion: 1,
+    piloto: 'Piloto',
+    auto: null,
+    vueltas: null,
+    ultima: null,
+    mejor: null,
+    gapLider: null,
+    intervalo: null,
+    vueltasDoblado: null,
+    estado: 'en_pista',
+    viejo: false,
+    mejorGlobal: false,
+    mejorPersonal: false,
+  };
+  const sala: Required<EstadoSala> = {
+    codigo: '0123456789abcdef',
+    estado: 'activa',
+    sinDatosMs: null,
+    pista: null,
+    layout: null,
+    tipo: -1,
+    autos: [auto],
+  };
+
+  it('tiene los campos de la sala', () => {
+    expect(Object.keys(sala)).toEqual([
+      'codigo',
+      'estado',
+      'sinDatosMs',
+      'pista',
+      'layout',
+      'tipo',
+      'autos',
+    ]);
+  });
+
+  it('tiene los campos de cada auto', () => {
+    expect(Object.keys(auto)).toEqual(
+      'i posicion piloto auto vueltas ultima mejor gapLider intervalo vueltasDoblado estado viejo mejorGlobal mejorPersonal'.split(
+        ' ',
+      ),
+    );
+  });
+
+  it('una sala inactiva trae solo el estado', () => {
+    const inactiva: RespuestaSala = { estado: 'inactiva' };
+
+    expect(Object.keys(inactiva)).toEqual(['estado']);
+  });
+});
