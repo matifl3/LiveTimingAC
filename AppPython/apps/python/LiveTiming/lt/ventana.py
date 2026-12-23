@@ -2,7 +2,7 @@
 """Ventana de estado de la app. No importa `ac`: dibuja a traves del lector."""
 
 ANCHO = 460
-ALTO = 125
+ALTO = 140
 
 VERDE = (0.3, 1.0, 0.4)
 ROJO = (1.0, 0.35, 0.3)
@@ -11,13 +11,16 @@ GRIS = (0.8, 0.8, 0.8)
 
 class Ventana(object):
 
-    def __init__(self, lector, nombre, link):
+    def __init__(self, lector, nombre, link, link_temporal=False):
         self.lector = lector
         self.app = lector.nueva_app(nombre, ANCHO, ALTO)
         self.estado = lector.nueva_etiqueta(self.app, 'Iniciando...', 10, 30, 16)
         self.paquetes = lector.nueva_etiqueta(self.app, 'Paquetes: 0', 10, 55)
         self.autos = lector.nueva_etiqueta(self.app, 'Autos: 0', 10, 75)
         self.link = lector.nueva_etiqueta(self.app, link, 10, 95, 14)
+        if link_temporal:
+            aviso = lector.nueva_etiqueta(self.app, 'link temporal', 10, 115, 14)
+            lector.poner_color(aviso, ROJO[0], ROJO[1], ROJO[2], 1.0)
         self._ultimo = {}
 
     def _poner(self, control, texto, color=None):

@@ -33,6 +33,9 @@ class LectorFalso(object):
         self.etiquetas.append([texto, x, y])
         return len(self.etiquetas) - 1
 
+    def poner_color(self, control, r, g, b, a=1.0):
+        pass
+
 
 class LinkTest(unittest.TestCase):
 
@@ -42,7 +45,8 @@ class LinkTest(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.carpeta)
 
     def cargar(self, link_base):
-        return lt_config.cargar(self.carpeta, {'sala': CLAVE, 'link_base': link_base})
+        archivo = os.path.join(self.carpeta, 'sala.txt')
+        return lt_config.cargar(self.carpeta, {'sala': CLAVE, 'link_base': link_base, 'archivo_sala': archivo})
 
     def test_elLinkTiene16Caracteres(self):
         c = self.cargar('https://ejemplo.test/s/')

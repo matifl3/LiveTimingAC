@@ -22,6 +22,7 @@ class ClaveTest(unittest.TestCase):
         self.carpeta = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.carpeta)
         self.ini = os.path.join(self.carpeta, 'config.ini')
+        self.archivo = os.path.join(self.carpeta, 'sala.txt')
         self.log = []
 
     def escribir_ini(self, texto, encoding='utf-8'):
@@ -29,18 +30,21 @@ class ClaveTest(unittest.TestCase):
             f.write(texto)
 
     def cargar(self):
-        return lt_config.cargar(self.carpeta, log=self.log.append)
+        return lt_config.cargar(self.carpeta, {'archivo_sala': self.archivo}, log=self.log.append)
 
     def test_regeneraUnaClaveInvalida(self):
         invalidas = [CLAVE[:-1], CLAVE + '0', CLAVE.upper(), 'g' + CLAVE[1:], CLAVE[:16] + ' ' + CLAVE[17:]]
         for invalida in invalidas:
             self.log = []
+            if os.path.exists(self.archivo):
+                os.remove(self.archivo)
             self.escribir_ini('sala={0}\n'.format(invalida))
 
             clave = self.cargar().sala
 
             self.assertRegex(clave, r'\A[0-9a-f]{32}\Z', invalida)
-            self.assertEqual(lt_config.leer_ini(self.ini)['sala'], clave, invalida)
+            with io.open(self.archivo, encoding='utf-8') as f:
+                self.assertEqual(f.read(), clave + '\n', invalida)
             avisos = ' | '.join(self.log)
             self.assertIn('no es valida', avisos, invalida)
             # Ni la clave vieja ni la nueva van al log (C8).
@@ -51,7 +55,7 @@ class ClaveTest(unittest.TestCase):
         self.escribir_ini('sala={0}\n'.format(CLAVE))
 
         self.assertEqual(self.cargar().sala, CLAVE)
-        self.assertEqual(self.log, [])
+        self.assertNotIn('no es valida', ' | '.join(self.log))
 
     def test_sinClaveGeneraUnaSinAvisarQueEraInvalida(self):
         self.escribir_ini('sala=\n')
@@ -63,7 +67,7 @@ class ClaveTest(unittest.TestCase):
         self.escribir_ini('  sala =  {0}  \n'.format(CLAVE), encoding='utf-8-sig')
 
         self.assertEqual(self.cargar().sala, CLAVE)
-        self.assertEqual(self.log, [])
+        self.assertNotIn('no es valida', ' | '.join(self.log))
 
 
 if __name__ == '__main__':

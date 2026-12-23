@@ -12,7 +12,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RF-2, AP-5. *Hecho cuando:* pasan los tests de AP-5, y con `correr_app.py` y un `link_base` de 40 caracteres el link de la ventana y de `link.txt` está completo.
 - [x] **T-99b** AP-6: validar la clave al arrancar.
   *Cubre:* AP-6. *Hecho cuando:* pasan los tests de AP-6 y el log avisa cuando se regenera.
-- [ ] **T-100** AP-2: clave en `%APPDATA%\LiveTiming\sala.txt`, migración desde `config.ini` y aviso «link temporal». `correr_app.py` usa un archivo temporal salvo que se le pida otro.
+- [x] **T-100** AP-2: clave en `%APPDATA%\LiveTiming\sala.txt`, migración desde `config.ini` y aviso «link temporal». `correr_app.py` usa un archivo temporal salvo que se le pida otro.
   *Cubre:* RF-2, AP-2. *Hecho cuando:* pasan los tests de AP-2 y, tras correr `correr_app.py`, ni `config.ini` ni el `%APPDATA%` real cambiaron.
 - [ ] **T-101** AP-3: validar los acks y contar los descartados.
   *Cubre:* AP-3. *Hecho cuando:* pasan los tests de AP-3 y, contra `listener.py`, la app sigue mostrando Conectado.

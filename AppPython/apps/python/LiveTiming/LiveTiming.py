@@ -99,7 +99,8 @@ def acMain(ac_version):
     except Exception as e:
         _log_excepcion('acMain', e)
     try:
-        _ventana = Ventana(_lector or lector.Lector(), APP_NOMBRE, _cfg.link if _cfg else '?')
+        _ventana = Ventana(_lector or lector.Lector(), APP_NOMBRE, _cfg.link if _cfg else '?',
+                           bool(_cfg and _cfg.link_temporal))
     except Exception as e:
         _log_excepcion('ventana', e)
     return APP_NOMBRE

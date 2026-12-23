@@ -12,6 +12,7 @@ Uso:
 import argparse
 import os
 import sys
+import tempfile
 import time
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -49,6 +50,9 @@ def main():
     p.add_argument('--silencioso', action='store_true', help='no imprimir ac.log ni la ventana')
     p.add_argument('--cambio', type=float, default=0,
                    help='a los N s simula un cambio de sesion (layout nuevo y un piloto que entra)')
+    p.add_argument('--archivo-sala',
+                   default=os.path.join(tempfile.gettempdir(), 'LiveTiming-simulador', 'sala.txt'),
+                   help='donde guardar la clave; por defecto uno temporal, para no tocar el %%APPDATA%% real')
     a = p.parse_args()
 
     ac.configurar(n_autos=a.autos, desconectados=a.desconectados, silencioso=a.silencioso)
@@ -57,7 +61,8 @@ def main():
 
     sys.path.insert(0, APP)
     import LiveTiming
-    ov = {}
+    # Sin 'sala', el simulador tampoco migra ni vacia la del config.ini.
+    ov = {'archivo_sala': a.archivo_sala, 'sala': ''}
     if a.host:
         ov['host'] = a.host
     if a.port:
