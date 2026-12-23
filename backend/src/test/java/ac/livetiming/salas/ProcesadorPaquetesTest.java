@@ -150,7 +150,8 @@ class ProcesadorPaquetesTest {
 	void informaAceptadoORechazado() {
 		RelojFalso reloj = new RelojFalso(Instant.parse("2026-01-01T00:00:00Z"));
 		ProcesadorPaquetes procesador = new ProcesadorPaquetes(contadores, new RegistroSalas(contadores, reloj),
-				new PublicadorEstado(reloj, contadores));
+				new PublicadorEstado((codigo, mensaje) -> {
+				}, reloj, contadores));
 		String clave = "0123456789abcdef0123456789abcdef";
 		List<AutoSesion> plantel = List.of(new AutoSesion(0, "Ana", "tcr", ""));
 		AutoTiming auto = new AutoTiming(0, 1, 1, 0, 0.5, 0.0, 0.0, 100.0, 1000, 0, 0, false, true);

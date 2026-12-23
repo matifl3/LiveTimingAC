@@ -1,0 +1,86 @@
+package ac.livetiming.publicacion;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.lang.reflect.Type;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.messaging.simp.stomp.StompFrameHandler;
+import org.springframework.messaging.simp.stomp.StompHeaders;
+import org.springframework.messaging.simp.stomp.StompSession;
+import org.springframework.messaging.simp.stomp.StompSessionHandlerAdapter;
+import org.springframework.web.socket.client.standard.StandardWebSocketClient;
+import org.springframework.web.socket.messaging.WebSocketStompClient;
+
+import ac.livetiming.recepcion.AutoSesion;
+import ac.livetiming.recepcion.PaqueteSesion;
+import ac.livetiming.salas.PaqueteRecibido;
+import ac.livetiming.salas.ProcesadorPaquetes;
+
+/** La foto llega por STOMP al topic de la sala (RB-15). Se espera con colas, sin sleep (C11). */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+class PublicacionStompTest {
+
+	/** Clave propia de este test, porque el contexto de Spring se comparte. */
+	private static final String CLAVE = "5700a1b2c3d4e5f6fedcba9876543210";
+	private static final String CODIGO = "5700a1b2c3d4e5f6";
+
+	@LocalServerPort
+	private int puerto;
+
+	@Autowired
+	private ProcesadorPaquetes procesador;
+
+	private long seq;
+
+	@Test
+	void publicaPorStompEnElTopicDeLaSala() throws Exception {
+		WebSocketStompClient cliente = new WebSocketStompClient(new StandardWebSocketClient());
+		StompSession espectador = conectar(cliente);
+		BlockingQueue<String> recibidos = new LinkedBlockingQueue<>();
+		espectador.subscribe("/topic/sala/" + CODIGO, new StompFrameHandler() {
+			@Override
+			public Type getPayloadType(StompHeaders cabeceras) {
+				return byte[].class;
+			}
+
+			@Override
+			public void handleFrame(StompHeaders cabeceras, Object cuerpo) {
+				recibidos.add(new String((byte[]) cuerpo, StandardCharsets.UTF_8));
+			}
+		});
+		try {
+			assertThat(esperarFoto(recibidos, "Ana")).contains("\"codigo\":\"" + CODIGO + "\"", "\"estado\":\"activa\"")
+					.doesNotContain(CLAVE);
+		} finally {
+			espectador.disconnect();
+		}
+	}
+
+	private StompSession conectar(WebSocketStompClient cliente) throws Exception {
+		return cliente.connectAsync("ws://localhost:" + puerto + "/ws", new StompSessionHandlerAdapter() {
+		}).get(5, TimeUnit.SECONDS);
+	}
+
+	/** La suscripción es asíncrona: se cambia la sala hasta que llega una foto con ese piloto. */
+	private String esperarFoto(BlockingQueue<String> recibidos, String piloto) throws InterruptedException {
+		for (int intento = 0; intento < 20; intento++) {
+			procesador.encolar(new PaqueteRecibido(new PaqueteSesion(CLAVE, "aaaaaaaa", ++seq, null, null, "monza", "",
+					2, "", List.of(new AutoSesion(0, piloto + intento, "tcr", ""))), new InetSocketAddress("127.0.0.1", 9)));
+			String foto = recibidos.poll(500, TimeUnit.MILLISECONDS);
+			if (foto != null && foto.contains(piloto)) {
+				return foto;
+			}
+		}
+		throw new AssertionError("No llegó ninguna foto por STOMP");
+	}
+}

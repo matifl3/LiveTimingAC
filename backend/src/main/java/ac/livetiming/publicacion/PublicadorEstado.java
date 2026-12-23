@@ -11,6 +11,7 @@ import java.util.function.BiConsumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Component;
 
 import ac.livetiming.soporte.ContadoresDiagnostico;
@@ -38,9 +39,8 @@ public class PublicadorEstado {
 	private volatile Map<String, EstadoSala> fotos = Map.of();
 
 	@Autowired
-	public PublicadorEstado(Clock reloj, ContadoresDiagnostico contadores) {
-		this((codigo, mensaje) -> {
-		}, reloj, contadores);
+	public PublicadorEstado(SimpMessagingTemplate stomp, Clock reloj, ContadoresDiagnostico contadores) {
+		this((codigo, mensaje) -> stomp.convertAndSend("/topic/sala/" + codigo, mensaje), reloj, contadores);
 	}
 
 	public PublicadorEstado(BiConsumer<String, Object> envio, Clock reloj, ContadoresDiagnostico contadores) {
