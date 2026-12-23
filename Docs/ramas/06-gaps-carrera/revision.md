@@ -1,6 +1,6 @@
 # Rama 06: hallazgos de la revisión de código
 
-`/code-review max` del 2026-12-22 sobre `feature/gaps-carrera` (commit `3666652`). **Ningún hallazgo está arreglado todavía.**
+`/code-review max` del 2026-12-22 sobre `feature/gaps-carrera` (commit `3666652`). **Arreglados: 1, 4, 6 y 7. Quedan 2, 3, 5, 8 y 9.**
 
 La revisión se hizo solo leyendo código: no se corrió el build ni los tests, así que los escenarios de falla no están reproducidos. Los gaps todavía no se ven en pantalla porque `CalculadorGaps.calcular` recién se llama en la rama 07. Los números de línea son los del commit revisado.
 
@@ -8,7 +8,7 @@ La revisión se hizo solo leyendo código: no se corrió el build ni los tests, 
 
 Todos en `backend/src/main/java/ac/livetiming/salas/CalculadorGaps.java`.
 
-### 1. Retroceso sobre la línea (línea 130)
+### 1. Retroceso sobre la línea (línea 130) · arreglado
 
 El salto de casi una vuelta se rechaza para los cruces, pero igual queda como muestra. El avance siguiente anota un borde una vuelta adelante y `ultimoBorde` bloquea los reales.
 
@@ -30,7 +30,7 @@ La distancia es `vueltas + spline`, sin chequeo de coherencia.
 - **Falla:** con una pausa de 60 s, un auto que está a 2 s muestra 62 s hasta llegar a bordes que el líder cruzó después de reanudar.
 - **Arreglo, a decidir:** que la app no cuente en `ts` el tiempo en `status` 3 (toca la app y el protocolo, hay que acordarlo), o que el backend detecte la pausa y borre los cruces.
 
-### 4. Spline 1.0 en la largada (línea 129)
+### 4. Spline 1.0 en la largada (línea 129) · arreglado
 
 Un spline de 0,99995 o más llega redondeado a 1.0. Con `vueltas` 0 se anota el borde 100 como vuelta 1 con la hora de la largada, y el cruce real se saltea.
 
@@ -48,13 +48,13 @@ El auto 0 arranca justo sobre la línea y es el único que no suma vuelta al lar
 
 ## Menores
 
-### 6. Aserciones que no pueden fallar (`CalculadorGapsTest.java:236` y `:264`)
+### 6. Aserciones que no pueden fallar (`CalculadorGapsTest.java:236` y `:264`) · arreglado
 
 `completaronUnaVuelta` cambiado a `||`, o el filtro de desconectados aplicado solo en carrera, dejan todos los tests en verde.
 
 - **Arreglo:** un caso con un auto de 1 vuelta y otro de 0 separados más de una vuelta, y un desconectado más lento que el resto (por ejemplo 91000).
 
-### 7. Cláusulas de RB-14 sin test (`CalculadorGaps.java:116`)
+### 7. Cláusulas de RB-14 sin test (`CalculadorGaps.java:116`) · arreglado
 
 Sin test: la comparación de vuelta de la referencia, `muestra = null` en `borrarCruces`, los null-checks de `mejor` y el truncado de `vueltasDoblado`.
 
@@ -74,7 +74,7 @@ En la máquina donde se revisó quedaron cinco archivos de `.idea/` en stage, si
 
 ## Cómo seguir
 
-1. Arreglar 1, 4, 6 y 7: son de backend y tests, y no necesitan AC.
+1. ~~Arreglar 1, 4, 6 y 7~~ (hecho).
 2. Probar en AC lo que condiciona 1, 2 y 4, con una carrera y `python tests/listener.py --completo` desde `AppPython/`.
 3. Decidir el arreglo de 3 y anotar 8 en la rama 07.
 4. Validar la rama (`/sdd-validate 06-gaps-carrera`) y abrir el PR a `developer`.

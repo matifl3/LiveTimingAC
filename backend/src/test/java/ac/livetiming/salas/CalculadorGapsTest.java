@@ -89,6 +89,43 @@ class CalculadorGapsTest {
 	}
 
 	@Test
+	void retrocesoSobreLaLineaNoRegistraCruces() {
+		timing(auto, 5, 0.0050, 1000);
+		timing(auto, 5, 0.9950, 1500);
+		timing(auto, 5, 0.9850, 2000);
+		timing(auto, 5, 0.9950, 2500);
+		assertThat(auto.cruces()).as("detrás de la línea, vueltas no baja").containsOnlyNulls();
+
+		timing(auto, 5, 0.0050, 3000);
+		timing(auto, 5, 0.0150, 3500);
+
+		assertThat(auto.cruces()[1]).as("los bordes reales se siguen registrando").isNotNull()
+				.extracting(Cruce::vuelta).isEqualTo(5);
+	}
+
+	@Test
+	void splineRedondeadoAUnoNoAdelantaUnaVuelta() {
+		timing(auto, 0, 0.9800, 1000);
+		timing(auto, 0, 1.0, 1100);
+		assertThat(auto.cruces()[0]).as("todavía no cruzó la línea").isNull();
+
+		timing(auto, 1, 0.0100, 1300);
+
+		assertThat(auto.cruces()[0]).isNotNull().extracting(Cruce::vuelta).isEqualTo(1);
+		assertThat(auto.cruces()[0].instante()).as("cruce real, no el del redondeo").isGreaterThan(1100);
+	}
+
+	@Test
+	void trasReiniciarElSeguimientoNoSeInterpolaDesdeLaMuestraVieja() {
+		timing(auto, 3, 0.1000, 1000);
+		auto.reiniciarSeguimiento();
+
+		timing(auto, 3, 0.1500, 1500);
+
+		assertThat(auto.cruces()).containsOnlyNulls();
+	}
+
+	@Test
 	void saltoDeMasDeUnDecimoNoRegistraCruces() {
 		timing(auto, 0, 0.1000, 1000);
 		timing(auto, 0, 0.2000, 1500);
@@ -238,6 +275,39 @@ class CalculadorGapsTest {
 				.isEqualTo(new Gap(null, null, null));
 	}
 
+	@Test
+	void sinDobladoSiUnoSoloCompletoUnaVuelta() {
+		Auto lider = new Auto(0);
+		recorrer(lider, 24, 0);
+		Auto rezagado = new Auto(1);
+		timing(rezagado, 0, 0.5000, 1000);
+
+		assertThat(gaps(lider, rezagado).get(1)).as("a 1,7 vueltas").isEqualTo(new Gap(null, null, null));
+	}
+
+	@Test
+	void dobladoTruncaLasVueltas() {
+		Auto lider = new Auto(0);
+		Auto segundo = new Auto(1);
+		recorrer(lider, 36, 0);
+		recorrer(segundo, 4, 500);
+
+		assertThat(gaps(lider, segundo).get(1).vueltasDoblado()).as("a 1,6 vueltas").isEqualTo(1);
+	}
+
+	@Test
+	void crucesDeOtraVueltaNoSirvenDeReferencia() {
+		Auto lider = new Auto(0);
+		Auto segundo = new Auto(1);
+		// Cruza el borde 25 en las vueltas 0 y 1: tiene cruce actual y anterior, ninguno de la 2.
+		recorrerDesde(lider, 0, 42, 0);
+		// Un hueco largo: el líder no registra los bordes de la vuelta 2 que el otro sí cruza.
+		timing(lider, 2, 0.4000, 23_000);
+		recorrer(segundo, 25, 500);
+
+		assertThat(gaps(lider, segundo).get(1)).isEqualTo(new Gap(null, null, null));
+	}
+
 	// ---------- T-61 ----------
 
 	@Test
@@ -264,10 +334,25 @@ class CalculadorGapsTest {
 				new Fila(masRapido, 2, "b", EstadoAuto.DESCONECTADO));
 
 		assertThat(CalculadorGaps.calcular(desconectado, PRACTICA).get(1)).isEqualTo(new Gap(null, null, null));
+		List<Fila> masLento = List.of(new Fila(primero, 1, "a", EstadoAuto.EN_PISTA),
+				new Fila(conMejor(3, 91_000), 2, "b", EstadoAuto.DESCONECTADO));
+		assertThat(CalculadorGaps.calcular(masLento, PRACTICA).get(1)).isEqualTo(new Gap(null, null, null));
 		assertThat(CalculadorGaps.calcular(filas(primero, masRapido), PRACTICA).get(1))
 				.isEqualTo(new Gap(null, null, null));
 		assertThat(CalculadorGaps.calcular(filas(conMejor(2, 0), primero), PRACTICA).get(1))
 				.as("el primero sin mejor").isEqualTo(new Gap(null, null, null));
+	}
+
+	@Test
+	void practicaSinDatoSiFaltaElTimingOElMejor() {
+		Auto primero = conMejor(0, 90_000);
+
+		for (Auto sinDato : List.of(new Auto(1), conMejor(2, null))) {
+			assertThat(CalculadorGaps.calcular(filas(primero, sinDato), PRACTICA).get(1))
+					.isEqualTo(new Gap(null, null, null));
+			assertThat(CalculadorGaps.calcular(filas(sinDato, primero), PRACTICA).get(1))
+					.isEqualTo(new Gap(null, null, null));
+		}
 	}
 
 	@Test
@@ -307,7 +392,7 @@ class CalculadorGapsTest {
 		return filas;
 	}
 
-	private static Auto conMejor(int i, int mejor) {
+	private static Auto conMejor(int i, Integer mejor) {
 		Auto auto = new Auto(i);
 		auto.actualizar(new AutoTiming(i, 1, 1, 0, 0.5, 0.0, 0.0, 100.0, 1000, 0, mejor, false, true), 1,
 				Instant.EPOCH);

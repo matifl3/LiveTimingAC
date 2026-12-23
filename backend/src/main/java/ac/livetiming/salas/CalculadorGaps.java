@@ -126,9 +126,16 @@ final class CalculadorGaps {
 			return;
 		}
 		Muestra antes = auto.muestra();
-		Muestra ahora = new Muestra(vueltas * UNA_VUELTA + Math.round(spline * UNA_VUELTA), ts);
+		// Un spline que llega redondeado a 1.0 todavía no cruzó la línea.
+		long enLaVuelta = Math.min(Math.round(spline * UNA_VUELTA), UNA_VUELTA - 1);
+		Muestra ahora = new Muestra(vueltas * UNA_VUELTA + enLaVuelta, ts);
+		long avanzado = antes == null ? 0 : ahora.distancia() - antes.distancia();
+		// Casi una vuelta de golpe es un retroceso sobre la línea, donde vueltas no baja: no se adopta.
+		if (avanzado >= UNA_VUELTA - AVANCE_MAXIMO && avanzado < UNA_VUELTA) {
+			return;
+		}
 		auto.muestra(ahora);
-		if (antes == null || ahora.distancia() - antes.distancia() > AVANCE_MAXIMO) {
+		if (antes == null || avanzado > AVANCE_MAXIMO) {
 			return;
 		}
 		for (long borde = antes.distancia() / UN_SECTOR + 1; borde <= ahora.distancia() / UN_SECTOR; borde++) {
