@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.lang.reflect.Type;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -15,7 +17,10 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
 import org.springframework.messaging.simp.stomp.StompFrameHandler;
 import org.springframework.messaging.simp.stomp.StompHeaders;
 import org.springframework.messaging.simp.stomp.StompSession;
@@ -27,10 +32,22 @@ import ac.livetiming.recepcion.AutoSesion;
 import ac.livetiming.recepcion.PaqueteSesion;
 import ac.livetiming.salas.PaqueteRecibido;
 import ac.livetiming.salas.ProcesadorPaquetes;
+import ac.livetiming.soporte.RelojFalso;
 
 /** La foto llega por STOMP al topic de la sala (RB-15). Se espera con colas, sin sleep (C11). */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class PublicacionStompTest {
+
+	/** El tiempo no corre: la sala no pasa a {@code sin_datos} aunque el runner se trabe (C11). */
+	@TestConfiguration
+	static class RelojQuieto {
+
+		@Bean
+		@Primary
+		Clock relojQuieto() {
+			return new RelojFalso(Instant.parse("2026-01-01T00:00:00Z"));
+		}
+	}
 
 	/** Clave propia de este test, porque el contexto de Spring se comparte. */
 	private static final String CLAVE = "5700a1b2c3d4e5f6fedcba9876543210";
