@@ -40,9 +40,14 @@ Texto tomado de la spec general. Si difiere de ella, manda la spec general.
 
 La página usa REST para la foto inicial y para reintentar mientras la sala no existe, y STOMP para las actualizaciones. Al reconectarse repite el pedido REST y vuelve a suscribirse. Con la sala inactiva reintenta cada 3 s, y de a 10 s después de un minuto.
 
-- `GET /api/salas/{código}/estado` responde 200 con `{"estado":"inactiva"}` si no hay sala. Responde 400 si el código no tiene 16 caracteres hexadecimales y 429 si se supera el límite por IP.
+- `GET /api/salas/{código}/estado` responde 200 con `{"estado":"inactiva"}`, sin ningún otro campo, si no hay sala; por STOMP va lo mismo. Responde 400 si el código no tiene 16 caracteres `0-9a-f` en minúscula y 429 si se supera el límite por IP.
 - `EstadoSala` (REST y STOMP): `codigo`, `estado` (`activa`, `sin_datos`, `finalizada` o `inactiva`), `sinDatosMs`, `pista`, `layout`, `tipo` y `autos`.
 - Cada auto: `i`, `posicion`, `piloto`, `auto`, `vueltas`, `ultima`, `mejor`, `gapLider`, `intervalo` (en ms, o `null`), `vueltasDoblado`, `estado` (`en_pista`, `boxes` o `desconectado`), `viejo`, `mejorGlobal` y `mejorPersonal`. Los tiempos van en ms y `null` es sin dato; la página los formatea.
+- `sinDatosMs` es `null` en `activa`; en `sin_datos` y `finalizada`, los ms desde el último paquete aceptado.
+- `tipo` es el último confirmado (-1 si nunca hubo uno); `pista` y `layout`, los últimos con dato.
+- Un `ultima` o `mejor` 0 del juego sale como `null`; `vueltas` 0 queda en 0.
+- `mejorGlobal` marca la celda Mejor de las filas visibles cuyo `mejor` es el menor, desconectados incluidos; con empate, todas.
+- `mejorPersonal` marca la celda Última si `ultima` y `mejor` tienen dato y son iguales. Puede convivir con `mejorGlobal`.
 - El nombre del piloto y del auto se muestran siempre como texto, nunca como HTML.
 - `EstadoSala` no incluye la clave de la sala, el PIN ni la IP del emisor.
 

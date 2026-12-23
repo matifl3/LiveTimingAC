@@ -2,14 +2,18 @@ package ac.livetiming.salas;
 
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.SmartLifecycle;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import ac.livetiming.publicacion.PublicadorEstado;
+import ac.livetiming.recepcion.EmisorAcks;
 import ac.livetiming.recepcion.PaqueteTiming;
 import ac.livetiming.soporte.ContadoresDiagnostico;
 
@@ -30,17 +34,37 @@ public class ProcesadorPaquetes implements SmartLifecycle {
 	private final BlockingQueue<Evento> cola = new ArrayBlockingQueue<>(CAPACIDAD);
 	private final ContadoresDiagnostico contadores;
 	private final Predicate<Evento> aplicar;
+	private final Consumer<PaqueteRecibido> pedirAck;
 	private volatile Thread hilo;
 
 	@Autowired
-	public ProcesadorPaquetes(ContadoresDiagnostico contadores, RegistroSalas registro) {
+	public ProcesadorPaquetes(ContadoresDiagnostico contadores, RegistroSalas registro, PublicadorEstado publicador,
+			EmisorAcks acks) {
 		this(contadores, evento -> switch (evento) {
 			case PaqueteRecibido recibido -> registro.aplicar(recibido);
-			case Tick tick -> false;
-		});
+			case Tick tick -> {
+				registro.borrarVencidas();
+				publicador.publicar(registro.fotos());
+				yield false;
+			}
+		}, recibido -> acks.enviar(recibido.paquete().sala(), recibido.paquete().emisor(), recibido.paquete().seq(),
+				recibido.origen()));
+	}
+
+	/** Cada 250 ms. Solo encola: el trabajo lo hace el hilo escritor (C5). */
+	@Scheduled(fixedDelay = 250)
+	void programarTick() {
+		encolar(new Tick());
 	}
 
 	ProcesadorPaquetes(ContadoresDiagnostico contadores, Predicate<Evento> aplicar) {
+		this(contadores, aplicar, recibido -> {
+		});
+	}
+
+	ProcesadorPaquetes(ContadoresDiagnostico contadores, Predicate<Evento> aplicar,
+			Consumer<PaqueteRecibido> pedirAck) {
+		this.pedirAck = pedirAck;
 		this.contadores = contadores;
 		this.aplicar = aplicar;
 	}
@@ -60,14 +84,15 @@ public class ProcesadorPaquetes implements SmartLifecycle {
 	}
 
 	/**
-	 * Aplica un evento y dice si el paquete se aceptó (RB-02); la rama 7 pide el ack con eso. Solo lo llama
+	 * Aplica un evento y dice si el paquete se aceptó; solo entonces pide el ack (RB-02). Solo lo llama
 	 * el hilo escritor (y los tests, sin arrancarlo). Un error no lo corta.
 	 */
 	boolean procesar(Evento evento) {
 		try {
 			boolean aceptado = aplicar.test(evento);
-			if (aceptado && evento instanceof PaqueteRecibido) {
+			if (aceptado && evento instanceof PaqueteRecibido recibido) {
 				contadores.incrementar(ContadoresDiagnostico.ACEPTADOS);
+				pedirAck.accept(recibido);
 			}
 			return aceptado;
 		} catch (RuntimeException e) {

@@ -36,7 +36,7 @@ Un solo módulo Maven (C2). Los paquetes agrupan por responsabilidad y cada clas
 | `recepcion` | `ReceptorUdp` | Hilo propio con `DatagramSocket` en el puerto configurable (9600 por defecto, 0 en los tests) y buffer de 2048 bytes. Aplica el límite por IP, descarta lo que no empieza con `{` y los de 2048 bytes, y entrega el texto al parser. No toca las salas. | RB-01, RNF-5 |
 | | `ParserPaquetes` | Convierte el JSON en `PaqueteSesion` o `PaqueteTiming`. Valida campos obligatorios, formato y rangos. Un auto fuera de rango se descarta solo a él. | RB-01, PU |
 | | `LimitadorVentana` | Contadores por clave (IP, emisor, IP del navegador) en ventanas de 1 s o 1 min. Se usa en tres lugares con distintos topes. | RB-01, RB-17, RNF-9 |
-| | `EmisorAcks` | Envía el `ack` por el mismo socket. Solo envía: no decide. Máximo uno por segundo por emisor. | RB-02, PU |
+| | `EmisorAcks` | Envía el `ack` por el mismo socket. Solo envía: no decide. Máximo uno por segundo por (`sala`, `emisor`). | RB-02, PU |
 | `salas` | `ProcesadorPaquetes` | **Único hilo escritor.** Consume la cola de eventos de 10 000 lugares y aplica cada evento. | RB-03, RB-02 |
 | | `Evento` (`sealed`) con `PaqueteRecibido` y `Tick` | La cola recibe paquetes y el comando interno `Tick`. Con la cola al 80 % se descartan los `timing`; el resto nunca. | RB-03 |
 | | `RegistroSalas` | Índice interno por clave y por código. Aplica el máximo de 200 salas, 5 por IP del emisor, el código duplicado y el tope de 12 horas. | RB-03, RB-04, RB-05 |
@@ -44,13 +44,13 @@ Un solo módulo Maven (C2). Los paquetes agrupan por responsabilidad y cada clas
 | | `Clasificador` | Orden y visibilidad según el tipo de sesión. | RB-12, RF-3, RF-6 |
 | | `HistorialVueltas` | Detección de vueltas, línea base, duplicados y tope de 200 vueltas. | RB-13 |
 | | `CalculadorGaps` | Mini-sectores, cruces interpolados, gap, intervalo y doblados. | RB-14, RF-3 |
-| `publicacion` | `PublicadorEstado` | Dentro del `Tick`, arma las fotos `EstadoSala` y las envía por STOMP si cambiaron. También deja la última foto en un mapa de solo lectura. | RB-15, RB-16, RC, RNF-1 |
+| `publicacion` | `PublicadorEstado` | En cada `Tick` recibe la foto de cada sala, que arma `Sala`, y la deja en un mapa de solo lectura. Por STOMP envía las que difieren de la anterior. | RB-15, RB-16, RC, RNF-1 |
 | | `EstadoSala` y `AutoEstado` (`record`) | Foto inmutable que ven REST y STOMP. | RC, C5, C8 |
-| | `ControladorEstado` | `GET /api/salas/{código}/estado`. Lee el mapa de fotos; nunca lee `Sala`. Aplica el límite de 60 pedidos por minuto. | RB-15, RB-21, RC |
+| | `ControladorEstado` | `GET /api/salas/{código}/estado`. Lee el mapa de fotos; nunca lee `Sala`. El límite de 60 pedidos por minuto se suma en la rama 8. | RB-15, RB-21, RC |
 | | `ControlEspectadores` | Cuenta suscripciones STOMP por sala y rechaza la cuarta. | RB-18 |
 | `soporte` | `ContadoresDiagnostico` | Contadores atómicos y un resumen en el log cada 60 s. | RNF-8, C7 |
 | | `ConfiguracionReloj` | Expone el `Clock` como único origen del tiempo. | C11 |
-| | `ConfiguracionWebSocket` | STOMP con broker simple en memoria y el interceptor de suscripciones. | RNF-6 |
+| | `ConfiguracionWebSocket` | STOMP en `/ws` con broker simple en memoria y el interceptor de suscripciones y envíos. | RNF-6 |
 
 Notas de la tabla:
 - El **código de sala** es una cadena de 16 caracteres hexadecimales: los primeros de la clave de 32. Ninguna clase fuera de `Sala` y `RegistroSalas` conoce la clave completa; el log usa solo el código (C8).
@@ -98,7 +98,6 @@ Nada se persiste. Todo vive en el heap y se pierde al reiniciar.
 | `ultimoSeqSesion` | entero | Para descartar `sesion` viejos |
 | `plantel` | mapa `i` → `Auto` | Hasta 64 autos |
 | `rondaSesion` | estado de partes | Qué partes llegaron del envío actual |
-| `version` | entero | Sube con cada cambio; el `Tick` la compara para publicar |
 
 **`Auto`**
 
@@ -124,7 +123,7 @@ Todos son `record`. Reproducen el contrato RC y no contienen clave, PIN ni IP.
 
 - Por IP y por emisor: paquetes por segundo. Por IP del navegador: pedidos por minuto.
 - Por sala: conjunto de sesiones STOMP suscritas (RB-18).
-- Diagnóstico: recibidos, aceptados, inválidos, autos descartados, sala desconocida, `sesion` obsoletos, `timing` viejos, descartados por cola, autos fuera del plantel, limitados por IP y por emisor, salas rechazadas, códigos duplicados, emisores duplicados, tipos no soportados y rondas incompletas (RNF-8).
+- Diagnóstico: recibidos, aceptados, inválidos, autos descartados, sala desconocida, `sesion` obsoletos, `timing` viejos, descartados por cola, autos fuera del plantel, limitados por IP y por emisor, salas rechazadas, códigos duplicados, emisores duplicados, tipos no soportados, rondas incompletas, errores de `ack` y errores de publicación (RNF-8).
 
 ### 3.4 Flujo de un paquete
 
@@ -132,7 +131,7 @@ Todos son `record`. Reproducen el contrato RC y no contienen clave, PIN ni IP.
 2. Si el parser lo acepta, el receptor aplica el límite por emisor y lo encola como `PaqueteRecibido`, con la dirección de origen.
 3. `ProcesadorPaquetes` lo aplica: crea o actualiza la sala, valida el orden, el emisor y el tipo.
 4. Si lo aceptó, le pide el ack a `EmisorAcks`. Si lo rechazó, solo cuenta.
-5. Cada 250 ms el `Tick` arma las fotos de las salas que cambiaron y las envía por STOMP.
+5. Cada 250 ms el `Tick` arma la foto de cada sala y envía por STOMP las que difieren de la anterior.
 
 ## 4. Decisiones justificadas
 
@@ -143,7 +142,7 @@ Todos son `record`. Reproducen el contrato RC y no contienen clave, PIN ni IP.
 | D3 | **Jackson**, que ya viene con Spring Boot web, para el parser. En Spring Boot 4.x es Jackson 3 (paquetes `tools.jackson...`). | Cero dependencias nuevas y rechaza JSON mal formado. Se valida a mano lo que la spec pide. | Parser escrito a mano. Más código propio, más bugs y sin beneficio. | PU, RB-01 |
 | D4 | **El `Tick` publica las fotos** desde el hilo escritor. | Solo ese hilo puede leer `Sala` sin locks. Publicar desde otro hilo obligaría a sincronizar. | Un `@Scheduled` aparte que lea las salas. Rompe C5. | RB-15, RB-16 |
 | D5 | **REST lee un mapa de fotos**, no las salas. | El controlador nunca ve estado mutable ni la clave (C8). | Que el controlador consulte `RegistroSalas` directo. Rompe C5 y C8. | RB-15, RC |
-| D6 | **Publicar solo si cambió** la `version` de la sala, o el estado derivado, o cada 1 s mientras está en `sin_datos`. | Ahorra tráfico con salas quietas y mantiene actualizado el «sin datos hace N s». | Publicar siempre cada 250 ms. Tráfico inútil. | RB-15, RB-16, RNF-2 |
+| D6 | **Comparar la foto nueva con la última publicada**, sin contar `sinDatosMs`, y publicar si difiere, o cada 1 s mientras está en `sin_datos`. REST lee la foto de cada `Tick`, se publique o no. | Cubre los cambios que no trae ningún paquete (`viejo`, estado de la sala) sin llevar un contador de versión. | Un campo `version` en `Sala`: no ve el paso del tiempo. | RB-15, RB-16, RNF-2 |
 | D7 | **Límites hechos a mano** (ventana fija de 1 s o 1 min, por clave). El propio limitador borra las claves vencidas cuando pasó 1 minuto desde la última limpieza, con el tiempo del `Clock`. | La constitución no permite librerías de rate limit (C1), y la regla es simple. Limpiar dentro del limitador no depende del `Tick`, que llega en la rama 7, y es determinista con `RelojFalso`. | Bucket4j o Resilience4j. Limpiar desde el `Tick`: ataría el receptor al hilo escritor. | RB-01, RB-17, RNF-9 |
 | D8 | **Contar espectadores en la suscripción STOMP** con un interceptor, y liberar el lugar al desconectarse. | La regla es por sala, y la sala solo se conoce al suscribirse. REST no cuenta. | Contar al abrir el WebSocket, antes de saber a qué sala va. | RB-18 |
 | D9 | **Broker STOMP simple en memoria.** | Un solo servidor y, como máximo, 3 espectadores por sala. | RabbitMQ u otro broker externo. Rompe C2. | RB-15, RNF-2 |
@@ -184,7 +183,7 @@ Los nombres son los que se buscarán al revisar C9.
 | Regla | Tests (nombres propuestos) |
 | --- | --- |
 | RB-01 | `descartaLoQueNoEmpiezaConLlave`, `descartaDatagramaDe2048Bytes`, `limitaADoscientosPaquetesPorSegundoPorIp`, `limitaASesentaPorSegundoPorEmisor`, `exigeTSalaEmisorYSeq`, `escuchaEnElPuerto9600ConBufferDe2048`, `recibeUnDatagramaPorLoopback` |
-| RB-02 | `informaAceptadoORechazado`, `respondeAckSoloAPaquetesAceptados`, `noRespondeAckSiRechazaPorLimite`, `noRespondeAckAlTipoNoSoportado`, `maximoUnAckPorSegundoPorEmisor` |
+| RB-02 | `informaAceptadoORechazado`, `respondeAckSoloAPaquetesAceptados`, `noRespondeAckSiRechazaPorLimite`, `noRespondeAckAlTipoNoSoportado`, `maximoUnAckPorSegundoPorSalaYEmisor`, `elAckSaleDelPuertoDelReceptor`, `unFalloAlEnviarElAckSeCuentaYNoCortaElHilo` |
 | RB-03 | `creaSalaSoloConSesionDeClaveNueva`, `ignoraTimingDeClaveDesconocida`, `rechazaSalaNumeroDoscientosUno`, `rechazaSalaSextaDeLaMismaIp`, `descartaTimingConLaColaAl80PorCiento`, `nuncaDescartaSesionNiComandos`, `cierraLaSalaALas12Horas` |
 | RB-04 | `indexaPorClaveYPorCodigo`, `claveCompletaNoApareceEnElLog` |
 | RB-05 | `rechazaClaveNuevaConCodigoExistente` |
@@ -197,14 +196,14 @@ Los nombres son los que se buscarán al revisar C9.
 | RB-12 | `carreraOrdenaPorPosVivo`, `sinPosVivoVaAlFinalPorIndice`, `numeraSinHuecos`, `practicaOrdenaPorMejorMayorACero`, `sinVueltaVaAlFinalPorIndice`, `empateLoGanaQuienMarcoPrimero`, `laHoraDelMejorSobreviveAlReemplazoDelEmisor`, `cambioDePilotoBorraLaHoraDelMejor`, `sinTipoConfirmadoOrdenaPorPosVivo`, `tipoMenosUnoMantieneElUltimoTipoConfirmado`, `desconectadoVaAlFinalConEstado`, `desconectadoSinNombreSeMuestraConElUltimo`, `ocultaSlotsSinPiloto`, `estadoBoxesOEnPista` |
 | RB-13 | `registraVueltaCuandoSubeVueltasYCambiaUltima`, `aceptaElOrdenInversoDeLasDosSenales`, `descartaUltimaSinSubidaPasados2Segundos`, `primerTimingEsLineaBase`, `datoNuloOCeroNoCambiaLaReferencia`, `registraSinTiempoTrasDosSegundos`, `subidaConUnaPendienteLaCierraSinTiempo`, `noDuplicaPorAutoYNumero`, `saltoDejaLasIntermediasSinTiempo`, `bajaAisladaSeIgnora`, `bajaRepetidaNoConfirma`, `bajaConfirmadaReiniciaHistorialYCruces`, `cambioDePilotoReiniciaLaLineaBase`, `guardaComoMaximo200Vueltas` |
 | RB-14 | `gapEnCarreraPorMiniSectores`, `intervaloContraLaFilaAnterior`, `interpolaConElTsDeLaApp`, `retrocesoDelSplineNoRegistraCruces`, `saltoDeMasDeUnDecimoNoRegistraCruces`, `muestraSinDatoOBajaAisladaNoRegistraCruces`, `borrarLosCrucesDejaElGapSinDato`, `desconectadoYResultadoNegativoSinDato`, `doblado`, `antesDeLaLargadaGapsVacios`, `practicaYQualyUsanDiferenciaDeMejor`, `sinTipoConfirmadoNoHayGaps` |
-| RB-15 | `publicaSoloSiCambioLaVersion`, `publicaEnElTickDe250ms`, `marcaViejoElAutoSinActualizarHace1500ms`, `restYStompEntreganLaMismaFoto`, `publicaPorStompEnElTopicDeLaSala`, `marcaMejorGlobalYPersonal` |
+| RB-15 | `publicaSoloSiCambioLaFoto`, `publicaEnElTickDe250ms`, `publicaCadaSegundoMientrasEstaSinDatos`, `laFotoSeActualizaEnElTickSiguienteAUnPaquete`, `unFalloAlPublicarSeCuentaYNoCortaElHilo`, `marcaViejoElAutoSinActualizarHaceMasDe1500ms`, `restYStompEntreganLaMismaFoto`, `publicaPorStompEnElTopicDeLaSala`, `rechazaEnviosDeUnCliente`, `soloPermiteSuscribirseAUnCodigoExacto`, `marcaMejorGlobalYPersonal`, `ultimaYMejorSalenDelJuego`, `cambioDePilotoNoPublicaDatosDelAnterior` |
 | RB-16 | `activaMenosDe3Segundos`, `sinDatosEntre3SegundosY2Minutos`, `finalizadaEntre2Y10Minutos`, `paqueteAceptadoVuelveAActivaSinReiniciar`, `salaFinalizadaConservaSuCodigo` |
-| RB-17 | `borraLaSalaALos10Minutos`, `publicaInactivaAlBorrar`, `limitaA60PedidosPorMinutoPorIp` |
+| RB-17 | `limitaA60PedidosPorMinutoPorIp`, `borraLaSalaALos10Minutos`, `publicaInactivaAlBorrar`, `publicaInactivaAlCerrarPorDoceHoras`, `paqueteTrasDiezMinutosCreaSalaNueva` |
 | RB-18 | `aceptaTresEspectadores`, `rechazaElCuarto`, `restNoCuenta`, `liberaElLugarAlDesconectar`, `reinicioConservaEspectadores` |
 | RB-19 | `guardaLaIpDelUltimoPaqueteAceptado` |
 | RB-20 | `tomaXForwardedForSoloDesdeElProxyLocal` |
 | RB-21 | `codigoSinSalaRespondeInactivaConHttp200` |
-| RC | `codigoInvalidoDa400`, `estadoSalaNoIncluyeClaveNiPinNiIp`, `laIpNoApareceEnLaFoto`, `contratoDeEstadoSalaCoincideConLaSpec` |
+| RC | `codigoInvalidoDa400`, `estadoSalaNoIncluyeClaveNiPinNiIp`, `laIpNoApareceEnLaFoto`, `laFotoNoContieneLaClaveNiLaIp`, `contratoDeEstadoSalaCoincideConLaSpec` |
 | PU | `parseaDatagramasRealesDeSesion`, `parseaDatagramasRealesDeTiming`, `descartaAutoFueraDeRangoSinTirarElPaquete` |
 
 ### 5.4 Qué no se automatiza (se hace a mano y se anota el resultado)

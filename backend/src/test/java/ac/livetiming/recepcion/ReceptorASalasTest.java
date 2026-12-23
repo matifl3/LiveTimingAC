@@ -19,7 +19,7 @@ import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.AppenderBase;
 
-/** RF-1 de punta a punta: un datagrama que entra por el socket crea la sala en el hilo escritor. */
+/** RF-1 y RB-02 de punta a punta: un datagrama que entra por el socket crea la sala y recibe su ack. */
 @SpringBootTest
 class ReceptorASalasTest {
 
@@ -30,7 +30,7 @@ class ReceptorASalasTest {
 	private ReceptorUdp receptor;
 
 	@Test
-	void unSesionPorElSocketCreaLaSala() throws Exception {
+	void unSesionPorElSocketCreaLaSalaYRecibeElAck() throws Exception {
 		CountDownLatch creada = new CountDownLatch(1);
 		// El hilo escritor avisa por el log: se espera sin sleep (C11).
 		AppenderBase<ILoggingEvent> oyente = new AppenderBase<>() {
@@ -51,6 +51,11 @@ class ReceptorASalasTest {
 					receptor.puertoLocal()));
 
 			assertThat(creada.await(5, TimeUnit.SECONDS)).isTrue();
+			DatagramPacket ack = new DatagramPacket(new byte[256], 256);
+			cliente.setSoTimeout(5_000);
+			cliente.receive(ack);
+			assertThat(new String(ack.getData(), 0, ack.getLength(), StandardCharsets.US_ASCII))
+					.startsWith("{\"t\":\"ack\",\"seq\":");
 		} finally {
 			log.detachAppender(oyente);
 		}
