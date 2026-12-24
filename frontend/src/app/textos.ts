@@ -22,6 +22,7 @@ export const TEXTOS = {
     vueltas: 'Vueltas',
     ultima: 'Última',
     mejor: 'Mejor',
+    ritmo: 'Ritmo',
     gapLider: 'Gap',
     intervalo: 'Intervalo',
     estado: 'Estado',

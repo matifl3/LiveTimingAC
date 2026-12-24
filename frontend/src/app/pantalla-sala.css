@@ -41,6 +41,7 @@ td {
 .vueltas,
 .ultima,
 .mejor,
+.ritmo,
 .gap,
 .intervalo {
   font-variant-numeric: tabular-nums;
@@ -85,10 +86,10 @@ td {
 
   tr {
     display: grid;
-    grid-template-columns: 1.4rem minmax(0, 1fr) 5.1rem 4.7rem 4.4rem;
+    grid-template-columns: 1.4rem minmax(0, 1fr) 4.2rem 4.5rem 4.5rem 3.2rem;
     grid-template-areas:
-      'posicion piloto ultima  mejor   gap'
-      'posicion auto   estado  vueltas intervalo';
+      'posicion piloto piloto ultima mejor   gap'
+      'posicion auto   estado ritmo  vueltas intervalo';
     column-gap: 0.25rem;
     padding: 0.25rem 0;
     border-bottom: 1px solid #ddd;
@@ -115,9 +116,10 @@ td {
   tr > :nth-child(4) { grid-area: vueltas; }
   tr > :nth-child(5) { grid-area: ultima; }
   tr > :nth-child(6) { grid-area: mejor; }
-  tr > :nth-child(7) { grid-area: gap; }
-  tr > :nth-child(8) { grid-area: intervalo; }
-  tr > :nth-child(9) { grid-area: estado; }
+  tr > :nth-child(7) { grid-area: ritmo; }
+  tr > :nth-child(8) { grid-area: gap; }
+  tr > :nth-child(9) { grid-area: intervalo; }
+  tr > :nth-child(10) { grid-area: estado; }
 
   th:nth-child(2),
   th:nth-child(3) {

@@ -34,6 +34,7 @@
               <th scope="col">{{ textos.columnas.vueltas }}</th>
               <th scope="col">{{ textos.columnas.ultima }}</th>
               <th scope="col">{{ textos.columnas.mejor }}</th>
+              <th scope="col">{{ textos.columnas.ritmo }}</th>
               <th scope="col">{{ textos.columnas.gapLider }}</th>
               <th scope="col">{{ textos.columnas.intervalo }}</th>
               <th scope="col">{{ textos.columnas.estado }}</th>
@@ -59,6 +60,7 @@
                     {{ tiempo(fila.mejor) }}
                   </app-marca-vuelta>
                 </td>
+                <td class="ritmo">{{ tiempo(fila.ritmo) }}</td>
                 <td class="gap">{{ gap(fila.gapLider, fila.vueltasDoblado) }}</td>
                 <td class="intervalo">{{ gap(fila.intervalo) }}</td>
                 <td class="estado-auto">{{ textos.estadosAuto[fila.estado] }}</td>
