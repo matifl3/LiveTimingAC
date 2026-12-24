@@ -17,7 +17,7 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 
 ## Pendientes
 
-- [ ] **Siguiente paso:** implementar la rama 10, falta T-104, la prueba dentro de AC (la hace el usuario); PR #25 en borrador.
+- [ ] **Siguiente paso:** rama 11, despliegue en el VPS.
 - [ ] T-113, sin rama asignada: que `tests/listener.py` devuelva un código distinto de 0 si recibió paquetes inválidos (C12).
 - [ ] RB-18: que una conexión muerta libere su lugar en 40 s como máximo no tiene test (el broker usa la hora real, C11). Se midió a mano en la rama 08.
 - [ ] Frontend sin verificar en Firefox ni en Safari (decisión del usuario al cerrar la rama 09). Probarlo antes del despliegue si aparece un equipo.
@@ -131,3 +131,5 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Rama 10, T-103** (2026-12-23). README de la app y comentarios de `config.ini` al día; `config.ini` ya no trae `sala=` y `link.txt` está en `.gitignore`. 31 tests de la app en verde.
 - **Rama 10, T-103b** (2026-12-23). El job `app-python` corre `unittest` y `CLAUDE.md` tiene el comando. 32 tests en verde en Windows. El primer run del PR #25 falló en Linux (`NotADirectoryError` contra `FileNotFoundError`), se arregló con su test y el job pasó. 33 tests.
 - **Validación de la rama 10** (2026-12-23). **Todavía no cumplida:** falta T-104 y mergear el PR #25. 33 tests en verde, también con el Python 3.3.5 de AC (su `python33.dll` cargado con `ctypes`, fuera del juego). Los tres huecos de tests (aviso «link temporal», ack de 2049 bytes y C14 en `acUpdate`) quedaron cubiertos: 36 tests. Sin confirmar: seguir con la clave de `config.ini` cuando no se puede escribir `sala.txt`. El comentario de `archivo_sala` en `lt/config.py` quedó corregido.
+- **Nombre de servidor largo** (2026-12-24). En la primera prueba online en AC, un servidor de LFM con nombre de 69 caracteres hacía que todos los `sesion` fueran inválidos y la página seguía mostrando la carrera anterior. `servidor` pasa a admitir 256 (spec general actualizada; `pista`, `layout` y los textos de autos siguen en 64). `./mvnw -B clean test`: 335 tests en verde. Prueba repetida en AC por el usuario con la app anterior a la rama 10: todo bien.
+- **Rama 10, T-104** (2026-12-24). Probada dentro de AC: el link de 16 caracteres abre la sala, la clave pasó de `config.ini` a `sala.txt`, reinstalar conserva el link, `json` se importa y `py_log.txt` no muestra excepciones. Apagar y prender el backend, probado por el usuario. Con un host que no resuelve la ventana avisa y nunca conecta (`gaierror` en el log), y el juego no se traba al resolver el DNS (visto por el usuario). Con esto la rama 10 queda completa (PR #25 ya mergeado).

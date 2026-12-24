@@ -146,7 +146,7 @@ Cada datagrama es un objeto JSON ASCII de hasta 1200 bytes (el `max_bytes` de la
 - `servidor`: texto tal como lo informa el juego (nombre o `ip:puerto`); vacío si la sesión no es de un servidor.
 - Con 20 autos, `sesion` ocupa 2 datagramas y `timing` 4 por envío: unos 8 datagramas por segundo y 7 KB/s.
 - El link público usa solo los primeros 16 caracteres de la clave (el código); la clave completa nunca sale del backend.
-- Rangos válidos: `i` de 0 a 63; `spline` de 0 a 1; `vel`, `vueltas` y los tiempos mayores o iguales a 0 (o `null`); `piloto`, `auto`, `equipo`, `pista`, `layout` y `servidor` hasta 64 caracteres. Un auto con un campo fuera de rango se descarta, no el paquete entero.
+- Rangos válidos: `i` de 0 a 63; `spline` de 0 a 1; `vel`, `vueltas` y los tiempos mayores o iguales a 0 (o `null`); `piloto`, `auto`, `equipo`, `pista` y `layout` hasta 64 caracteres, y `servidor` hasta 256. Un auto con un campo fuera de rango se descarta, no el paquete entero.
 
 **Validación en el backend**
 
@@ -159,7 +159,7 @@ Lo que no cumple estas reglas se descarta y se cuenta. Nunca se corrige ni se co
   - `emisor`: exactamente 8 caracteres `0-9a-f`, en minúscula.
   - `seq`: entero de 1 a 2^63 − 1.
   - `parte` y `partes`: vienen las dos o ninguna. `partes` va de 2 a 64 y `parte` de 0 a `partes − 1`.
-  - `sesion`: `pista`, `layout` y `servidor` son texto de hasta 64 caracteres o `null`. `tipo` es un entero; el rango -1 a 6 lo controla la regla «Tipos no soportados», no el parser. `autos` es un arreglo.
+  - `sesion`: `pista` y `layout` son texto de hasta 64 caracteres o `null`; `servidor`, de hasta 256 o `null` (los servidores online usan nombres largos). `tipo` es un entero; el rango -1 a 6 lo controla la regla «Tipos no soportados», no el parser. `autos` es un arreglo.
   - `timing`: `ts` es un entero mayor o igual a 0 y `autos` es un arreglo.
   - Un campo de cabecera ausente, o con otro tipo de dato, hace inválido el paquete.
 - **Autos.** Si falla, se descarta solo ese auto y se cuenta en `autos_descartados`.

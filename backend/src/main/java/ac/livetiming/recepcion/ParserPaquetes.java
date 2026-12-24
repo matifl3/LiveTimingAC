@@ -25,6 +25,8 @@ import tools.jackson.databind.json.JsonMapper;
 public class ParserPaquetes {
 
 	static final int LARGO_MAXIMO_TEXTO = 64;
+	/** Los servidores online usan nombres largos, con el campeonato y la fecha. */
+	static final int LARGO_MAXIMO_SERVIDOR = 256;
 	static final int PARTES_MAXIMAS = 64;
 	static final int I_MAXIMO = 63;
 
@@ -83,9 +85,9 @@ public class ParserPaquetes {
 	}
 
 	private PaqueteSesion sesion(JsonNode raiz, Cabecera c) {
-		String pista = textoDeCabecera(raiz, "pista");
-		String layout = textoDeCabecera(raiz, "layout");
-		String servidor = textoDeCabecera(raiz, "servidor");
+		String pista = textoDeCabecera(raiz, "pista", LARGO_MAXIMO_TEXTO);
+		String layout = textoDeCabecera(raiz, "layout", LARGO_MAXIMO_TEXTO);
+		String servidor = textoDeCabecera(raiz, "servidor", LARGO_MAXIMO_SERVIDOR);
 		int tipo = (int) enteroEntre(raiz.get("tipo"), Integer.MIN_VALUE, Integer.MAX_VALUE);
 		List<AutoSesion> autos = autos(raiz, auto -> new AutoSesion(i(auto), textoDeAuto(auto, "piloto"),
 				textoDeAuto(auto, "auto"), textoDeAuto(auto, "equipo")), AutoSesion::i);
@@ -134,8 +136,8 @@ public class ParserPaquetes {
 		return numero;
 	}
 
-	/** Campo obligatorio: texto de hasta 64 caracteres, o null. */
-	private static String textoDeCabecera(JsonNode raiz, String campo) {
+	/** Campo obligatorio: texto de hasta {@code maximo} caracteres, o null. */
+	private static String textoDeCabecera(JsonNode raiz, String campo, int maximo) {
 		JsonNode valor = raiz.get(campo);
 		if (valor == null) {
 			throw new PaqueteInvalido();
@@ -143,7 +145,7 @@ public class ParserPaquetes {
 		if (valor.isNull()) {
 			return null;
 		}
-		if (!valor.isString() || largo(valor.stringValue()) > LARGO_MAXIMO_TEXTO) {
+		if (!valor.isString() || largo(valor.stringValue()) > maximo) {
 			throw new PaqueteInvalido();
 		}
 		return valor.stringValue();
