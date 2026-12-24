@@ -29,7 +29,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RF-1, RF-2, RNF-5. *Hecho cuando:* `tabla.spec.ts` muestra el ritmo formateado y `—` sin dato.
 - [x] **T-121** La tabla se adapta al ancho de su contenedor, con la columna nueva.
   *Cubre:* RNF-2. *Hecho cuando:* en Chrome, a 360, 600, 1000 y 1280 px no hay scroll horizontal con nombres de 64 caracteres, y `estilos.spec.ts` pasa.
-- [ ] **T-122** `servicio-vueltas`: pedir, volver a pedir al cambiar la versión y reintentar.
+- [x] **T-122** `servicio-vueltas`: pedir, volver a pedir al cambiar la versión y reintentar.
   *Cubre:* RF-8, RF-11. *Hecho cuando:* los tests muestran un pedido por cambio de versión y que un fallo conserva lo anterior.
 - [ ] **T-123** Panel: abrir desde la fila, cerrar, cambiar de piloto, mediana y lista de vueltas.
   *Cubre:* RF-4, RF-6, RF-7, RF-9. *Hecho cuando:* pasan los tests de `panel-piloto.spec.ts` para esos requisitos.
