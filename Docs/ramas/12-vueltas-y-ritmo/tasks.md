@@ -10,7 +10,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
 
 ## Backend
 
-- [ ] **T-114** `Vuelta` guarda `boxes` y el historial lleva su `version`.
+- [x] **T-114** `Vuelta` guarda `boxes` y el historial lleva su `version`.
   *Cubre:* RF-7. *Hecho cuando:* pasan `marcaBoxesEnLaVueltaQueSeRecorre`, `marcaEntradaYSalidaSiElPitCruzaLaLinea`, `boxesSinDatoNoMarca` y `laVersionSubeConCadaCambio`.
 - [ ] **T-115** `Ritmo`: mediana, qué vueltas cuentan y promedio.
   *Cubre:* RF-1, RF-2, RF-3. *Hecho cuando:* pasan los tests de `RitmoTest` del plan.

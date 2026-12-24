@@ -62,7 +62,7 @@ class Auto {
 		ultimoTs = ts;
 		ultimoTiming = datos;
 		actualizadoEn = ahora;
-		if (historial.aplicar(datos.vueltas(), datos.ultima(), ts, ahora)) {
+		if (historial.aplicar(datos.vueltas(), datos.ultima(), datos.boxes(), ts, ahora)) {
 			borrarCruces();
 		}
 		// Una baja sin confirmar puede ser un dato suelto: tampoco cuenta para los cruces (RB-14).
