@@ -26,7 +26,22 @@ La arquitectura general, el modelo de datos completo y las decisiones compartida
 | 10 | [Mejoras de la app de Python](ramas/10-app-python-mejoras/) | `feature/app-python-mejoras` | T-99 a T-104, T-99b, T-103b | RF-2 | 07 | [spec](ramas/10-app-python-mejoras/spec.md) · [plan](ramas/10-app-python-mejoras/plan.md) · [tareas](ramas/10-app-python-mejoras/tasks.md) |
 | 11 | [Despliegue en el VPS](ramas/11-despliegue/) | `feature/despliegue` | T-105 a T-112 | — | 08, 09, 10 y V2 | [spec](ramas/11-despliegue/spec.md) · [plan](ramas/11-despliegue/plan.md) · [tareas](ramas/11-despliegue/tasks.md) |
 
-La rama 11 se hace última, después de las ramas de V2, aunque conserva su número. Las ramas de V2 todavía no están definidas: se numeran desde la 12 y se agregan a esta tabla antes de la fila 11.
+La rama 11 se hace última, después de las ramas de V2, aunque conserva su número. Cada rama de V2 recibe su spec, plan y tareas cuando le toca.
+
+## Ramas de V2, en orden
+
+| # | Rama | Nombre git | Qué entra | Toca |
+| --- | --- | --- | --- | --- |
+| 12 | Vueltas y ritmo | `feature/vueltas-y-ritmo` | Detalle por piloto, gráfico de ritmo, columna de ritmo y exportar CSV/JSON | backend, frontend |
+| 13 | Seguir a un piloto | `feature/seguir-piloto` | `?piloto=7`, tendencia, feed de eventos y aviso sonoro | frontend |
+| 14 | Datos de carrera | `feature/datos-carrera` | Posiciones ganadas y perdidas, paradas, velocidad máxima, posible incidente y barra de posición en pista | backend, frontend |
+| 15 | Fin de sesión | `feature/fin-de-sesion` | Tiempo restante, vueltas totales, bandera a cuadros, resultado final y sesión anterior | app, protocolo, backend, frontend |
+| 16 | Entrada sin link | `feature/entrada-sin-link` | PIN, sala recordada, coincidencia por IP y pantalla de inicio | app, backend, frontend |
+| 17 | Mapa | `feature/mapa` | Autos sobre la pista con movimiento interpolado | a definir |
+| 18 | Sectores | `feature/sectores` | Sectores violeta y verde | a definir |
+| 19 | Presentación | `feature/presentacion` | Tema oscuro, modo compacto y pantalla completa, QR y ES/EN | frontend |
+
+Quedan fuera de estas ramas el emisor de respaldo y el filtro por clase. La rama 15 necesita pruebas dentro de AC antes de su spec (cómo se detecta la llegada de cada auto). En la 17 falta resolver de dónde sale el trazado, y en la 18, los tiempos de sector de todos los autos.
 
 ## Cómo revisar una rama
 

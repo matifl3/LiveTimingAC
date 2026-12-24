@@ -256,6 +256,8 @@ Cada paso es una rama `feature/...` creada desde `developer` y se integra con PR
 | 10 | `feature/app-python-mejoras` | AP-1 a AP-3, AP-5 y AP-6 | RF-2, AP-1 a AP-3, AP-5, AP-6 |
 | 11 | `feature/despliegue` (al final, después de V2) | Caddy, `wss` y prueba de carga manual | RNF-1 a RNF-7 |
 
+**V2.** Las ramas 12 a 19 se hacen en orden, antes de la 11. Su alcance está en el [índice](task.md); las decisiones de cada una se cierran en su spec y su plan.
+
 ## 8. Puntos cerrados antes de empezar
 
 1. **`ReceptorUdp` sin test automático con socket.** Se respeta C11 tal como está. La lógica del receptor es mínima y se cubre con el parser, el limitador y la prueba manual con `correr_app.py`.
