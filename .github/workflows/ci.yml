@@ -30,6 +30,8 @@ jobs:
         with:
           python-version: '3.11'
       - run: python AppPython/tests/check_py33.py
+      - run: python -m unittest discover -s tests
+        working-directory: AppPython
 
   frontend:
     runs-on: ubuntu-latest

@@ -12,7 +12,7 @@ La spec no numera sus requisitos. Para poder trazar, este plan les pone ID:
 | ID | Qué es | Origen en la spec |
 | --- | --- | --- |
 | **RF-1 a RF-9** | Los nueve puntos del MVP, en el orden de la spec: RF-1 creación automática de la sala, RF-2 link estable, RF-3 tabla, RF-4 cabecera, RF-5 frescura y reconexión, RF-6 orden, RF-7 colores, RF-8 sala inactiva, RF-9 formatos e interfaz | «Funcionalidades de la web → MVP» |
-| **AP-1 a AP-5** | Las cinco mejoras pendientes de la app de Python | «Mejoras pendientes de la app» |
+| **AP-1 a AP-6** | Las seis mejoras pendientes de la app de Python | «Mejoras pendientes de la app» |
 | **PU** | Protocolo UDP: campos, rangos, `ack` | «Protocolo UDP» |
 | **RB-01 a RB-21** | Las reglas del backend, en el orden de la tabla: 01 Receptor UDP, 02 Acks, 03 Salas, 04 Índices, 05 Código duplicado, 06 Emisor, 07 Orden, 08 Partes, 09 Plantel, 10 Reinicio de sala, 11 Tipos no soportados, 12 Clasificador, 13 Vueltas, 14 Gaps, 15 Publicación, 16 Estados de la sala, 17 Limpieza, 18 Espectadores, 19 IP del emisor, 20 IP del navegador, 21 Sala inactiva | «Reglas del backend» |
 | **RC** | Contrato hacia el navegador (`EstadoSala`, REST, reintentos) | «Contrato hacia el navegador» |
@@ -20,10 +20,10 @@ La spec no numera sus requisitos. Para poder trazar, este plan les pone ID:
 
 ## 1. Alcance
 
-- **Entra:** backend completo del MVP, frontend de la sala (una sola pantalla), las cinco mejoras de la app de Python (AP-1 a AP-5) y el despliegue.
+- **Entra:** backend completo del MVP, frontend de la sala (una sola pantalla), las seis mejoras de la app de Python (AP-1 a AP-6) y el despliegue.
 - **No entra (V2):** PIN, tiempo restante, entrada por la ruta principal, mapa, sectores, detalle por piloto, exportar y todo lo demás de la lista V2.
 - **Versiones:** Java 21 y Spring Boot 4.x, empaquetado como jar. Los nombres de los starters y los paquetes de Jackson 3 son los de la 4.x; el `pom.xml` lo genera Spring Initializr con Spring Web, WebSocket y Validation.
-- **No se toca:** el formato de los paquetes UDP (C6). La app de Python solo cambia por AP-1 a AP-5.
+- **No se toca:** el formato de los paquetes UDP (C6). La app de Python solo cambia por AP-1 a AP-6.
 
 ## 2. Módulos
 
@@ -74,11 +74,12 @@ Sin módulos nuevos. Solo cambian los existentes:
 
 | Cambio | Módulo | Cubre |
 | --- | --- | --- |
-| Reintentar abrir el socket si falla el DNS o la red | `lt/emisor.py`, `LiveTiming.py` | AP-1 |
-| Clave en un archivo aparte de `config.ini` | `lt/config.py` | AP-2, RF-2 |
+| Reintentar abrir el socket si falla el DNS o la red | `lt/emisor.py`, `LiveTiming.py`, `lt/ventana.py` | AP-1 |
+| Clave en `%APPDATA%\LiveTiming\sala.txt` | `lt/config.py`, `lt/ventana.py` | AP-2, RF-2 |
 | Validar el origen y el formato de los acks | `lt/emisor.py` | AP-3 |
 | Entregar con `diagnostico=0` y el host real | `config.ini` | AP-4 |
 | Código del link de 16 caracteres | `lt/config.py`, `lt/ventana.py` | AP-5, RF-2 |
+| Validar la clave al arrancar | `lt/config.py` | AP-6 |
 
 ## 3. Modelo de datos (solo en memoria, C4)
 
@@ -153,7 +154,7 @@ Todos son `record`. Reproducen el contrato RC y no contienen clave, PIN ni IP.
 | D14 | **Angular con *signals* y un solo servicio** de sala. | La pantalla tiene un solo flujo de datos. | NgRx. Dependencia fuera de lista y demasiado para esta pantalla. | RF-3, RF-5, C1 |
 | D15 | **Cliente `@stomp/stompjs`** para el navegador. | Es lo que la constitución lista y el backend ya habla STOMP. | SSE o WebSocket plano. Simplifican el cliente pero obligan a rehacer el contrato de la spec. | RC |
 | D16 | **Caddy sirve el frontend compilado y reenvía `/api` y `/ws`** al backend. | Es lo que fija la spec; sin CORS y con `wss`. | Que Spring sirva los estáticos: un solo artefacto, pero ata el despliegue del frontend al del backend. | RNF-6 |
-| D17 | **La app de Python hace el reintento del socket dentro del tick,** con un intervalo, y no con un hilo nuevo. | No agrega concurrencia dentro del juego y mantiene C14. | Un hilo de reconexión. Más riesgo de tirar el juego. | AP-1, C14 |
+| D17 | **La app de Python hace el reintento del socket dentro del tick,** sin hilos, a los 5, 10, 20 y 40 s, y después para. | No agrega concurrencia dentro del juego. El DNS bloquea, así que el tope deja las trabas al arranque de la sesión. | Un hilo de reconexión, o reintentar sin fin. | AP-1, C14 |
 | D18 | **Un solo hilo para los mensajes entrantes del WebSocket.** | Por ese canal solo pasan conexiones, suscripciones, desconexiones y heartbeats. El rechazo sigue saliendo como trama `ERROR`. Probado con 3000 clientes que se suscriben y se van: con el pool por defecto quedaban huérfanas; con un hilo, ninguna. | `setPreserveReceiveOrder(true)`: ordena igual, pero el rechazo del interceptor ya no manda la trama `ERROR`, y de ella depende `sala_llena`. | RB-15, RB-18 |
 
 ## 5. Estrategia de tests
@@ -210,7 +211,7 @@ Los nombres son los que se buscarán al revisar C9.
 ### 5.4 Qué no se automatiza (se hace a mano y se anota el resultado)
 
 - **Latencia de punta a punta** (RNF-1): con `correr_app.py` y un navegador, se compara el instante de un cambio en el simulador con el de la pantalla. La parte verificable por test es que la foto se publica a más tardar 250 ms después de aplicar un paquete.
-- **Prueba dentro de AC** de las mejoras AP-1 a AP-5.
+- **Prueba dentro de AC** de las mejoras AP-1 a AP-3, AP-5 y AP-6.
 - **Carga de 100 salas** (RNF-2): con el simulador continuo, varias instancias de `correr_app.py` y claves distintas.
 - **Despliegue real:** UDP 9600 abierto, `wss` y Caddy.
 
@@ -227,7 +228,7 @@ Los nombres son los que se buscarán al revisar C9.
 | RF-7 Colores | `PublicadorEstado` (`mejorGlobal`, `mejorPersonal`), `marcas-vuelta` | RB-12, RC; `marcas-vuelta` |
 | RF-8 Sala inactiva | `ControladorEstado`, `servicio-sala` | RB-21; reintentos del servicio |
 | RF-9 Formatos e interfaz | `formatos`, `textos` | `formatos` |
-| AP-1 a AP-5 | App de Python | `check_py33.py`, listener y prueba en el juego |
+| AP-1 a AP-6 | App de Python | `unittest`, `check_py33.py` y prueba en el juego |
 | PU | `ParserPaquetes`, `EmisorAcks` | PU |
 | RNF-1 Latencia | `PublicadorEstado`, `Tick` | RB-15 y prueba manual |
 | RNF-2 Carga | `ProcesadorPaquetes` | Prueba manual de carga |
@@ -252,7 +253,7 @@ Cada paso es una rama `feature/...` creada desde `developer` y se integra con PR
 | 7 | `feature/publicacion-rest-stomp` | `Tick`, `PublicadorEstado`, `EstadoSala`, `ControladorEstado`, acks | RB-02, RB-15 a RB-17, RB-21, RC |
 | 8 | `feature/limites-y-diagnostico` | `LimitadorVentana`, espectadores, IP del navegador y contadores | RB-01, RB-18, RB-20, RNF-8 |
 | 9 | `feature/frontend-sala` | Servicio, pantalla, formatos y marcas | RF-3 a RF-9 |
-| 10 | `feature/app-python-mejoras` | AP-1 a AP-5 | RF-2, AP-1 a AP-5 |
+| 10 | `feature/app-python-mejoras` | AP-1 a AP-3, AP-5 y AP-6 | RF-2, AP-1 a AP-3, AP-5, AP-6 |
 | 11 | `feature/despliegue` | Caddy, `wss` y prueba de carga manual | RNF-1 a RNF-7 |
 
 ## 8. Puntos cerrados antes de empezar

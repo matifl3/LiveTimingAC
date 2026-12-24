@@ -17,7 +17,8 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 
 ## Pendientes
 
-- [ ] **Siguiente paso:** clarificar la rama 10 (`/sdd-clarificacion 10-app-python-mejoras`).
+- [ ] **Siguiente paso:** implementar la rama 10, falta T-104, la prueba dentro de AC (la hace el usuario); PR #25 en borrador.
+- [ ] T-113, sin rama asignada: que `tests/listener.py` devuelva un código distinto de 0 si recibió paquetes inválidos (C12).
 - [ ] RB-18: que una conexión muerta libere su lugar en 40 s como máximo no tiene test (el broker usa la hora real, C11). Se midió a mano en la rama 08.
 - [ ] Frontend sin verificar en Firefox ni en Safari (decisión del usuario al cerrar la rama 09). Probarlo antes del despliegue si aparece un equipo.
 - [ ] `CLAUDE.md` todavía dice que el frontend no existe: actualizar estructura y comandos.
@@ -29,8 +30,6 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - [ ] Decidir si un `sesion` válido atrasado, anterior a uno de tipo 3 a 6, puede reactivar la sala. Hoy la reactiva hasta el siguiente `sesion` (5 s como máximo), y cumple la letra de RB-07 y RB-11.
 - [ ] Tildar el criterio «La rama entra a `developer` por pull request (C15)» en `Docs/ramas/01-esqueleto-backend/spec.md`. Ya se cumplió con el PR #4.
 - [ ] Verificar que `main` tenga activada la protección de rama que exige PR, porque así se verifica C15.
-- [ ] Rama 10: `Docs/task.md` dice T-99 a T-104 (6 tareas), pero su `tasks.md` tiene 7. Corregir una de las dos.
-- [ ] Rama 10: sumar una tarea para la mejora 6 de la app («validar la clave `sala` al arrancar»), agregada a la spec general en la clarificación de la rama 02.
 
 ## Hecho
 
@@ -122,3 +121,12 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Rama 09, arreglos de la validación** (2026-12-23). Corregidos los tres fallos, cada uno con su test: las filas desconectadas y la tabla sin conexión se atenúan con gris y no con opacidad; «sala llena» se mantiene ante un 5xx o un corte en el reintento; el refresco no cancela un pedido en curso. `ng test --watch=false`: 96 tests en verde. Con STOMP llegando, el aviso de un REST caído se quita con la siguiente foto, porque los datos siguen en vivo. Falta solo Firefox (T-98) y sacar el PR #22 de borrador.
 - **Cierre de la rama 09** (2026-12-23). Firefox salió de las pruebas obligatorias y queda como no verificado, decidido por el usuario; con eso T-98 está tildada. Integrada a `developer` con el PR #22 (C15).
 - **Code review de la rama 09** (2026-12-23). `/code-review max`: 13 hallazgos, arreglados en `fix/code-review-rama-09` (del 40 s de RB-18 quedó pendiente el test). El importante: el aviso «sin conexión» se iba con el WebSocket sin conectar. `ng test --watch=false`: 109 tests en verde; `./mvnw -B clean test` sin fallos; diseño medido en Chrome entre 360 y 1280 px sin scroll horizontal. `estilos.spec.ts` solo comprueba que las reglas CSS estén escritas.
+- **Clarificación de la rama 10** (2026-12-23). Resueltos los 36 puntos de la revisión QA en la spec general, el plan maestro, `CLAUDE.md` y las ramas 10 y 11 (suma AP-6, T-99b y T-103b; T-113 sale de la rama). Decididos por el usuario: la clave va en `%APPDATA%\LiveTiming\sala.txt`, el reintento del socket es dentro del tick con 4 intentos y la validación de la clave entra como AP-6. El resto, propuesto por Claude y aprobado.
+- **Rama 10, T-99** (2026-12-23). Código del link de 16 caracteres, ventana de 460 px con el link solo en su línea y `link_base` sin `/` final. Primer test de la app: `AppPython/tests/test_link.py` (`python -m unittest discover -s tests`, los métodos llevan el prefijo `test_`). 4 tests en verde. El ancho real de la ventana se confirma en AC (T-104).
+- **Rama 10, T-99b** (2026-12-23). La clave de sala que no tiene 32 caracteres `0-9a-f` en minúscula se regenera y se avisa en el log (sin escribir la clave). `config.ini` se lee con `utf-8-sig`, así un BOM no esconde la primera línea. 8 tests de la app en verde.
+- **Rama 10, T-100** (2026-12-23). La clave vive en `%APPDATA%\LiveTiming\sala.txt` y se migra desde `config.ini`. `correr_app.py` usa un `sala.txt` en la carpeta temporal (`--archivo-sala`) y ya no toca `config.ini`: después de correrlo solo hay que borrar `link.txt`. Los tests pasan `archivo_sala` por `overrides` para no tocar el `%APPDATA%` real. Si la migración no se puede escribir, se sigue con la clave de `config.ini` y la ventana avisa «link temporal». 17 tests de la app en verde.
+- **Rama 10, T-101** (2026-12-23). La app solo acepta acks de la IP y el puerto de destino, con `t` `ack` y un `seq` enviado y mayor que el último aceptado; el resto se cuenta (`acks_descartados`) y se loguea el primero y cada 500. 25 tests de la app en verde y Conectado contra `listener.py`. Falta confirmar en AC que `json` se importa (T-104).
+- **Rama 10, T-102** (2026-12-23). Si el socket no abre, `Emisor.reintentar()` (en cada tick) lo intenta a los 5, 10, 20 y 40 s del fallo anterior y después para; la ventana muestra la causa. 29 tests de la app en verde. En T-104 mirar si la resolución DNS traba el juego.
+- **Rama 10, T-103** (2026-12-23). README de la app y comentarios de `config.ini` al día; `config.ini` ya no trae `sala=` y `link.txt` está en `.gitignore`. 31 tests de la app en verde.
+- **Rama 10, T-103b** (2026-12-23). El job `app-python` corre `unittest` y `CLAUDE.md` tiene el comando. 32 tests en verde en Windows. El primer run del PR #25 falló en Linux (`NotADirectoryError` contra `FileNotFoundError`), se arregló con su test y el job pasó. 33 tests.
+- **Validación de la rama 10** (2026-12-23). **Todavía no cumplida:** falta T-104 y mergear el PR #25. 33 tests en verde, también con el Python 3.3.5 de AC (su `python33.dll` cargado con `ctypes`, fuera del juego). Los tres huecos de tests (aviso «link temporal», ack de 2049 bytes y C14 en `acUpdate`) quedaron cubiertos: 36 tests. Sin confirmar: seguir con la clave de `config.ini` cuando no se puede escribir `sala.txt`. El comentario de `archivo_sala` en `lt/config.py` quedó corregido.
