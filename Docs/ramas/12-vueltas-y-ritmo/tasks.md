@@ -18,7 +18,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RF-1, RF-3, RF-10. *Hecho cuando:* pasan `llevaRitmoYVersion` y `cuentaLosReinicios`.
 - [x] **T-117** `VueltasSala`: el hilo escritor arma la copia inmutable en cada `Tick` y el publicador la guarda.
   *Cubre:* RF-19, RF-27, C5. *Hecho cuando:* un test comprueba que entran los autos con historial y nombre (o el último que tuvo) y que la copia no cambia al aplicar más paquetes.
-- [ ] **T-118** `GET /api/salas/{código}/vueltas` con su propio límite de 60 por minuto.
+- [x] **T-118** `GET /api/salas/{código}/vueltas` con su propio límite de 60 por minuto.
   *Cubre:* RF-19, RF-27, RNF-3, RNF-4, C8. *Hecho cuando:* pasan los tests de `ControladorEstadoTest` del plan, incluidos inactiva, 400 y 429.
 - [ ] **T-119** Volcar lo nuevo en la spec general (RB-22, RB-23, contrato y pantalla) y en el plan maestro.
   *Cubre:* C3, C9. *Hecho cuando:* cada clase y módulo nuevo del plan tiene su fila.
