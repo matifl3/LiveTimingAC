@@ -10,14 +10,21 @@ describe('pantalla-sala: estilos', () => {
     .readFileSync('src/app/pantalla-sala.css', 'utf-8')
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/\s+/g, ' ');
-  const celular = '@media (width < 600px)';
-  const intermedio = '@media (600px <= width < 1000px)';
-  const base = css.slice(0, css.indexOf('@media'));
+  const celular = '@container (width < 600px)';
+  const intermedio = '@container (600px <= width < 1000px)';
+  const base = css.slice(0, css.indexOf('@container'));
   const enCelular = css.slice(css.indexOf(celular), css.indexOf(intermedio));
   const enIntermedio = css.slice(css.indexOf(intermedio));
 
   it('los rangos de ancho no dejan huecos para anchos fraccionarios', () => {
-    expect(css.match(/@media[^{]*/g)!.map((m) => m.trim())).toEqual([celular, intermedio]);
+    expect(css.match(/@(media|container)[^{]*/g)!.map((m) => m.trim())).toEqual([
+      celular,
+      intermedio,
+    ]);
+  });
+
+  it('la tabla se adapta al ancho de su contenedor y no al de la ventana', () => {
+    expect(base).toContain('.sala { container-type: inline-size; }');
   });
 
   it('con sin conexión las filas viejas y desconectadas se siguen distinguiendo', () => {
@@ -30,7 +37,7 @@ describe('pantalla-sala: estilos', () => {
   });
 
   it('en escritorio los nombres tienen un tope relativo al ancho', () => {
-    expect(base).toContain('max-width: min(14rem, 18vw);');
+    expect(base).toContain('max-width: min(14rem, 18cqw);');
   });
 
   it('en celular los nombres usan todo el lugar de su celda', () => {
@@ -38,6 +45,6 @@ describe('pantalla-sala: estilos', () => {
   });
 
   it('entre 600 y 999 px los nombres se cortan antes', () => {
-    expect(enIntermedio).toContain('.piloto, .auto { max-width: 9vw; }');
+    expect(enIntermedio).toContain('.piloto, .auto { max-width: 8cqw; }');
   });
 });

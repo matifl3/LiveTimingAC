@@ -12,7 +12,7 @@
     <p>{{ textos.salaInactiva }}</p>
   }
   @if (abierta(); as sala) {
-    <div [class.atenuada]="servicio.problema() === 'sin_conexion'">
+    <div class="sala" [class.atenuada]="servicio.problema() === 'sin_conexion'">
       <header>
         <h1 class="pista">{{ sala.pista || textos.sinDato }}</h1>
         @if (sala.layout) {

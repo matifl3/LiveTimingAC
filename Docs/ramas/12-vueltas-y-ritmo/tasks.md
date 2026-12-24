@@ -27,7 +27,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
 
 - [x] **T-120** Tipos del contrato y columna «Ritmo».
   *Cubre:* RF-1, RF-2, RNF-5. *Hecho cuando:* `tabla.spec.ts` muestra el ritmo formateado y `—` sin dato.
-- [ ] **T-121** La tabla se adapta al ancho de su contenedor, con la columna nueva.
+- [x] **T-121** La tabla se adapta al ancho de su contenedor, con la columna nueva.
   *Cubre:* RNF-2. *Hecho cuando:* en Chrome, a 360, 600, 1000 y 1280 px no hay scroll horizontal con nombres de 64 caracteres, y `estilos.spec.ts` pasa.
 - [ ] **T-122** `servicio-vueltas`: pedir, volver a pedir al cambiar la versión y reintentar.
   *Cubre:* RF-8, RF-11. *Hecho cuando:* los tests muestran un pedido por cambio de versión y que un fallo conserva lo anterior.

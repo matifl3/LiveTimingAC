@@ -25,6 +25,11 @@ h1,
   color: #707070;
 }
 
+/* La tabla se adapta al lugar que tiene, que con un panel al costado es menos que la ventana. */
+.sala {
+  container-type: inline-size;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -70,14 +75,14 @@ td {
 /* Los nombres largos se cortan con «…». */
 .piloto,
 .auto {
-  max-width: min(14rem, 18vw);
+  max-width: min(14rem, 18cqw);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 /* Celular: cada auto ocupa dos líneas, y el encabezado usa la misma disposición (RF-9). */
-@media (width < 600px) {
+@container (width < 600px) {
   table,
   thead,
   tbody {
@@ -86,14 +91,14 @@ td {
 
   tr {
     display: grid;
-    grid-template-columns: 1.4rem minmax(0, 1fr) 4.2rem 4.5rem 4.5rem 3.2rem;
+    grid-template-columns: 1.4rem minmax(0, 1fr) 4.3rem 4.8rem 3.4rem;
     grid-template-areas:
-      'posicion piloto piloto ultima mejor   gap'
-      'posicion auto   estado ritmo  vueltas intervalo';
-    column-gap: 0.25rem;
+      'posicion piloto ultima mejor  gap'
+      'posicion coche  ritmo  estado intervalo';
+    column-gap: 0.2rem;
     padding: 0.25rem 0;
     border-bottom: 1px solid #ddd;
-    font-size: 0.8rem;
+    font-size: 0.75rem;
   }
 
   th,
@@ -110,10 +115,16 @@ td {
     max-width: none;
   }
 
+  /* El lugar de las vueltas. */
+  .auto {
+    padding-right: 1.9rem;
+  }
+
   tr > :nth-child(1) { grid-area: posicion; }
   tr > :nth-child(2) { grid-area: piloto; }
-  tr > :nth-child(3) { grid-area: auto; }
-  tr > :nth-child(4) { grid-area: vueltas; }
+  tr > :nth-child(3) { grid-area: coche; }
+  /* Las vueltas son pocas cifras: comparten la celda del auto, a la derecha. */
+  tr > :nth-child(4) { grid-area: coche; justify-self: end; margin-right: 0.4rem; }
   tr > :nth-child(5) { grid-area: ultima; }
   tr > :nth-child(6) { grid-area: mejor; }
   tr > :nth-child(7) { grid-area: ritmo; }
@@ -129,8 +140,8 @@ td {
   }
 }
 
-/* Entre el celular y el escritorio: entran las nueve columnas si los nombres se cortan antes. */
-@media (600px <= width < 1000px) {
+/* Entre el celular y el escritorio: entran las diez columnas si los nombres se cortan antes. */
+@container (600px <= width < 1000px) {
   th,
   td {
     padding: 0.25rem 0.2rem;
@@ -139,6 +150,6 @@ td {
 
   .piloto,
   .auto {
-    max-width: 9vw;
+    max-width: 8cqw;
   }
 }
