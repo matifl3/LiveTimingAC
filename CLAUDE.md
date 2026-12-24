@@ -22,11 +22,11 @@ La spec completa está en `Spec Live timing para Assetto Corsa.md`: leerla antes
 - `backend/`: el backend, con los paquetes `recepcion` (UDP y parser), `salas` (estado y reglas) y `soporte`.
 - `Docs/`: constitución (`constitucion.md`), plan maestro (`plan.md`), índice (`task.md`) y una carpeta por rama (`ramas/NN-nombre/` con `spec.md`, `plan.md` y `tasks.md`). La spec general de la raíz prevalece sobre las de rama.
 - `frontend/`: se crea en la rama 09.
-- `.github/workflows/ci.yml`: corre los tests del backend y `check_py33.py` en cada pull request.
+- `.github/workflows/ci.yml`: corre los tests del backend, del frontend y de la app (`unittest` y `check_py33.py`) en cada pull request.
 
 ## Comandos
 
-Los de la app se ejecutan desde `AppPython/` con un Python moderno. Las pruebas están fuera de la carpeta de la app de AC y usan un módulo `ac` falso. No hay framework de tests unitarios, linter ni paso de build.
+Los de la app se ejecutan desde `AppPython/` con un Python moderno. Las pruebas están fuera de la carpeta de la app de AC y usan un módulo `ac` falso. Los tests usan `unittest`, de la librería estándar; no hay linter ni paso de build.
 
 ### Ejecutar
 
@@ -45,6 +45,7 @@ Backend, desde `backend/`: `./mvnw spring-boot:run` (escucha UDP en el 9600, pro
 ### Test
 
 ```
+python -m unittest discover -s tests       # tests automáticos (los métodos llevan el prefijo test_)
 python tests/check_py33.py                 # chequeo estático de sintaxis que Python 3.3 no puede ejecutar: correrlo después de cada cambio en la app
 ```
 
@@ -87,14 +88,14 @@ Estructura y responsabilidades:
 - `LiveTiming.py`: puntos de entrada de AC (`acMain`, `acUpdate`, `acShutdown`). `acUpdate` solo acumula `deltaT`; el trabajo real corre cada `send_interval` (0,5 s): envía `timing`, envía `sesion` cuando cambia la «firma» de la sesión (pista, layout, tipo, cantidad de autos, piloto y auto por slot) o cada 5 s como latido, lee los acks y refresca la ventana. `CONFIG_OVERRIDES` permite que las pruebas sobrescriban `config.ini`.
 - `lt/lector.py`: el **único** módulo que puede importar `ac` y `acsys` (lectura de datos, logs y primitivas de interfaz). Envuelve cada llamada a la API para que una función ausente o un error produzcan `null`. Lee el tipo de sesión de la memoria compartida `acpmf_graphics` y informa `-1` hasta que `packetId` avance (datos viejos de una sesión anterior).
 - `lt/emisor.py`: codificador JSON ASCII escrito a mano (`a_json`, `Crudo` para fragmentos ya codificados), socket UDP no bloqueante, partición de paquetes en datagramas de hasta `max_bytes` con `parte` y `partes` (cada parte repite los campos de cabecera y tiene su propio `seq`) y lectura de acks.
-- `lt/config.py`: lee `config.ini` (`clave=valor`), genera y guarda la clave aleatoria `sala` de 128 bits la primera vez, arma el link (`link_base` más el prefijo de la clave) y escribe `link.txt`.
+- `lt/config.py`: lee `config.ini` (`clave=valor`), genera la clave aleatoria `sala` de 128 bits la primera vez y la guarda en `%APPDATA%\LiveTiming\sala.txt`, arma el link (`link_base` más el prefijo de la clave) y escribe `link.txt`.
 - `lt/ventana.py`: ventana de estado dentro del juego, dibujada a través de `lector`.
 
 El protocolo UDP (tipos `sesion`, `timing` y `ack`, campos, unidades, convenciones de `null` y 0) está documentado en el `README.md` de la app y en la spec: mantenerlos sincronizados al cambiarlo. Las reglas del backend (creación de salas, detección de vueltas, cálculo de gaps, PIN, límites) están en la sección «Reglas del backend» de la spec.
 
-Diferencias conocidas entre la spec y el código: la spec decide un código de sala de 16 caracteres y un PIN de emparejamiento que llega en el ack; la app todavía usa 8 caracteres y no lee el PIN. Ver «Mejoras pendientes de la app» en la spec.
+Diferencias conocidas entre la spec y el código: la spec decide un código de sala de 16 caracteres y un PIN de emparejamiento que llega en el ack; la app todavía no lee el PIN. Ver «Mejoras pendientes de la app» en la spec.
 
-Distribución: comprimir `apps/python/LiveTiming/` para Content Manager, con `sala=` vacío (nunca una clave fija), `diagnostico=0` y el host real.
+Distribución: armar el zip de `apps/python/LiveTiming/` para Content Manager solo con los archivos versionados (nunca una clave de sala ni `link.txt`), con `diagnostico=0` y el host real.
 
 ## Reglas
 
@@ -121,7 +122,7 @@ Distribución: comprimir `apps/python/LiveTiming/` para Content Manager, con `sa
 
 ### Verificación obligatoria
 
-1. Si se tocó la app de Python, correr siempre `python tests/check_py33.py`, y además `tests/listener.py` junto con `tests/correr_app.py` para comprobar que los paquetes lleguen sin pérdidas ni inválidos.
+1. Si se tocó la app de Python, correr siempre `python -m unittest discover -s tests` y `python tests/check_py33.py`, y además `tests/listener.py` junto con `tests/correr_app.py` para comprobar que los paquetes lleguen sin pérdidas ni inválidos.
 2. Si se tocó el backend o el frontend, correr sus tests (ver «Test»).
 3. Informar el resultado real: qué se ejecutó y si pasó. No decir «listo» sin haberlo corrido.
 4. Si no se pueden ejecutar (falta el entorno, el test no existe o falla algo ajeno), decirlo con claridad y no dar la tarea por verificada.

@@ -4,12 +4,25 @@
 No importa `ac`: se puede probar fuera del juego. El socket se importa recien en
 abrir(), asi un fallo de stdlib64 no impide que la app cargue.
 """
+import collections
+import errno
 import time
 
 try:
     _reloj = time.monotonic
 except AttributeError:
     _reloj = time.time
+
+
+MAX_ACK = 2048           # bytes; un datagrama mas grande no es un ack
+_DEMASIADO_GRANDE = 10040  # WSAEMSGSIZE: en Windows recvfrom falla en vez de truncar
+
+
+ESPERAS_REINTENTO = (5.0, 10.0, 20.0, 40.0)  # s desde el fallo anterior; despues no se intenta mas
+# Motivos que muestra la ventana cuando el socket no esta abierto.
+SIN_HOST = 'no resuelve el host'
+SIN_RED = 'red no disponible'
+SIN_SOCKET = 'falta _socket.pyd'
 
 
 # ---------------------------------------------------------------- JSON compacto
@@ -87,6 +100,10 @@ class Emisor(object):
         self.sock = None
         self.destino = None
         self.error = None
+        self.causa = None
+        self.reloj = _reloj
+        self._fallos = 0
+        self._proximo = None     # cuando reintentar; None si no hay reintento pendiente
         self.seq = 0
 
         self.enviados = 0
@@ -96,18 +113,28 @@ class Emisor(object):
         self.max_tam = 0
         self.acks = 0
         self.ultimo_ack = None    # reloj monotono
-        self.ultimo_ack_seq = None
+        self.ultimo_ack_seq = 0
+        self.acks_descartados = 0
+        # seq de los ultimos datagramas que salieron y todavia no se confirmaron (mas de un minuto).
+        self._sin_confirmar = collections.deque(maxlen=1000)
 
     # -------------------------------------------------- socket
 
     def abrir(self):
-        """Resuelve DNS una sola vez y crea el socket no bloqueante. Devuelve True/False."""
+        """Resuelve el DNS y crea el socket no bloqueante. Devuelve True/False.
+
+        Si falla, deja en `causa` el texto de la ventana y programa el siguiente reintento. La
+        resolucion DNS bloquea el juego: por eso los reintentos tienen tope (ver ESPERAS_REINTENTO).
+        """
         try:
             import socket
         except Exception as e:
-            self.error = 'socket no disponible (ver stdlib64/README.txt): {0!r}'.format(e)
-            self.log(self.error)
+            # Sin el modulo no hay nada que reintentar.
+            self._proximo = None
+            self._fallo(SIN_SOCKET, 'socket no disponible (ver stdlib64/README.txt): {0!r}'.format(e))
             return False
+        causa = SIN_HOST
+        s = None
         try:
             # Hosts siempre como bytes: con str, Python 3.3 los codifica con 'idna', que
             # necesita unicodedata (no viene en el Python de AC -> LookupError 'idna').
@@ -116,20 +143,40 @@ class Emisor(object):
             ip = info[0][4][0]
             if isinstance(ip, str):
                 ip = ip.encode('ascii')
-            self.destino = (ip, info[0][4][1])
+            causa = SIN_RED
             s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
             s.setblocking(False)
             s.bind((b'0.0.0.0', 0))
-            self.sock = s
-            self.error = None
-            self.log('UDP listo -> {0}:{1} (socket: {2})'.format(
-                self.destino[0].decode('ascii'), self.destino[1], getattr(socket, '__file__', '?')))
-            return True
         except Exception as e:
-            self.error = 'No se pudo abrir UDP hacia {0}:{1}: {2!r}'.format(self.host, self.port, e)
-            self.log(self.error)
-            self.sock = None
+            if s is not None:
+                s.close()
+            # Los segundos se cuentan desde que fallo, no desde que empezo el intento.
+            self._proximo = None
+            if self._fallos < len(ESPERAS_REINTENTO):
+                self._proximo = self.reloj() + ESPERAS_REINTENTO[self._fallos]
+                self._fallos += 1
+            self._fallo(causa, 'No se pudo abrir UDP hacia {0}:{1}: {2!r}'.format(self.host, self.port, e))
             return False
+        self.destino = (ip, info[0][4][1])
+        self.sock = s
+        self.error = None
+        self.causa = None
+        self._proximo = None
+        self.log('UDP listo -> {0}:{1} (socket: {2})'.format(
+            self.destino[0].decode('ascii'), self.destino[1], getattr(socket, '__file__', '?')))
+        return True
+
+    def reintentar(self):
+        """Se llama en cada tick: vuelve a abrir el socket cuando toca."""
+        if self.sock is None and self._proximo is not None and self.reloj() >= self._proximo:
+            self.abrir()
+
+    def _fallo(self, causa, detalle):
+        """El log anota la primera falla y los cambios de causa, no cada intento."""
+        self.error = detalle
+        if causa != self.causa:
+            self.log(detalle)
+        self.causa = causa
 
     def cerrar(self):
         if self.sock is not None:
@@ -154,6 +201,7 @@ class Emisor(object):
         try:
             self.sock.sendto(data, self.destino)
             self.enviados += 1
+            self._sin_confirmar.append(paquete['seq'])
             self.bytes_enviados += len(data)
             return True
         except BlockingIOError:
@@ -215,43 +263,58 @@ class Emisor(object):
     # -------------------------------------------------- acks
 
     def leer_acks(self, maximo=64):
-        """Vacia el buffer de entrada sin bloquear. Cualquier datagrama con "t":"ack" cuenta."""
+        """Vacia el buffer de entrada sin bloquear y devuelve cuantos acks validos habia."""
         if self.sock is None:
             return 0
         n = 0
         for _ in range(maximo):
             try:
-                data, _origen = self.sock.recvfrom(2048)
+                # Un byte de mas: fuera de Windows recvfrom trunca sin avisar.
+                data, origen = self.sock.recvfrom(MAX_ACK + 1)
             except ConnectionResetError:
                 # Windows: ICMP "puerto inalcanzable" de un envio anterior. Seguimos.
                 continue
+            except OSError as e:
+                if _DEMASIADO_GRANDE in (e.errno, getattr(e, 'winerror', None)) or e.errno == errno.EMSGSIZE:
+                    self._descartar_ack('datagrama demasiado grande')
+                    continue
+                break  # BlockingIOError (no hay mas datos) u otro error: cortar sin bloquear.
             except Exception:
-                # BlockingIOError (no hay mas datos) u otro error: cortar sin bloquear.
                 break
-            if b'"ack"' in data:
-                n += 1
-                self.acks += 1
-                self.ultimo_ack = _reloj()
-                self.ultimo_ack_seq = _seq_de(data)
+            motivo = self._revisar_ack(data, origen)
+            if motivo:
+                self._descartar_ack(motivo)
+                continue
+            n += 1
+            self.acks += 1
+            self.ultimo_ack = _reloj()
         return n
+
+    def _revisar_ack(self, data, origen):
+        """None si es un ack del backend para un seq nuestro; si no, el motivo del descarte."""
+        if origen[0] != self.destino[0].decode('ascii') or origen[1] != self.destino[1]:
+            return 'llego de {0}:{1}'.format(origen[0], origen[1])
+        if len(data) > MAX_ACK:
+            return 'datagrama demasiado grande'
+        try:
+            import json
+            ack = json.loads(data.decode('utf-8'))
+            tipo, seq = ack['t'], ack['seq']
+        except Exception as e:
+            return 'no es un ack en JSON ({0!r})'.format(e)[:200]
+        if tipo != 'ack' or type(seq) is not int:
+            return 't no es "ack" o seq no es entero'
+        if seq <= self.ultimo_ack_seq or seq not in self._sin_confirmar:
+            return 'seq no enviado o ya confirmado'
+        self.ultimo_ack_seq = seq
+        return None
+
+    def _descartar_ack(self, motivo):
+        self.acks_descartados += 1
+        if self.acks_descartados == 1 or self.acks_descartados % 500 == 0:
+            self.log('Ack descartado (vez {0}): {1}'.format(self.acks_descartados, motivo))
 
     def segundos_sin_ack(self):
         if self.ultimo_ack is None:
             return None
         return _reloj() - self.ultimo_ack
-
-
-def _seq_de(data):
-    """Extrae "seq":N de un ack sin depender del modulo json."""
-    try:
-        txt = data.decode('ascii', 'replace')
-        k = txt.find('"seq"')
-        if k < 0:
-            return None
-        k = txt.find(':', k) + 1
-        fin = k
-        while fin < len(txt) and (txt[fin].isdigit() or txt[fin] in ' -'):
-            fin += 1
-        return int(txt[k:fin].strip())
-    except Exception:
-        return None
