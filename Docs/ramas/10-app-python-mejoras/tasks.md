@@ -22,5 +22,5 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* C6. *Hecho cuando:* describen el reintento, la validación de acks, `sala.txt`, el link de 16 y la reinstalación; no queda «8 caracteres», `sala=` sale de `config.ini` y `link.txt` no aparece en `git status`.
 - [x] **T-103b** Correr los tests de la app en la CI (job `app-python`) y sumar el comando a `CLAUDE.md`.
   *Cubre:* C12. *Hecho cuando:* el job pasa en el pull request y falla si se rompe un test.
-- [ ] **T-104** Prueba en el juego real de AP-1, AP-2, AP-3, AP-5 y AP-6, según «Verificación manual» del plan.
+- [x] **T-104** Prueba en el juego real de AP-1, AP-2, AP-3, AP-5 y AP-6, según «Verificación manual» del plan.
   *Cubre:* AP-1 a AP-3, AP-5, AP-6. *Hecho cuando:* el link de 16 caracteres abre la sala, la app vuelve a Conectado al prender el backend, reinstalar conserva el link y `py_log.txt` no muestra excepciones.
