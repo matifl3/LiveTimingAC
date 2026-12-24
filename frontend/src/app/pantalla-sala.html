@@ -75,6 +75,7 @@
             </tbody>
           </table>
         }
+        <app-descarga [codigo]="sala.codigo" />
       </div>
       @if (filaAbierta(); as fila) {
         <app-panel-piloto [codigo]="sala.codigo" [fila]="fila" [filas]="filas()" (cerrar)="cerrar()" />

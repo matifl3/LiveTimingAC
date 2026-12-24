@@ -42,6 +42,12 @@ export const TEXTOS = {
     sinVueltas: 'sin vueltas para graficar',
     punto: (piloto: string, vuelta: number, tiempo: string) => `${piloto}, vuelta ${vuelta}: ${tiempo}`,
   },
+  descarga: {
+    csv: 'Descargar CSV',
+    json: 'Descargar JSON',
+    seBorran: 'Las vueltas se borran al cambiar de sesión',
+    fallo: 'la descarga falló, probá de nuevo',
+  },
   /** Lo que se escribe dentro de los archivos que se descargan. */
   archivo: {
     pista: 'Pista',
