@@ -268,17 +268,104 @@ class HistorialVueltasTest {
 		assertThat(auto.vueltas().get(0).numero()).isEqualTo(Integer.MAX_VALUE - 199);
 	}
 
+	// ---------- T-114 ----------
+
+	@Test
+	void marcaBoxesEnLaVueltaQueSeRecorre() {
+		timing(1, 95_000);
+		timing(2, 95_000);
+		timingEnBoxes(2, 95_000);
+		timing(2, 94_000);
+		timing(3, 94_000);
+		// El tiempo llega después de la subida: la marca es de la vuelta que se recorrió.
+		timing(3, 130_000);
+		timing(4, 93_000);
+
+		assertThat(auto.vueltas()).extracting(Vuelta::numero, Vuelta::boxes)
+				.containsExactly(tuple(2, false), tuple(3, true), tuple(4, false));
+	}
+
+	@Test
+	void marcaEntradaYSalidaSiElPitCruzaLaLinea() {
+		timing(1, 95_000);
+		timing(2, 95_000);
+		timingEnBoxes(2, 95_000);
+		timingEnBoxes(3, 120_000);
+		timing(3, 120_000);
+		timing(4, 130_000);
+		timing(5, 94_000);
+
+		assertThat(auto.vueltas()).extracting(Vuelta::numero, Vuelta::boxes)
+				.containsExactly(tuple(2, false), tuple(3, true), tuple(4, true), tuple(5, false));
+	}
+
+	@Test
+	void marcaLosBoxesDeLaLineaBaseYNoLosDeUnaBajaIgnorada() {
+		timingEnBoxes(1, 95_000);
+		timing(2, 94_000);
+		timingEnBoxes(0, 0);
+		timing(2, 94_000);
+		timing(3, 93_000);
+
+		assertThat(auto.vueltas()).extracting(Vuelta::numero, Vuelta::boxes)
+				.containsExactly(tuple(2, true), tuple(3, false));
+	}
+
+	@Test
+	void boxesSinDatoNoMarca() {
+		timing(1, 95_000);
+		aplicar(++ts, 1, 95_000, null);
+		timing(2, 94_000);
+
+		assertThat(auto.vueltas()).extracting(Vuelta::boxes).containsExactly(false);
+	}
+
+	@Test
+	void laVersionSubeConCadaCambio() {
+		timing(1, 95_000);
+		int inicial = auto.historial().version();
+		timing(1, 95_000);
+		assertThat(auto.historial().version()).as("sin vueltas nuevas no cambia").isEqualTo(inicial);
+
+		timing(2, 94_000);
+		int conUna = auto.historial().version();
+		assertThat(conUna).isGreaterThan(inicial);
+
+		timing(0, 0);
+		timing(0, 0);
+		assertThat(auto.historial().version()).as("borrar también es un cambio").isGreaterThan(conUna);
+	}
+
+	@Test
+	void elRitmoSeRecalculaSoloSiCambiaElHistorial() {
+		timing(1, 95_000);
+		timing(2, 94_000);
+		Ritmo ritmo = auto.historial().ritmo();
+		timing(2, 94_000);
+		assertThat(auto.historial().ritmo()).isSameAs(ritmo);
+
+		timing(3, 90_000);
+		assertThat(auto.historial().ritmo().promedio()).isEqualTo(92_000);
+	}
+
 	// ---------- ayudas ----------
 
 	private long timing(Integer vueltas, Integer ultima) {
-		auto.actualizar(new AutoTiming(0, 1, 1, vueltas, null, 0.0, 0.0, 100.0, 1000, ultima, 0, false, true), ++ts,
-				reloj.instant());
+		aplicar(++ts, vueltas, ultima, false);
 		return ts;
 	}
 
+	private void timingEnBoxes(Integer vueltas, Integer ultima) {
+		aplicar(++ts, vueltas, ultima, true);
+	}
+
 	private void timingConTs(long tsRepetido, Integer vueltas, Integer ultima) {
-		auto.actualizar(new AutoTiming(0, 1, 1, vueltas, null, 0.0, 0.0, 100.0, 1000, ultima, 0, false, true), tsRepetido,
-				reloj.instant());
+		aplicar(tsRepetido, vueltas, ultima, false);
+	}
+
+	private void aplicar(long tsDelTiming, Integer vueltas, Integer ultima, Boolean boxes) {
+		auto.actualizar(new AutoTiming(0, 1, 1, vueltas, null, 0.0, 0.0, 100.0, 1000, ultima, 0, boxes, true),
+				tsDelTiming, reloj.instant());
 	}
 
 	private void avanzar(long ms) {

@@ -19,7 +19,7 @@ import ac.livetiming.soporte.ContadoresDiagnostico;
 import ac.livetiming.soporte.RelojFalso;
 import tools.jackson.databind.json.JsonMapper;
 
-/** {@code GET /api/salas/{código}/estado} (RB-15, RB-21, RC). */
+/** Las rutas REST de una sala: {@code /estado} y {@code /vueltas} (RB-15, RB-21, RC). */
 class ControladorEstadoTest {
 
 	private static final String CODIGO = "0123456789abcdef";
@@ -36,7 +36,7 @@ class ControladorEstadoTest {
 	@Test
 	void restYStompEntreganLaMismaFoto() throws Exception {
 		publicador.publicar(Map.of(CODIGO,
-				new EstadoSala(CODIGO, EstadoSala.Estado.ACTIVA, null, "monza", null, 2, List.of())));
+				new EstadoSala(CODIGO, EstadoSala.Estado.ACTIVA, null, "monza", null, 2, 0, List.of())));
 
 		MockHttpServletResponse respuesta = pedir(CODIGO);
 
@@ -123,6 +123,64 @@ class ControladorEstadoTest {
 				"198.51.100.1:443", "1::2::3", "::1%eth0" }) {
 			assertThat(estadoHttp("127.0.0.1", valor)).as("[%s]", valor).isEqualTo(429);
 		}
+	}
+
+	// ---------- T-118 ----------
+
+	@Test
+	void entregaLasVueltasDeLaSala() throws Exception {
+		publicarVueltas();
+
+		MockHttpServletResponse respuesta = pedirVueltas(CODIGO);
+
+		assertThat(respuesta.getStatus()).isEqualTo(200);
+		assertThat(json.readTree(respuesta.getContentAsString(StandardCharsets.UTF_8))).isEqualTo(json.readTree("""
+				{"codigo":"0123456789abcdef","pista":"monza","layout":null,"tipo":2,"autos":[
+				 {"i":0,"piloto":"Ana","auto":"tcr","version":3,"mediana":90000,"vueltas":[
+				  {"numero":1,"tiempo":90000,"boxes":false,"cuenta":true},
+				  {"numero":2,"tiempo":null,"boxes":true,"cuenta":false}]}]}
+				"""));
+	}
+
+	@Test
+	void vueltasDeSalaInactivaOCodigoInvalido() throws Exception {
+		MockHttpServletResponse sinSala = pedirVueltas(CODIGO);
+
+		assertThat(sinSala.getStatus()).isEqualTo(200);
+		assertThat(sinSala.getContentAsString()).isEqualTo("{\"estado\":\"inactiva\"}");
+		assertThat(pedirVueltas("x").getStatus()).isEqualTo(400);
+	}
+
+	@Test
+	void vueltasTieneSuPropioLimite() throws Exception {
+		for (int k = 1; k <= 60; k++) {
+			assertThat(pedirVueltas(CODIGO).getStatus()).as("pedido %d", k).isEqualTo(200);
+		}
+
+		assertThat(pedirVueltas(CODIGO).getStatus()).isEqualTo(429);
+		assertThat(contadores.valor(ContadoresDiagnostico.LIMITADOS_REST)).isEqualTo(1);
+		assertThat(pedir(CODIGO).getStatus()).as("la tabla sigue teniendo su cupo").isEqualTo(200);
+	}
+
+	@Test
+	void vueltasNoLlevaLaClave() throws Exception {
+		publicarVueltas();
+
+		assertThat(pedirVueltas(CODIGO).getContentAsString()).doesNotContain("clave", "emisor", "\"ip\"");
+	}
+
+	private void publicarVueltas() {
+		publicador.publicarVueltas(Map.of(CODIGO, new VueltasSala(CODIGO, "monza", null, 2,
+				List.of(new VueltasSala.Auto(0, "Ana", "tcr", 3, 90_000,
+						List.of(new VueltasSala.Vuelta(1, 90_000, false, true),
+								new VueltasSala.Vuelta(2, null, true, false)))))));
+	}
+
+	private MockHttpServletResponse pedirVueltas(String codigo) throws Exception {
+		return web.perform(get("/api/salas/{codigo}/vueltas", codigo).with(pedido -> {
+			pedido.setRemoteAddr("203.0.113.7");
+			return pedido;
+		})).andReturn().getResponse();
 	}
 
 	private void agotar(String conexion, String... reenviado) throws Exception {

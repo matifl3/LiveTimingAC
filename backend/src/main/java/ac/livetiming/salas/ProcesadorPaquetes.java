@@ -45,6 +45,8 @@ public class ProcesadorPaquetes implements SmartLifecycle {
 			case Tick tick -> {
 				contadores.resumirSiCorresponde(registro.ahora());
 				registro.borrarVencidas();
+				// Las vueltas primero: la foto avisa que cambiaron y el pedido tiene que encontrarlas.
+				publicador.publicarVueltas(registro.vueltas());
 				publicador.publicar(registro.fotos());
 				yield false;
 			}

@@ -19,6 +19,7 @@ const SALA: EstadoSala = {
   pista: 'monza',
   layout: null,
   tipo: 2,
+  reinicios: 0,
   autos: [],
 };
 

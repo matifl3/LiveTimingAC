@@ -13,6 +13,7 @@ import java.util.TreeMap;
 
 import ac.livetiming.publicacion.AutoEstado;
 import ac.livetiming.publicacion.EstadoSala;
+import ac.livetiming.publicacion.VueltasSala;
 import ac.livetiming.recepcion.AutoSesion;
 import ac.livetiming.recepcion.AutoTiming;
 import ac.livetiming.recepcion.Paquete;
@@ -56,6 +57,8 @@ public class Sala {
 	private Integer referenciaTipo;
 	/** Por un tipo no soportado no se aplican los timing (RB-11). */
 	private boolean pausada;
+	/** Cuántas veces se borró el plantel, para que la página sepa que las vueltas ya no son las mismas. */
+	private int reinicios;
 	/** Emisor del último paquete aceptado. */
 	private String emisorActivo;
 	private Instant ultimoPaqueteEmisorEn;
@@ -138,7 +141,21 @@ public class Sala {
 		for (int n = 0; n < filas.size(); n++) {
 			autos.add(enLaFoto(filas.get(n), gaps.get(n), mejorGlobal, ahora));
 		}
-		return new EstadoSala(codigo, estado, sinDatosMs, referenciaPista, referenciaLayout, tipoConfirmado(), autos);
+		return new EstadoSala(codigo, estado, sinDatosMs, referenciaPista, referenciaLayout, tipoConfirmado(), reinicios, autos);
+	}
+
+	/** Las vueltas de los autos que tienen historial y nombre; si el actual está vacío, el último que tuvo. */
+	VueltasSala vueltas() {
+		List<VueltasSala.Auto> autos = new ArrayList<>();
+		for (Auto auto : plantel.values()) {
+			HistorialVueltas historial = auto.historial();
+			String nombre = auto.piloto() == null || auto.piloto().isEmpty() ? auto.ultimoNombre() : auto.piloto();
+			if (nombre != null && !auto.vueltas().isEmpty()) {
+				autos.add(new VueltasSala.Auto(auto.i(), nombre, auto.auto(), historial.version(),
+						historial.ritmo().mediana(), historial.copia()));
+			}
+		}
+		return new VueltasSala(codigo, referenciaPista, referenciaLayout, tipoConfirmado(), autos);
 	}
 
 	/** Las vueltas y los tiempos son los del juego; un tiempo 0 es «sin tiempo». */
@@ -151,7 +168,8 @@ public class Sala {
 		Integer mejor = mejor(auto);
 		return new AutoEstado(auto.i(), fila.posicion(), fila.piloto(), auto.auto(),
 				datos == null ? null : datos.vueltas(), ultima, mejor, gap.gapLider(), gap.intervalo(), gap.vueltasDoblado(),
-				fila.estado(), viejo, mejor != null && mejor.equals(mejorGlobal), ultima != null && ultima.equals(mejor));
+				fila.estado(), viejo, mejor != null && mejor.equals(mejorGlobal), ultima != null && ultima.equals(mejor),
+				auto.historial().ritmo().promedio(), auto.historial().version());
 	}
 
 	private static Integer mejor(Auto auto) {
@@ -242,6 +260,7 @@ public class Sala {
 		if (cambio(referenciaTipo, nuevoTipo) || cambio(referenciaPista, sesion.pista()) || cambio(referenciaLayout, sesion.layout())
 				|| cambio(referenciaServidor, nuevoServidor)) {
 			plantel.clear();
+			reinicios++;
 		}
 		referenciaPista = sesion.pista() != null ? sesion.pista() : referenciaPista;
 		referenciaLayout = sesion.layout() != null ? sesion.layout() : referenciaLayout;

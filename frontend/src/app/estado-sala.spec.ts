@@ -17,6 +17,8 @@ describe('Contrato de EstadoSala', () => {
     viejo: false,
     mejorGlobal: false,
     mejorPersonal: false,
+    ritmo: null,
+    versionVueltas: 0,
   };
   const sala: Required<EstadoSala> = {
     codigo: '0123456789abcdef',
@@ -25,6 +27,7 @@ describe('Contrato de EstadoSala', () => {
     pista: null,
     layout: null,
     tipo: -1,
+    reinicios: 0,
     autos: [auto],
   };
 
@@ -36,13 +39,14 @@ describe('Contrato de EstadoSala', () => {
       'pista',
       'layout',
       'tipo',
+      'reinicios',
       'autos',
     ]);
   });
 
   it('tiene los campos de cada auto', () => {
     expect(Object.keys(auto)).toEqual(
-      'i posicion piloto auto vueltas ultima mejor gapLider intervalo vueltasDoblado estado viejo mejorGlobal mejorPersonal'.split(
+      'i posicion piloto auto vueltas ultima mejor gapLider intervalo vueltasDoblado estado viejo mejorGlobal mejorPersonal ritmo versionVueltas'.split(
         ' ',
       ),
     );

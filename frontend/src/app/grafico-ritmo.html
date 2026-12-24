@@ -1,0 +1,39 @@
+@if (grafico(); as grafico) {
+  <div class="cuadro">
+    <div class="eje-tiempo">
+      <span>{{ tiempo(grafico.maximo) }}</span>
+      <span>{{ tiempo(grafico.minimo) }}</span>
+    </div>
+    <svg
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      role="img"
+      [attr.aria-label]="textos.grafico.titulo"
+      (pointerdown)="senalar($event)"
+      (pointermove)="senalar($event)"
+    >
+      @for (serie of dibujo(); track $index; let numeroDeSerie = $index) {
+        <g [class]="'serie-' + $index" [class.trazos]="$index === 1">
+          @for (linea of serie.lineas; track $index) {
+            <path class="linea" [attr.d]="linea" />
+          }
+          @for (punto of serie.puntos; track $index) {
+            <path class="punto" [attr.d]="punto" [attr.stroke-linecap]="puntas[numeroDeSerie]" />
+          }
+        </g>
+      }
+    </svg>
+  </div>
+  <div class="eje-vuelta">
+    <span>{{ grafico.primera }}</span>
+    <span>{{ grafico.ultima }}</span>
+  </div>
+  <ul class="leyenda">
+    @for (serie of series(); track $index) {
+      <li [class]="'serie-' + $index">{{ serie.nombre }}</li>
+    }
+  </ul>
+  <p class="senalado" aria-live="polite">{{ senalado() }}</p>
+} @else {
+  <p class="sin-vueltas">{{ textos.grafico.sinVueltas }}</p>
+}

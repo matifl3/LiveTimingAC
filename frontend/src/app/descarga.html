@@ -1,0 +1,6 @@
+<button type="button" [disabled]="bajando()" (click)="bajar('csv')">{{ textos.descarga.csv }}</button>
+<button type="button" [disabled]="bajando()" (click)="bajar('json')">{{ textos.descarga.json }}</button>
+<span class="nota">{{ textos.descarga.seBorran }}</span>
+@if (fallo()) {
+  <p class="fallo" role="alert">{{ textos.descarga.fallo }}</p>
+}

@@ -38,6 +38,9 @@ public class PublicadorEstado {
 	/** Se reemplaza entero: REST solo lee. */
 	private volatile Map<String, EstadoSala> fotos = Map.of();
 
+	/** Igual que las fotos: se reemplaza entero y REST solo lee. */
+	private volatile Map<String, VueltasSala> vueltas = Map.of();
+
 	@Autowired
 	public PublicadorEstado(SimpMessagingTemplate stomp, Clock reloj, ContadoresDiagnostico contadores) {
 		this((codigo, mensaje) -> stomp.convertAndSend("/topic/sala/" + codigo, mensaje), reloj, contadores);
@@ -63,7 +66,7 @@ public class PublicadorEstado {
 		nuevas.forEach((codigo, foto) -> {
 			// sinDatosMs corre solo: no cuenta como cambio.
 			EstadoSala contenido = new EstadoSala(foto.codigo(), foto.estado(), null, foto.pista(), foto.layout(),
-					foto.tipo(), foto.autos());
+					foto.tipo(), foto.reinicios(), foto.autos());
 			Publicada anterior = publicadas.get(codigo);
 			boolean repetir = anterior != null && foto.estado() == EstadoSala.Estado.SIN_DATOS
 					&& Duration.between(anterior.en(), ahora).compareTo(REPETIR_SIN_DATOS) >= 0;
@@ -82,6 +85,15 @@ public class PublicadorEstado {
 			contadores.incrementar(ContadoresDiagnostico.ERRORES_PUBLICACION);
 			LOG.warn("Error al publicar la sala {}: {}", codigo, e.toString());
 		}
+	}
+
+	/** Recibe las vueltas de cada sala que existe, por código. No se envían: se leen por REST. */
+	public void publicarVueltas(Map<String, VueltasSala> nuevas) {
+		vueltas = Map.copyOf(nuevas);
+	}
+
+	public Optional<VueltasSala> vueltas(String codigo) {
+		return Optional.ofNullable(vueltas.get(codigo));
 	}
 
 	public Optional<EstadoSala> foto(String codigo) {
