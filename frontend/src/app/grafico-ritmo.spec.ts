@@ -73,6 +73,14 @@ describe('grafico-ritmo', () => {
     expect(texto('.senalado')).toEqual([TEXTOS.grafico.punto('Beto', 4, '1:30.500')]);
   });
 
+  it('con dos pilotos del mismo nombre muestra el punto de la serie tocada', () => {
+    const { texto, tocar } = dibujar([ana, { ...beto, nombre: 'Ana' }]);
+
+    tocar(300, 80);
+
+    expect(texto('.senalado')).toEqual([TEXTOS.grafico.punto('Ana', 4, '1:30.500')]);
+  });
+
   it('si el punto señalado deja de estar, se borra', () => {
     const { texto, tocar, cambiar } = dibujar([ana]);
     tocar(0, 0);

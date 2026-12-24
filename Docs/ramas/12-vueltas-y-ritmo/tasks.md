@@ -48,7 +48,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
 
 ## Comprobación
 
-- [ ] **T-130** Prueba de punta a punta con el simulador.
+- [x] **T-130** Prueba de punta a punta con el simulador.
   *Cubre:* RNF-1, RNF-2, RNF-3, RF-23, RF-24. *Hecho cuando:* en Chrome se ven ritmo, panel, comparación y descarga; una vuelta aparece en menos de 1 s; y el CSV se abre bien en Excel en español.
 - [ ] **T-131** Prueba en una sesión real de AC (la hace el usuario).
   *Cubre:* RF-7. *Hecho cuando:* las marcas de boxes coinciden con lo que hizo el piloto, también en un paso por el pit lane sin detenerse, y las vueltas aparecen sin demora.

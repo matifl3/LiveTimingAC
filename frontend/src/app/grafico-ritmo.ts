@@ -41,19 +41,22 @@ export class GraficoRitmo {
     })),
   );
 
-  private readonly elegido = signal<{ nombre: string; numero: number } | null>(null);
+  /** El nombre confirma que en ese lugar sigue el mismo piloto; dos pueden llamarse igual. */
+  private readonly elegido = signal<{ n: number; nombre: string; numero: number } | null>(null);
 
   protected readonly senalado = computed(() => {
     const elegido = this.elegido();
-    const n = this.series().findIndex((s) => s.nombre === elegido?.nombre);
-    const punto = this.grafico()?.series[n]?.puntos.find((p) => p.numero === elegido?.numero);
-    return punto ? this.textos.grafico.punto(elegido!.nombre, punto.numero, this.tiempo(punto.tiempo)) : '';
+    if (!elegido || this.series()[elegido.n]?.nombre !== elegido.nombre) {
+      return '';
+    }
+    const punto = this.grafico()?.series[elegido.n].puntos.find((p) => p.numero === elegido.numero);
+    return punto ? this.textos.grafico.punto(elegido.nombre, punto.numero, this.tiempo(punto.tiempo)) : '';
   });
 
   protected senalar(evento: MouseEvent): void {
     const caja = (evento.currentTarget as Element).getBoundingClientRect();
     const puntos = (this.grafico()?.series ?? []).flatMap((serie, n) =>
-      serie.puntos.map((p) => ({ ...p, x: x(p) / 100, y: y(p) / 100, nombre: this.series()[n].nombre })),
+      serie.puntos.map((p) => ({ ...p, x: x(p) / 100, y: y(p) / 100, n })),
     );
     const punto = puntoMasCercano(
       puntos,
@@ -62,6 +65,8 @@ export class GraficoRitmo {
       caja.width,
       caja.height,
     );
-    this.elegido.set(punto && { nombre: punto.nombre, numero: punto.numero });
+    this.elegido.set(
+      punto && { n: punto.n, nombre: this.series()[punto.n].nombre, numero: punto.numero },
+    );
   }
 }
