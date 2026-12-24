@@ -157,7 +157,15 @@ class ParserCabeceraTest {
 		assertThat(parser.parsear(modificar(SESION, r -> r.put("pista", sesenta_y_cuatro)))).isPresent();
 		descartaYCuenta(SESION, r -> r.put("pista", sesenta_y_cuatro + "a"));
 		descartaYCuenta(SESION, r -> r.put("layout", sesenta_y_cuatro + "a"));
-		descartaYCuenta(SESION, r -> r.put("servidor", sesenta_y_cuatro + "a"));
+	}
+
+	@Test
+	void elNombreDelServidorAdmiteHasta256() {
+		String deLfm = "lowfuelmotorsport.com | TCR Cup | DRY Practice 1 EU | S24W11 #LFMPREU";
+
+		assertThat(parser.parsear(modificar(SESION, r -> r.put("servidor", deLfm)))).isPresent();
+		assertThat(parser.parsear(modificar(SESION, r -> r.put("servidor", "a".repeat(256))))).isPresent();
+		descartaYCuenta(SESION, r -> r.put("servidor", "a".repeat(257)));
 	}
 
 	private void descartaYCuenta(String base, Consumer<ObjectNode> cambio) {
