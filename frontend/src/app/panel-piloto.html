@@ -1,0 +1,45 @@
+<div class="encabezado">
+  <div>
+    <h2>{{ fila().piloto }}</h2>
+    <div class="del-auto">{{ fila().auto || textos.sinDato }}</div>
+  </div>
+  <button type="button" class="cerrar" (click)="cerrar.emit()">{{ textos.panel.cerrar }}</button>
+</div>
+
+@if (servicio.datos()) {
+  <p class="mediana">{{ textos.panel.mediana }} {{ tiempo(mediana()) }}</p>
+  <label class="comparar">
+    {{ textos.panel.comparar }}
+    <select #selector (change)="comparar(selector.value)">
+      <option value="" [selected]="!comparada()">{{ textos.panel.nadie }}</option>
+      @for (otro of otros(); track otro.i) {
+        <option [value]="otro.i" [selected]="otro.i === comparada()?.i">{{ otro.piloto }}</option>
+      }
+    </select>
+  </label>
+  @if (vueltas().length || comparada()) {
+    <app-grafico-ritmo [series]="series()" />
+  }
+  @if (vueltas().length) {
+    <ol>
+      @for (vuelta of vueltas(); track vuelta.numero) {
+        <li class="vuelta" [class.no-cuenta]="!vuelta.cuenta">
+          <span class="numero">{{ vuelta.numero }}</span>{{ ' ' }}
+          <span class="tiempo">{{ tiempo(vuelta.tiempo) }}</span>{{ ' ' }}
+          @if (vuelta.boxes) {
+            <abbr [title]="textos.panel.boxes">{{ textos.panel.marcaBoxes }}</abbr>{{ ' ' }}
+          }
+          @if (!vuelta.cuenta) {
+            <small>{{ textos.panel.noCuenta }}</small>
+          }
+        </li>
+      }
+    </ol>
+  } @else {
+    <p class="sin-vueltas">{{ textos.panel.sinVueltas }}</p>
+  }
+} @else if (servicio.fallo()) {
+  <p class="aviso">{{ textos.sinConexion }}</p>
+} @else {
+  <p class="cargando">{{ textos.cargando }}</p>
+}

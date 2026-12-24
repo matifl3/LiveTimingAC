@@ -25,6 +25,23 @@ h1,
   color: #707070;
 }
 
+/* El panel va al lado desde 1000 px; por debajo tapa la pantalla y sale de acá. */
+.disposicion {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.sala {
+  flex: 1;
+  min-width: 0;
+}
+
+/* La tabla se adapta al lugar que tiene, que con un panel al costado es menos que la ventana. */
+.sala {
+  container-type: inline-size;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -41,6 +58,7 @@ td {
 .vueltas,
 .ultima,
 .mejor,
+.ritmo,
 .gap,
 .intervalo {
   font-variant-numeric: tabular-nums;
@@ -66,17 +84,39 @@ td {
   background: #f5f5f5;
 }
 
+tbody tr {
+  cursor: pointer;
+}
+
+.abierta {
+  background: #eef3ff;
+}
+
+/* El nombre es un botón que se ve como texto. */
+.piloto button {
+  all: unset;
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.piloto button:focus-visible {
+  outline: 2px solid #1a4fd8;
+}
+
 /* Los nombres largos se cortan con «…». */
 .piloto,
 .auto {
-  max-width: min(14rem, 18vw);
+  max-width: min(14rem, 18cqw);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 /* Celular: cada auto ocupa dos líneas, y el encabezado usa la misma disposición (RF-9). */
-@media (width < 600px) {
+@container (width < 600px) {
   table,
   thead,
   tbody {
@@ -85,14 +125,14 @@ td {
 
   tr {
     display: grid;
-    grid-template-columns: 1.4rem minmax(0, 1fr) 5.1rem 4.7rem 4.4rem;
+    grid-template-columns: 1.4rem minmax(0, 1fr) 4.3rem 4.8rem 3.4rem;
     grid-template-areas:
-      'posicion piloto ultima  mejor   gap'
-      'posicion auto   estado  vueltas intervalo';
-    column-gap: 0.25rem;
+      'posicion piloto ultima mejor  gap'
+      'posicion coche  ritmo  estado intervalo';
+    column-gap: 0.2rem;
     padding: 0.25rem 0;
     border-bottom: 1px solid #ddd;
-    font-size: 0.8rem;
+    font-size: 0.75rem;
   }
 
   th,
@@ -109,15 +149,22 @@ td {
     max-width: none;
   }
 
+  /* El lugar de las vueltas. */
+  .auto {
+    padding-right: 1.9rem;
+  }
+
   tr > :nth-child(1) { grid-area: posicion; }
   tr > :nth-child(2) { grid-area: piloto; }
-  tr > :nth-child(3) { grid-area: auto; }
-  tr > :nth-child(4) { grid-area: vueltas; }
+  tr > :nth-child(3) { grid-area: coche; }
+  /* Las vueltas son pocas cifras: comparten la celda del auto, a la derecha. */
+  tr > :nth-child(4) { grid-area: coche; justify-self: end; margin-right: 0.4rem; }
   tr > :nth-child(5) { grid-area: ultima; }
   tr > :nth-child(6) { grid-area: mejor; }
-  tr > :nth-child(7) { grid-area: gap; }
-  tr > :nth-child(8) { grid-area: intervalo; }
-  tr > :nth-child(9) { grid-area: estado; }
+  tr > :nth-child(7) { grid-area: ritmo; }
+  tr > :nth-child(8) { grid-area: gap; }
+  tr > :nth-child(9) { grid-area: intervalo; }
+  tr > :nth-child(10) { grid-area: estado; }
 
   th:nth-child(2),
   th:nth-child(3) {
@@ -127,16 +174,20 @@ td {
   }
 }
 
-/* Entre el celular y el escritorio: entran las nueve columnas si los nombres se cortan antes. */
-@media (600px <= width < 1000px) {
+/* Entre el celular y el escritorio: entran las diez columnas si los nombres se cortan antes. */
+@container (600px <= width < 1000px) {
   th,
   td {
     padding: 0.25rem 0.2rem;
     font-size: 0.85rem;
   }
 
-  .piloto,
+  /* El del piloto importa más: con el panel al costado hay que poder reconocerlo. */
+  .piloto {
+    max-width: 16cqw;
+  }
+
   .auto {
-    max-width: 9vw;
+    max-width: 8cqw;
   }
 }

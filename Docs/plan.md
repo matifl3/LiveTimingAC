@@ -3,7 +3,7 @@
 Fuentes: `docs/constitucion.md` (principios C1 a C15) y `Spec Live timing para Assetto Corsa.md`.
 **Este es el plan maestro:** arquitectura, modelo de datos y decisiones compartidas. El detalle de cada rama (spec, plan y tareas) está en `docs/ramas/`, con el índice en `docs/task.md`.
 
-Este plan no tiene código: define módulos, datos, decisiones y tests. Cubre el **MVP**; lo marcado V2 en la spec queda fuera.
+Este plan no tiene código: define módulos, datos, decisiones y tests. Cubre el **MVP**; lo marcado V2 en la spec queda fuera. El despliegue (rama 11) se hace al final de V2.
 
 ## 0. Identificadores usados
 
@@ -14,7 +14,7 @@ La spec no numera sus requisitos. Para poder trazar, este plan les pone ID:
 | **RF-1 a RF-9** | Los nueve puntos del MVP, en el orden de la spec: RF-1 creación automática de la sala, RF-2 link estable, RF-3 tabla, RF-4 cabecera, RF-5 frescura y reconexión, RF-6 orden, RF-7 colores, RF-8 sala inactiva, RF-9 formatos e interfaz | «Funcionalidades de la web → MVP» |
 | **AP-1 a AP-6** | Las seis mejoras pendientes de la app de Python | «Mejoras pendientes de la app» |
 | **PU** | Protocolo UDP: campos, rangos, `ack` | «Protocolo UDP» |
-| **RB-01 a RB-21** | Las reglas del backend, en el orden de la tabla: 01 Receptor UDP, 02 Acks, 03 Salas, 04 Índices, 05 Código duplicado, 06 Emisor, 07 Orden, 08 Partes, 09 Plantel, 10 Reinicio de sala, 11 Tipos no soportados, 12 Clasificador, 13 Vueltas, 14 Gaps, 15 Publicación, 16 Estados de la sala, 17 Limpieza, 18 Espectadores, 19 IP del emisor, 20 IP del navegador, 21 Sala inactiva | «Reglas del backend» |
+| **RB-01 a RB-23** | Las reglas del backend, en el orden de la tabla: 01 Receptor UDP, 02 Acks, 03 Salas, 04 Índices, 05 Código duplicado, 06 Emisor, 07 Orden, 08 Partes, 09 Plantel, 10 Reinicio de sala, 11 Tipos no soportados, 12 Clasificador, 13 Vueltas, 14 Gaps, 15 Publicación, 16 Estados de la sala, 17 Limpieza, 18 Espectadores, 19 IP del emisor, 20 IP del navegador, 21 Sala inactiva y, en V2, 22 Ritmo, 23 Vueltas hacia el navegador | «Reglas del backend» |
 | **RC** | Contrato hacia el navegador (`EstadoSala`, REST, reintentos) | «Contrato hacia el navegador» |
 | **RNF-1 a RNF-9** | Latencia, Carga, Memoria, Robustez, Red, HTTPS, Versiones, Diagnóstico, Seguridad | «Requisitos no funcionales» |
 
@@ -44,9 +44,11 @@ Un solo módulo Maven (C2). Los paquetes agrupan por responsabilidad y cada clas
 | | `Clasificador` | Orden y visibilidad según el tipo de sesión. | RB-12, RF-3, RF-6 |
 | | `HistorialVueltas` | Detección de vueltas, línea base, duplicados y tope de 200 vueltas. | RB-13 |
 | | `CalculadorGaps` | Mini-sectores, cruces interpolados, gap, intervalo y doblados. | RB-14, RF-3 |
+| | `Ritmo` (V2) | Mediana de referencia, qué vueltas cuentan y promedio. | RB-22 |
 | `publicacion` | `PublicadorEstado` | En cada `Tick` recibe la foto de cada sala, que arma `Sala`, y la deja en un mapa de solo lectura. Por STOMP envía las que difieren de la anterior. | RB-15, RB-16, RC, RNF-1 |
 | | `EstadoSala` y `AutoEstado` (`record`) | Foto inmutable que ven REST y STOMP. | RC, C5, C8 |
 | | `ControladorEstado` | `GET /api/salas/{código}/estado`. Lee el mapa de fotos; nunca lee `Sala`. El límite de 60 pedidos por minuto se suma en la rama 8. | RB-15, RB-21, RC |
+| | `VueltasSala` (`record`, V2) | Copia inmutable de las vueltas de una sala, que lee REST en `/vueltas`. | RB-23, C5, C8 |
 | | `ControlEspectadores` | Cuenta suscripciones STOMP por sala y rechaza la cuarta. | RB-18 |
 | `soporte` | `ContadoresDiagnostico` | Contadores atómicos y un resumen en el log cada 60 s. | RNF-8, C7 |
 | | `ConfiguracionReloj` | Expone el `Clock` como único origen del tiempo. | C11 |
@@ -62,6 +64,10 @@ Notas de la tabla:
 | --- | --- | --- |
 | `servicio-sala` | Una sola clase con *signals* y RxJS: pide REST, se suscribe a STOMP si la sala existe, refresca por REST cada 10 s y, con la sala inactiva o sin conexión, reintenta cada 3 s y luego cada 10 s (después de un minuto). Mapea el rechazo de la cuarta suscripción a «sala llena». | RF-5, RF-8, RC, RB-18 |
 | `pantalla-sala` | Cabecera (pista, layout, tipo, estado de la sala y «sin datos hace N s») y tabla. Los desconectados van atenuados al final. | RF-3, RF-4, RF-5, RF-6 |
+| `servicio-vueltas` (V2) | Pide `/vueltas`, vuelve a pedir cuando cambia la versión y reintenta. | Rama 12: RF-8, RF-11 |
+| `panel-piloto` (V2) | Panel de un piloto: mediana, lista de vueltas y comparación. | Rama 12: RF-4 a RF-10, RF-13, RF-18 |
+| `grafico-ritmo` y `grafico` (V2) | Gráfico en SVG y sus funciones puras. | Rama 12: RF-12 a RF-17 |
+| `descarga` y `exportar` (V2) | Botones de descarga y funciones puras que arman CSV y JSON. | Rama 12: RF-19 a RF-26 |
 | `formatos` | Funciones puras: tiempo `m:ss.mmm`, gap con un decimal, `—` para `null`, `+N vueltas`. | RF-9 |
 | `marcas-vuelta` | Violeta (`mejorGlobal`) y verde (`mejorPersonal`) con un marcador además del color. | RF-7 |
 | `textos` | Todos los textos de la interfaz en un solo archivo, en español. | RF-9, C13 |
@@ -254,7 +260,9 @@ Cada paso es una rama `feature/...` creada desde `developer` y se integra con PR
 | 8 | `feature/limites-y-diagnostico` | `LimitadorVentana`, espectadores, IP del navegador y contadores | RB-01, RB-18, RB-20, RNF-8 |
 | 9 | `feature/frontend-sala` | Servicio, pantalla, formatos y marcas | RF-3 a RF-9 |
 | 10 | `feature/app-python-mejoras` | AP-1 a AP-3, AP-5 y AP-6 | RF-2, AP-1 a AP-3, AP-5, AP-6 |
-| 11 | `feature/despliegue` | Caddy, `wss` y prueba de carga manual | RNF-1 a RNF-7 |
+| 11 | `feature/despliegue` (al final, después de V2) | Caddy, `wss` y prueba de carga manual | RNF-1 a RNF-7 |
+
+**V2.** Las ramas 12 a 19 se hacen en orden, antes de la 11. Su alcance está en el [índice](task.md); las decisiones de cada una se cierran en su spec y su plan.
 
 ## 8. Puntos cerrados antes de empezar
 

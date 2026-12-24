@@ -8,6 +8,8 @@ export interface EstadoSala {
   layout: string | null;
   /** -1 desconocido, 0 práctica, 1 qualy, 2 carrera. */
   tipo: number;
+  /** Cuántas veces se borró el plantel: si cambia, las vueltas ya no son las mismas. */
+  reinicios: number;
   autos: AutoEstado[];
 }
 
@@ -27,6 +29,10 @@ export interface AutoEstado {
   viejo: boolean;
   mejorGlobal: boolean;
   mejorPersonal: boolean;
+  /** El ritmo en ms (RB-22); null sin ninguna vuelta que cuente. */
+  ritmo: number | null;
+  /** Cambia cuando cambian las vueltas guardadas del auto. */
+  versionVueltas: number;
 }
 
 /** De una sala que no existe solo llega el estado. */

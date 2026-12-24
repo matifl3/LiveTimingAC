@@ -204,6 +204,8 @@ El backend Spring Boot recibe los datagramas, mantiene una sala en memoria por c
 | IP del emisor | Guarda por sala la IP del último paquete aceptado, para el límite de salas por IP y, en V2, para la coincidencia por IP de la ruta principal. El receptor entrega cada paquete junto con su dirección de origen. Nunca se expone y se borra con la sala. |
 | IP del navegador | Detrás de Caddy o nginx, en el mismo servidor, se toma de `X-Forwarded-For`, y solo si la conexión llega desde el proxy local (loopback, `127.0.0.0/8` o `::1`). Se usa el último valor del último encabezado, que es el que agrega el proxy; lo anterior lo puede inventar el cliente. Si falta, está vacío o no es una IP, se usa la dirección de la conexión. La IP se compara en su forma canónica. Que un cliente IPv6 rote direcciones para esquivar el límite es un riesgo aceptado. |
 | Sala inactiva | Un código sin sala responde “sala no activa, esperando datos”, no un error. |
+| Ritmo (V2) | Cada vuelta del historial guarda si fue **con boxes**: el auto se informó con `boxes=true` al menos una vez mientras la recorría. El `timing` en el que sube `vueltas` ya es de la vuelta siguiente, así que un pit lane que cruza la línea marca la de entrada y la de salida. Sin dato de boxes, la vuelta es sin boxes; las salteadas de un salto van sin marca. La **mediana de referencia** es la de los tiempos de las vueltas con tiempo y sin boxes (con una cantidad par, el promedio de las dos del medio). **Cuenta** la vuelta con tiempo, sin boxes y que no supera el 107 % de la mediana sin redondear (el 107 % exacto cuenta). El **ritmo** es el promedio, redondeado al ms, de las últimas 5 que cuentan, o de las que haya; sin ninguna, `null`. No tiene límite de antigüedad. Se recalcula cuando cambia el historial: una vuelta nueva, una vieja borrada por el tope o un borrado. |
+| Vueltas hacia el navegador (V2) | `GET /api/salas/{código}/vueltas` entrega las vueltas guardadas de los autos que tienen historial y nombre (si el actual está vacío, el último que tuvo), desconectados incluidos. La copia la arma el hilo escritor cada 250 ms y REST solo la lee; no se publica por STOMP. Responde como `/estado` (inactiva, 400 y 429), con su propio límite de 60 pedidos por minuto por IP, para que no deje sin pedidos a la tabla; los rechazados suman `limitados_rest`. |
 
 La app no manda si una vuelta fue válida, así que una vuelta anulada aparece con su tiempo como cualquier otra.
 
@@ -221,6 +223,8 @@ La página usa REST para la foto inicial y para reintentar mientras la sala no e
 - `mejorPersonal` marca la celda Última si `ultima` y `mejor` tienen dato y son iguales. Puede convivir con `mejorGlobal`.
 - El nombre del piloto y del auto se muestran siempre como texto, nunca como HTML.
 - `EstadoSala` no incluye la clave de la sala, el PIN ni la IP del emisor.
+- (V2) `EstadoSala` suma `reinicios`, cuántas veces se borró el plantel, y cada auto suma `ritmo` (ms o `null`) y `versionVueltas`, que cambia con cada cambio de su historial.
+- (V2) `/vueltas` responde `{"codigo","pista","layout","tipo","autos":[{"i","piloto","auto","version","mediana","vueltas":[{"numero","tiempo","boxes","cuenta"}]}]}`. `version` es la `versionVueltas` del auto, `mediana` la de referencia (ms redondeados o `null`) y un `tiempo` sin dato va `null`.
 
 **Comportamiento de la página**
 
@@ -243,6 +247,7 @@ La página usa REST para la foto inicial y para reintentar mientras la sala no e
 - **Sin datos.** «sin datos hace N s», con N en segundos enteros hacia abajo, siempre en segundos. `finalizada` no muestra N.
 - **Formatos.** Gaps con un decimal y siempre en segundos (`+83.4`); 0 ms es `+0.0`. «+1 vuelta» o «+N vueltas» va en la columna Gap. El gap del líder es `—`. Los minutos de un tiempo crecen (`12:03.456`). `vueltas` `null` es `—`.
 - **Nombres.** Los largos se cortan con `…`. El nombre del auto se muestra tal como llega.
+- **Ritmo, detalle y descarga (V2).** La tabla suma la columna «Ritmo» y se adapta al ancho que tiene disponible. Tocar una fila abre un panel con las vueltas del piloto, su mediana de referencia y un gráfico comparable con otro piloto; desde 1000 px va al costado y por debajo ocupa la pantalla. Las vueltas guardadas se descargan en CSV o JSON mientras la sala exista. El detalle está en la [spec de la rama 12](Docs/ramas/12-vueltas-y-ritmo/spec.md).
 
 ## Entrada por la ruta principal
 

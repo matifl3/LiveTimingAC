@@ -1,8 +1,10 @@
-import { Component, computed, effect, inject, input } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 
-import { EstadoSala } from './estado-sala';
+import { AutoEstado, EstadoSala } from './estado-sala';
 import { formatearGap, formatearTiempo } from './formatos';
 import { MarcaVuelta } from './marcas-vuelta';
+import { Descarga } from './descarga';
+import { PanelPiloto } from './panel-piloto';
 import { ServicioSala } from './servicio-sala';
 import { TEXTOS } from './textos';
 
@@ -11,7 +13,7 @@ const CODIGO = /^[0-9a-f]{16}$/;
 /** La única pantalla: la sala de `/s/{código}`. Cualquier otra URL llega sin un código válido. */
 @Component({
   selector: 'app-pantalla-sala',
-  imports: [MarcaVuelta],
+  imports: [Descarga, MarcaVuelta, PanelPiloto],
   providers: [ServicioSala],
   templateUrl: './pantalla-sala.html',
   styleUrl: './pantalla-sala.css',
@@ -34,12 +36,40 @@ export class PantallaSala {
     [...(this.abierta()?.autos ?? [])].sort((a, b) => a.posicion - b.posicion),
   );
 
+  /** Lo que se mira en el panel y cómo estaba la sala al abrirlo; null si está cerrado. */
+  private readonly abierto = signal<{ i: number; piloto: string; reinicios: number } | null>(null);
+
+  /** La fila del panel; null si está cerrado o lo que se abrió ya no es lo mismo. */
+  protected readonly filaAbierta = computed(() => {
+    const abierto = this.abierto();
+    const sala = this.abierta();
+    if (!abierto || !sala || this.servicio.problema() === 'sala_llena') {
+      return null;
+    }
+    const fila = this.filas().find((fila) => fila.i === abierto.i);
+    return sala.reinicios === abierto.reinicios && fila?.piloto === abierto.piloto ? fila : null;
+  });
+
   constructor() {
+    // Lo que se cerró solo queda cerrado, aunque la sala vuelva a verse como antes.
+    effect(() => {
+      if (!this.filaAbierta()) {
+        this.abierto.set(null);
+      }
+    });
     effect(() => {
       if (this.codigoValido()) {
         this.servicio.abrir(this.codigo()!);
       }
     });
+  }
+
+  protected abrir(fila: AutoEstado): void {
+    this.abierto.set({ i: fila.i, piloto: fila.piloto, reinicios: this.abierta()!.reinicios });
+  }
+
+  protected cerrar(): void {
+    this.abierto.set(null);
   }
 
   protected estadoDeLaSala(sala: EstadoSala): string {

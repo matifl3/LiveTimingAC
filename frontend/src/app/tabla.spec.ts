@@ -27,6 +27,7 @@ describe('pantalla-sala: tabla', () => {
       '3',
       '1:23.456',
       '1:22.000',
+      '1:23.000',
       '—',
       '—',
       'En pista',
@@ -38,6 +39,7 @@ describe('pantalla-sala: tabla', () => {
       '3',
       '1:23.456',
       '1:22.000',
+      '1:23.000',
       '+1.2',
       '+1.2',
       'Boxes',
@@ -49,6 +51,7 @@ describe('pantalla-sala: tabla', () => {
       '3',
       '1:23.456',
       '1:22.000',
+      '1:23.000',
       '+1 vuelta',
       '—',
       'En pista',
@@ -68,6 +71,16 @@ describe('pantalla-sala: tabla', () => {
     );
 
     expect(texto('tbody td').slice(3, 6)).toEqual(['—', '—', '—']);
+  });
+
+  it('muestra el ritmo de cada piloto, o — sin dato', async () => {
+    const { texto } = await mostrar(
+      sala({
+        autos: [auto({ ritmo: 91500 }), auto({ i: 1, posicion: 2, piloto: 'Beto', ritmo: null })],
+      }),
+    );
+
+    expect(texto('tbody .ritmo')).toEqual(['1:31.500', '—']);
   });
 
   it('cero vueltas se muestra como 0', async () => {
