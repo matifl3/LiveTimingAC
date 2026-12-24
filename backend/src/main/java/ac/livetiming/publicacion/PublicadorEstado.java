@@ -38,6 +38,9 @@ public class PublicadorEstado {
 	/** Se reemplaza entero: REST solo lee. */
 	private volatile Map<String, EstadoSala> fotos = Map.of();
 
+	/** Igual que las fotos: se reemplaza entero y REST solo lee. */
+	private volatile Map<String, VueltasSala> vueltas = Map.of();
+
 	@Autowired
 	public PublicadorEstado(SimpMessagingTemplate stomp, Clock reloj, ContadoresDiagnostico contadores) {
 		this((codigo, mensaje) -> stomp.convertAndSend("/topic/sala/" + codigo, mensaje), reloj, contadores);
@@ -82,6 +85,15 @@ public class PublicadorEstado {
 			contadores.incrementar(ContadoresDiagnostico.ERRORES_PUBLICACION);
 			LOG.warn("Error al publicar la sala {}: {}", codigo, e.toString());
 		}
+	}
+
+	/** Recibe las vueltas de cada sala que existe, por código. No se envían: se leen por REST. */
+	public void publicarVueltas(Map<String, VueltasSala> nuevas) {
+		vueltas = Map.copyOf(nuevas);
+	}
+
+	public Optional<VueltasSala> vueltas(String codigo) {
+		return Optional.ofNullable(vueltas.get(codigo));
 	}
 
 	public Optional<EstadoSala> foto(String codigo) {

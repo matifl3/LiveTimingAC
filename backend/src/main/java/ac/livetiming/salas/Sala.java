@@ -13,6 +13,7 @@ import java.util.TreeMap;
 
 import ac.livetiming.publicacion.AutoEstado;
 import ac.livetiming.publicacion.EstadoSala;
+import ac.livetiming.publicacion.VueltasSala;
 import ac.livetiming.recepcion.AutoSesion;
 import ac.livetiming.recepcion.AutoTiming;
 import ac.livetiming.recepcion.Paquete;
@@ -141,6 +142,20 @@ public class Sala {
 			autos.add(enLaFoto(filas.get(n), gaps.get(n), mejorGlobal, ahora));
 		}
 		return new EstadoSala(codigo, estado, sinDatosMs, referenciaPista, referenciaLayout, tipoConfirmado(), reinicios, autos);
+	}
+
+	/** Las vueltas de los autos que tienen historial y nombre; si el actual está vacío, el último que tuvo. */
+	VueltasSala vueltas() {
+		List<VueltasSala.Auto> autos = new ArrayList<>();
+		for (Auto auto : plantel.values()) {
+			HistorialVueltas historial = auto.historial();
+			String nombre = auto.piloto() == null || auto.piloto().isEmpty() ? auto.ultimoNombre() : auto.piloto();
+			if (nombre != null && !auto.vueltas().isEmpty()) {
+				autos.add(new VueltasSala.Auto(auto.i(), nombre, auto.auto(), historial.version(),
+						historial.ritmo().mediana(), historial.copia()));
+			}
+		}
+		return new VueltasSala(codigo, referenciaPista, referenciaLayout, tipoConfirmado(), autos);
 	}
 
 	/** Las vueltas y los tiempos son los del juego; un tiempo 0 es «sin tiempo». */

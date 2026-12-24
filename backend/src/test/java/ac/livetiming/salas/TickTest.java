@@ -1,6 +1,7 @@
 package ac.livetiming.salas;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import java.net.InetSocketAddress;
 import java.time.Duration;
@@ -13,6 +14,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 
 import ac.livetiming.publicacion.EstadoSala;
 import ac.livetiming.publicacion.PublicadorEstado;
+import ac.livetiming.publicacion.VueltasSala;
 import ac.livetiming.recepcion.AutoSesion;
 import ac.livetiming.recepcion.AutoTiming;
 import ac.livetiming.recepcion.EmisorAcks;
@@ -192,7 +194,76 @@ class TickTest {
 		assertThat(envios).hasSize(1);
 	}
 
+	// ---------- T-117 ----------
+
+	@Test
+	void publicaLasVueltasDeLosAutosConHistorialYNombre() {
+		plantel("Ana", "Beto", "Ciro", "");
+		vueltas(0, 0, 0, 2, 3);
+		// Beto se queda sin vueltas; Ciro pierde el nombre y el cuarto nunca lo tuvo.
+		vueltas(1, 90_000, 0, 2, 3);
+		plantel("Ana", "Beto", "", "");
+		tick();
+
+		VueltasSala sala = publicador.vueltas(CODIGO).orElseThrow();
+		assertThat(sala).extracting(VueltasSala::codigo, VueltasSala::pista, VueltasSala::layout, VueltasSala::tipo)
+				.containsExactly(CODIGO, "monza", "gp", 2);
+		assertThat(sala.autos()).extracting(VueltasSala.Auto::i, VueltasSala.Auto::piloto, VueltasSala.Auto::mediana)
+				.containsExactly(tuple(0, "Ana", 90_000), tuple(2, "Ciro", 90_000));
+	}
+
+	@Test
+	void laCopiaDeLasVueltasNoCambiaConMasPaquetes() {
+		plantel("Ana");
+		vueltas(0, 0, 0);
+		vueltas(1, 90_000, 0);
+		tick();
+		VueltasSala.Auto antes = publicador.vueltas(CODIGO).orElseThrow().autos().get(0);
+
+		tick();
+		assertThat(publicador.vueltas(CODIGO).orElseThrow().autos().get(0).vueltas())
+				.as("sin cambios no se vuelve a copiar").isSameAs(antes.vueltas());
+
+		vueltas(2, 92_000, 0);
+		assertThat(antes.vueltas()).hasSize(1);
+		tick();
+
+		VueltasSala.Auto despues = publicador.vueltas(CODIGO).orElseThrow().autos().get(0);
+		assertThat(despues.vueltas())
+				.extracting(VueltasSala.Vuelta::numero, VueltasSala.Vuelta::tiempo, VueltasSala.Vuelta::boxes,
+						VueltasSala.Vuelta::cuenta)
+				.containsExactly(tuple(1, 90_000, false, true), tuple(2, 92_000, false, true));
+		assertThat(despues.version()).isGreaterThan(antes.version());
+	}
+
+	@Test
+	void sinSalaNoHayVueltas() {
+		plantel("Ana");
+		tick();
+		avanzar(600_000);
+		tick();
+
+		assertThat(publicador.vueltas(CODIGO)).isEmpty();
+	}
+
 	// ---------- ayudas ----------
+
+	private void plantel(String... pilotos) {
+		List<AutoSesion> autos = new ArrayList<>();
+		for (int i = 0; i < pilotos.length; i++) {
+			autos.add(new AutoSesion(i, pilotos[i], "tcr", ""));
+		}
+		aplicar(new PaqueteSesion(CLAVE, "aaaaaaaa", ++seq, null, null, "monza", "gp", 2, "", autos));
+	}
+
+	/** Un timing con esas vueltas y esa última para el auto 0 y los demás que se pidan. */
+	private void vueltas(int vueltas, int ultima, int... autos) {
+		List<AutoTiming> datos = new ArrayList<>();
+		for (int i : autos.length == 0 ? new int[] { 0 } : autos) {
+			datos.add(new AutoTiming(i, 1, 1, vueltas, 0.5, 0.0, 0.0, 100.0, 1000, ultima, 0, false, true));
+		}
+		aplicar(new PaqueteTiming(CLAVE, "aaaaaaaa", ++seq, null, null, seq, datos));
+	}
 
 	private void tick() {
 		procesador.procesar(new Tick());

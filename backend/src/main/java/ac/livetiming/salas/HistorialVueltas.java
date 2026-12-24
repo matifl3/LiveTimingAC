@@ -4,6 +4,10 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
+import ac.livetiming.publicacion.VueltasSala;
 
 /** Las vueltas de un auto (RB-13). Solo lo toca el hilo escritor (C5). */
 class HistorialVueltas {
@@ -31,6 +35,8 @@ class HistorialVueltas {
 	private int version;
 	/** El ritmo de la lista actual; null hasta que alguien lo pida después de un cambio. */
 	private Ritmo ritmo;
+	/** La copia de la lista que se publica; null igual que el ritmo. */
+	private List<VueltasSala.Vuelta> copia;
 
 	/**
 	 * Procesa un timing del auto. Un null es sin dato y un {@code ultima} 0, sin tiempo. Devuelve true si
@@ -123,6 +129,7 @@ class HistorialVueltas {
 	private void cambio() {
 		version++;
 		ritmo = null;
+		copia = null;
 	}
 
 	Ritmo ritmo() {
@@ -134,6 +141,19 @@ class HistorialVueltas {
 
 	int version() {
 		return version;
+	}
+
+	/** La lista inmutable para REST: se rehace solo si cambió. */
+	List<VueltasSala.Vuelta> copia() {
+		if (copia == null) {
+			List<Boolean> cuenta = ritmo().cuenta();
+			copia = IntStream.range(0, vueltas.size())
+					.mapToObj(n -> new VueltasSala.Vuelta(vueltas.get(n).numero(), vueltas.get(n).tiempo(),
+							vueltas.get(n).boxes(), cuenta.get(n)))
+					// Sin nulos posibles: así el record no la vuelve a copiar.
+					.collect(Collectors.toUnmodifiableList());
+		}
+		return copia;
 	}
 
 	List<Vuelta> vueltas() {

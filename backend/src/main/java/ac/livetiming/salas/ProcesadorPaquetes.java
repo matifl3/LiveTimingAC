@@ -46,6 +46,7 @@ public class ProcesadorPaquetes implements SmartLifecycle {
 				contadores.resumirSiCorresponde(registro.ahora());
 				registro.borrarVencidas();
 				publicador.publicar(registro.fotos());
+				publicador.publicarVueltas(registro.vueltas());
 				yield false;
 			}
 		}, recibido -> acks.enviar(recibido.paquete().sala(), recibido.paquete().emisor(), recibido.paquete().seq(),
