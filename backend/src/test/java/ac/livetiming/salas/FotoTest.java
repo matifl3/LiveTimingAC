@@ -208,6 +208,36 @@ class FotoTest {
 				.containsExactly(tuple("Ana", EstadoAuto.EN_PISTA, false), tuple("Beto", EstadoAuto.DESCONECTADO, true));
 	}
 
+	// ---------- T-116 ----------
+
+	@Test
+	void llevaRitmoYVersion() {
+		sesion("Ana", "Beto");
+		timing(1000, auto(0, 0, 0.5, 0, 0), auto(1, 0, 0.4, 0, 0));
+		AutoEstado sinVueltas = foto().autos().get(0);
+		assertThat(sinVueltas.ritmo()).isNull();
+
+		timing(2000, auto(0, 1, 0.1, 90_000, 90_000));
+		timing(3000, auto(0, 2, 0.1, 92_000, 90_000));
+
+		AutoEstado ana = foto().autos().get(0);
+		assertThat(ana.ritmo()).isEqualTo(91_000);
+		assertThat(ana.versionVueltas()).isGreaterThan(sinVueltas.versionVueltas());
+		assertThat(foto().autos().get(1).ritmo()).isNull();
+	}
+
+	@Test
+	void cuentaLosReinicios() {
+		sesion("Ana");
+		sesion("Ana");
+		assertThat(foto().reinicios()).isZero();
+
+		aplicar(new PaqueteSesion(CLAVE, "aaaaaaaa", ++seq, null, null, "spa", "gp", 2, "",
+				List.of(new AutoSesion(0, "Ana", "tcr", ""))));
+
+		assertThat(foto().reinicios()).isEqualTo(1);
+	}
+
 	// ---------- ayudas ----------
 
 	private EstadoSala.Estado estado() {

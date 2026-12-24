@@ -29,6 +29,8 @@ class HistorialVueltas {
 	private boolean enBoxes;
 	/** Sube con cada cambio de la lista, para saber cuándo hay que volver a leerla. */
 	private int version;
+	/** El ritmo de la lista actual; null hasta que alguien lo pida después de un cambio. */
+	private Ritmo ritmo;
 
 	/**
 	 * Procesa un timing del auto. Un null es sin dato y un {@code ultima} 0, sin tiempo. Devuelve true si
@@ -100,7 +102,7 @@ class HistorialVueltas {
 	/** Al pasar el tope se borra la más vieja. */
 	private void agregar(Vuelta vuelta) {
 		vueltas.add(vuelta);
-		version++;
+		cambio();
 		if (vueltas.size() > MAXIMO) {
 			vueltas.remove(0);
 		}
@@ -115,7 +117,19 @@ class HistorialVueltas {
 		ultimaNueva = null;
 		tsDeLaBaja = null;
 		enBoxes = false;
+		cambio();
+	}
+
+	private void cambio() {
 		version++;
+		ritmo = null;
+	}
+
+	Ritmo ritmo() {
+		if (ritmo == null) {
+			ritmo = Ritmo.calcular(vueltas);
+		}
+		return ritmo;
 	}
 
 	int version() {

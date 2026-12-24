@@ -14,7 +14,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RF-7. *Hecho cuando:* pasan `marcaBoxesEnLaVueltaQueSeRecorre`, `marcaEntradaYSalidaSiElPitCruzaLaLinea`, `boxesSinDatoNoMarca` y `laVersionSubeConCadaCambio`.
 - [x] **T-115** `Ritmo`: mediana, qué vueltas cuentan y promedio.
   *Cubre:* RF-1, RF-2, RF-3. *Hecho cuando:* pasan los tests de `RitmoTest` del plan.
-- [ ] **T-116** La foto lleva `ritmo` y `versionVueltas` por auto y `reinicios` por sala; el ritmo se recalcula solo si cambió el historial.
+- [x] **T-116** La foto lleva `ritmo` y `versionVueltas` por auto y `reinicios` por sala; el ritmo se recalcula solo si cambió el historial.
   *Cubre:* RF-1, RF-3, RF-10. *Hecho cuando:* pasan `llevaRitmoYVersion` y `cuentaLosReinicios`.
 - [ ] **T-117** `VueltasSala`: el hilo escritor arma la copia inmutable en cada `Tick` y el publicador la guarda.
   *Cubre:* RF-19, RF-27, C5. *Hecho cuando:* un test comprueba que entran los autos con historial y nombre (o el último que tuvo) y que la copia no cambia al aplicar más paquetes.

@@ -336,6 +336,18 @@ class HistorialVueltasTest {
 		assertThat(auto.historial().version()).as("borrar también es un cambio").isGreaterThan(conUna);
 	}
 
+	@Test
+	void elRitmoSeRecalculaSoloSiCambiaElHistorial() {
+		timing(1, 95_000);
+		timing(2, 94_000);
+		Ritmo ritmo = auto.historial().ritmo();
+		timing(2, 94_000);
+		assertThat(auto.historial().ritmo()).isSameAs(ritmo);
+
+		timing(3, 90_000);
+		assertThat(auto.historial().ritmo().promedio()).isEqualTo(92_000);
+	}
+
 	// ---------- ayudas ----------
 
 	private long timing(Integer vueltas, Integer ultima) {
