@@ -27,6 +27,14 @@ export const TEXTOS = {
     intervalo: 'Intervalo',
     estado: 'Estado',
   },
+  panel: {
+    cerrar: 'Cerrar',
+    mediana: 'Mediana',
+    boxes: 'Boxes',
+    marcaBoxes: 'B',
+    noCuenta: 'no cuenta',
+    sinVueltas: 'sin vueltas todavía',
+  },
   estadosAuto: { en_pista: 'En pista', boxes: 'Boxes', desconectado: 'Desconectado' },
   vueltasDoblado: (vueltas: number) => `+${vueltas} ${vueltas === 1 ? 'vuelta' : 'vueltas'}`,
 };

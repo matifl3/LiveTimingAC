@@ -72,6 +72,28 @@ td {
   background: #f5f5f5;
 }
 
+tbody tr {
+  cursor: pointer;
+}
+
+.abierta {
+  background: #eef3ff;
+}
+
+/* El nombre es un botón que se ve como texto. */
+.piloto button {
+  all: unset;
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.piloto button:focus-visible {
+  outline: 2px solid #1a4fd8;
+}
+
 /* Los nombres largos se cortan con «…». */
 .piloto,
 .auto {
