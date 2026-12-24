@@ -3,7 +3,7 @@
 Fuentes: `docs/constitucion.md` (principios C1 a C15) y `Spec Live timing para Assetto Corsa.md`.
 **Este es el plan maestro:** arquitectura, modelo de datos y decisiones compartidas. El detalle de cada rama (spec, plan y tareas) está en `docs/ramas/`, con el índice en `docs/task.md`.
 
-Este plan no tiene código: define módulos, datos, decisiones y tests. Cubre el **MVP**; lo marcado V2 en la spec queda fuera.
+Este plan no tiene código: define módulos, datos, decisiones y tests. Cubre el **MVP**; lo marcado V2 en la spec queda fuera. El despliegue (rama 11) se hace al final de V2.
 
 ## 0. Identificadores usados
 
@@ -254,7 +254,7 @@ Cada paso es una rama `feature/...` creada desde `developer` y se integra con PR
 | 8 | `feature/limites-y-diagnostico` | `LimitadorVentana`, espectadores, IP del navegador y contadores | RB-01, RB-18, RB-20, RNF-8 |
 | 9 | `feature/frontend-sala` | Servicio, pantalla, formatos y marcas | RF-3 a RF-9 |
 | 10 | `feature/app-python-mejoras` | AP-1 a AP-3, AP-5 y AP-6 | RF-2, AP-1 a AP-3, AP-5, AP-6 |
-| 11 | `feature/despliegue` | Caddy, `wss` y prueba de carga manual | RNF-1 a RNF-7 |
+| 11 | `feature/despliegue` (al final, después de V2) | Caddy, `wss` y prueba de carga manual | RNF-1 a RNF-7 |
 
 ## 8. Puntos cerrados antes de empezar
 

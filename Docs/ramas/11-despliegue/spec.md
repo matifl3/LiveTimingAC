@@ -1,7 +1,7 @@
 # Spec: Despliegue en el VPS
 
 **Rama:** `feature/despliegue`  
-**Depende de:** [08](../08-limites-y-diagnostico/), [09](../09-frontend-sala/), [10](../10-app-python-mejoras/)  
+**Depende de:** [08](../08-limites-y-diagnostico/), [09](../09-frontend-sala/), [10](../10-app-python-mejoras/) y las ramas de V2 (se hace al final; ver [Índice](../../task.md))  
 **Tareas:** T-105 a T-112  
 **Cubre:** RF: — · otros: RNF-1 a RNF-7, AP-4, C1 a C15  
 **Ver también:** [Spec general](../../../Spec%20Live%20timing%20para%20Assetto%20Corsa.md) · [Plan maestro](../../plan.md) · [Constitución](../../constitucion.md) · [Índice](../../task.md)
