@@ -42,6 +42,19 @@ export const TEXTOS = {
     sinVueltas: 'sin vueltas para graficar',
     punto: (piloto: string, vuelta: number, tiempo: string) => `${piloto}, vuelta ${vuelta}: ${tiempo}`,
   },
+  /** Lo que se escribe dentro de los archivos que se descargan. */
+  archivo: {
+    pista: 'Pista',
+    layout: 'Layout',
+    tipo: 'Tipo',
+    descarga: 'Descarga',
+    columnas: ['Piloto', 'Auto', 'Vuelta', 'Tiempo (ms)', 'Boxes', 'Cuenta'],
+    si: 'sí',
+    no: 'no',
+    prefijo: 'vueltas',
+    sinPista: 'sala',
+    sinTipo: 'sesion',
+  },
   estadosAuto: { en_pista: 'En pista', boxes: 'Boxes', desconectado: 'Desconectado' },
   vueltasDoblado: (vueltas: number) => `+${vueltas} ${vueltas === 1 ? 'vuelta' : 'vueltas'}`,
 };

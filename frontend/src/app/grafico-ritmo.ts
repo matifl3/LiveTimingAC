@@ -1,7 +1,7 @@
 import { Component, computed, input, signal } from '@angular/core';
 
 import { formatearTiempo } from './formatos';
-import { Punto, armarGrafico, puntoMasCercano } from './grafico';
+import { Punto, armarSeries, puntoMasCercano } from './grafico';
 import { TEXTOS } from './textos';
 import { Vuelta } from './vueltas-sala';
 
@@ -29,7 +29,7 @@ export class GraficoRitmo {
   /** La primera serie con línea continua y puntos redondos; la segunda, de trazos y cuadrados. */
   protected readonly puntas = ['round', 'square'];
 
-  protected readonly grafico = computed(() => armarGrafico(this.series().map((s) => s.vueltas)));
+  protected readonly grafico = computed(() => armarSeries(this.series().map((s) => s.vueltas)));
 
   protected readonly dibujo = computed(() =>
     (this.grafico()?.series ?? []).map((serie) => ({

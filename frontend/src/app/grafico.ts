@@ -23,7 +23,7 @@ export interface Grafico {
 }
 
 /** Solo las vueltas que cuentan, con la misma escala para todas las series; null si no hay ninguna. */
-export function armarGrafico(series: Vuelta[][]): Grafico | null {
+export function armarSeries(series: Vuelta[][]): Grafico | null {
   const validas = series.map((vueltas) => vueltas.filter((v) => v.cuenta && v.tiempo !== null));
   const todas = validas.flat();
   if (!todas.length) {

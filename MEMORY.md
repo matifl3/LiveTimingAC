@@ -17,7 +17,7 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 
 ## Pendientes
 
-- [ ] **Siguiente paso:** rama 12, vueltas y ritmo, en `feature/vueltas-y-ritmo`: seguir con `/sdd-implements 12-vueltas-y-ritmo T-128` (backend terminado, T-114 a T-119). Las ramas de V2 (12 a 19) están en `Docs/task.md`; el emisor de respaldo y el filtro por clase quedaron fuera (aprobado por el usuario el 2026-12-24). La rama 11, despliegue en el VPS, se hace al final de V2 (decidido por el usuario el 2026-12-24): hasta entonces el caso de dos PCs en redes distintas queda sin probar.
+- [ ] **Siguiente paso:** rama 12, vueltas y ritmo, en `feature/vueltas-y-ritmo`: seguir con `/sdd-implements 12-vueltas-y-ritmo T-129` (backend terminado, T-114 a T-119). Las ramas de V2 (12 a 19) están en `Docs/task.md`; el emisor de respaldo y el filtro por clase quedaron fuera (aprobado por el usuario el 2026-12-24). La rama 11, despliegue en el VPS, se hace al final de V2 (decidido por el usuario el 2026-12-24): hasta entonces el caso de dos PCs en redes distintas queda sin probar.
 - [ ] T-113, sin rama asignada: que `tests/listener.py` devuelva un código distinto de 0 si recibió paquetes inválidos (C12).
 - [ ] RB-18: que una conexión muerta libere su lugar en 40 s como máximo no tiene test (el broker usa la hora real, C11). Se midió a mano en la rama 08.
 - [ ] Frontend sin verificar en Firefox ni en Safari (decisión del usuario al cerrar la rama 09). Probarlo antes del despliegue si aparece un equipo.
@@ -147,3 +147,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Rama 12, T-125** (2026-12-24). Funciones puras `armarGrafico` y `puntoMasCercano` (`grafico.ts`). `ng test --watch=false`: 145 tests en verde.
 - **Rama 12, T-126** (2026-12-24). Componente `GraficoRitmo` en SVG, puesto en el panel: punto más cercano al tocar o pasar el mouse. `ng test --watch=false`: 151 tests en verde.
 - **Rama 12, T-127** (2026-12-24). Selector «Comparar con» en el panel; se quita si el comparado desaparece, cambia de piloto o pierde su historial. `ng test --watch=false`: 158 tests en verde.
+- **Rama 12, T-128** (2026-12-24). Funciones puras `armarCsv`, `armarJson`, `nombreArchivo` y `celda` (`exportar.ts`); en el CSV, boxes y cuenta van como sí/no. `armarGrafico` pasó a llamarse `armarSeries`, como dice el plan. `ng test --watch=false`: 177 tests en verde.
