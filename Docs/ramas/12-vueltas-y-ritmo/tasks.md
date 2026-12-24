@@ -12,7 +12,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
 
 - [x] **T-114** `Vuelta` guarda `boxes` y el historial lleva su `version`.
   *Cubre:* RF-7. *Hecho cuando:* pasan `marcaBoxesEnLaVueltaQueSeRecorre`, `marcaEntradaYSalidaSiElPitCruzaLaLinea`, `boxesSinDatoNoMarca` y `laVersionSubeConCadaCambio`.
-- [ ] **T-115** `Ritmo`: mediana, qué vueltas cuentan y promedio.
+- [x] **T-115** `Ritmo`: mediana, qué vueltas cuentan y promedio.
   *Cubre:* RF-1, RF-2, RF-3. *Hecho cuando:* pasan los tests de `RitmoTest` del plan.
 - [ ] **T-116** La foto lleva `ritmo` y `versionVueltas` por auto y `reinicios` por sala; el ritmo se recalcula solo si cambió el historial.
   *Cubre:* RF-1, RF-3, RF-10. *Hecho cuando:* pasan `llevaRitmoYVersion` y `cuentaLosReinicios`.
