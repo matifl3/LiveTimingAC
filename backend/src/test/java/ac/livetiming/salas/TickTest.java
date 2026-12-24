@@ -237,6 +237,19 @@ class TickTest {
 	}
 
 	@Test
+	void lasVueltasYaEstanCuandoSaleLaFoto() {
+		List<Boolean> estaban = new ArrayList<>();
+		PublicadorEstado[] otro = new PublicadorEstado[1];
+		otro[0] = new PublicadorEstado((codigo, mensaje) -> estaban.add(otro[0].vueltas(codigo).isPresent()), reloj,
+				contadores);
+		plantel("Ana");
+
+		new ProcesadorPaquetes(contadores, registro, otro[0], new EmisorAcks(contadores, reloj)).procesar(new Tick());
+
+		assertThat(estaban).containsExactly(true);
+	}
+
+	@Test
 	void sinSalaNoHayVueltas() {
 		plantel("Ana");
 		tick();
