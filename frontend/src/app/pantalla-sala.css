@@ -25,6 +25,18 @@ h1,
   color: #707070;
 }
 
+/* El panel va al lado desde 1000 px; por debajo tapa la pantalla y sale de acá. */
+.disposicion {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.sala {
+  flex: 1;
+  min-width: 0;
+}
+
 /* La tabla se adapta al lugar que tiene, que con un panel al costado es menos que la ventana. */
 .sala {
   container-type: inline-size;
@@ -170,7 +182,11 @@ tbody tr {
     font-size: 0.85rem;
   }
 
-  .piloto,
+  /* El del piloto importa más: con el panel al costado hay que poder reconocerlo. */
+  .piloto {
+    max-width: 16cqw;
+  }
+
   .auto {
     max-width: 8cqw;
   }

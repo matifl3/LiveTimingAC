@@ -1,6 +1,6 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 
-import { EstadoSala } from './estado-sala';
+import { AutoEstado, EstadoSala } from './estado-sala';
 import { formatearGap, formatearTiempo } from './formatos';
 import { MarcaVuelta } from './marcas-vuelta';
 import { PanelPiloto } from './panel-piloto';
@@ -35,18 +35,40 @@ export class PantallaSala {
     [...(this.abierta()?.autos ?? [])].sort((a, b) => a.posicion - b.posicion),
   );
 
-  /** El `i` del auto que se mira en el panel; null si está cerrado. */
-  protected readonly abierto = signal<number | null>(null);
-  protected readonly filaAbierta = computed(
-    () => this.filas().find((fila) => fila.i === this.abierto()) ?? null,
-  );
+  /** Lo que se mira en el panel y cómo estaba la sala al abrirlo; null si está cerrado. */
+  private readonly abierto = signal<{ i: number; piloto: string; reinicios: number } | null>(null);
+
+  /** La fila del panel; null si está cerrado o lo que se abrió ya no es lo mismo. */
+  protected readonly filaAbierta = computed(() => {
+    const abierto = this.abierto();
+    const sala = this.abierta();
+    if (!abierto || !sala || this.servicio.problema() === 'sala_llena') {
+      return null;
+    }
+    const fila = this.filas().find((fila) => fila.i === abierto.i);
+    return sala.reinicios === abierto.reinicios && fila?.piloto === abierto.piloto ? fila : null;
+  });
 
   constructor() {
+    // Lo que se cerró solo queda cerrado, aunque la sala vuelva a verse como antes.
+    effect(() => {
+      if (!this.filaAbierta()) {
+        this.abierto.set(null);
+      }
+    });
     effect(() => {
       if (this.codigoValido()) {
         this.servicio.abrir(this.codigo()!);
       }
     });
+  }
+
+  protected abrir(fila: AutoEstado): void {
+    this.abierto.set({ i: fila.i, piloto: fila.piloto, reinicios: this.abierta()!.reinicios });
+  }
+
+  protected cerrar(): void {
+    this.abierto.set(null);
   }
 
   protected estadoDeLaSala(sala: EstadoSala): string {

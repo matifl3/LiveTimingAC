@@ -45,6 +45,7 @@ describe('pantalla-sala: estilos', () => {
   });
 
   it('entre 600 y 999 px los nombres se cortan antes', () => {
-    expect(enIntermedio).toContain('.piloto, .auto { max-width: 8cqw; }');
+    expect(enIntermedio).toContain('.piloto { max-width: 16cqw; }');
+    expect(enIntermedio).toContain('.auto { max-width: 8cqw; }');
   });
 });

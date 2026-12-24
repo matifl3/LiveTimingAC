@@ -1,6 +1,7 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
+import { EstadoSala, RespuestaSala } from './estado-sala';
 import { auto, CODIGO, mostrar, sala } from './pantalla-falsa';
 import { TEXTOS } from './textos';
 import { VueltasAuto, VueltasSala } from './vueltas-sala';
@@ -132,6 +133,72 @@ describe('panel-piloto', () => {
     );
 
     expect(texto('app-panel-piloto .vuelta')).toEqual(['4 1:29.000']);
+  });
+
+  async function abiertoEnAna() {
+    const pantalla = await abrir();
+    pantalla.tocar('tbody tr:nth-child(1)');
+    pantalla.responder(respuesta(historial()));
+    const [cliente] = pantalla.stomp.clientes;
+    cliente.conectar();
+    const llega = (foto: RespuestaSala) => {
+      cliente.mandar(foto);
+      pantalla.actualizar();
+    };
+    const hayPanel = () => pantalla.dom.querySelector('app-panel-piloto') !== null;
+    return { ...pantalla, cliente, llega, hayPanel };
+  }
+
+  const cierres: [string, EstadoSala | RespuestaSala][] = [
+    ['la sala pasa a inactiva', { estado: 'inactiva' }],
+    ['la sala se reinicia', sala({ autos: dos, reinicios: 1 })],
+    ['cambia el piloto del auto', sala({ autos: [auto({ piloto: 'Carla' }), dos[1]] })],
+    ['la fila desaparece', sala({ autos: [dos[1]] })],
+  ];
+
+  it.each(cierres)('se cierra cuando %s', async (_, foto) => {
+    const { llega, hayPanel, dom } = await abiertoEnAna();
+
+    llega(foto);
+
+    expect(hayPanel()).toBe(false);
+    expect(dom.querySelector('tr.abierta')).toBeNull();
+  });
+
+  it('cerrado solo, no se vuelve a abrir cuando la sala vuelve a ser la de antes', async () => {
+    const { llega, hayPanel } = await abiertoEnAna();
+    llega(sala({ autos: [dos[1]] }));
+
+    llega(sala({ autos: dos }));
+
+    expect(hayPanel()).toBe(false);
+  });
+
+  it('se cierra con la sala llena', async () => {
+    const { cliente, hayPanel, actualizar } = await abiertoEnAna();
+
+    cliente.rechazar('sala_llena');
+    actualizar();
+
+    expect(hayPanel()).toBe(false);
+  });
+
+  it('sigue abierto, con lo que mostraba, si se corta la conexión', async () => {
+    const { cliente, texto, actualizar } = await abiertoEnAna();
+
+    cliente.cortar();
+    actualizar();
+
+    expect(texto('app-panel-piloto h2')).toEqual(['Ana']);
+    expect(texto('app-panel-piloto .vuelta').length).toBe(3);
+  });
+
+  it('sigue abierto si el piloto se desconecta', async () => {
+    const { llega, hayPanel } = await abiertoEnAna();
+
+    llega(sala({ autos: [auto({ estado: 'desconectado', posicion: 2 }), dos[1]] }));
+
+    expect(hayPanel()).toBe(true);
   });
 
   it('si el pedido falla y no hay nada que mostrar, avisa', async () => {

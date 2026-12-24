@@ -1,6 +1,29 @@
 :host {
   display: block;
+  box-sizing: border-box;
+  overflow: auto;
   overflow-wrap: anywhere;
+}
+
+/* Al costado de la tabla: acompaña al bajar y se desplaza solo si no entra. */
+@media (width >= 1000px) {
+  :host {
+    flex: 0 0 22rem;
+    position: sticky;
+    top: 0;
+    max-height: 100vh;
+  }
+}
+
+/* Con menos lugar, a pantalla completa. */
+@media (width < 1000px) {
+  :host {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    padding: 0.5rem;
+    background: #fff;
+  }
 }
 
 .encabezado {
