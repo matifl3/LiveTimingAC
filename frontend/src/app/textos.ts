@@ -35,6 +35,11 @@ export const TEXTOS = {
     noCuenta: 'no cuenta',
     sinVueltas: 'sin vueltas todavía',
   },
+  grafico: {
+    titulo: 'Gráfico de ritmo',
+    sinVueltas: 'sin vueltas para graficar',
+    punto: (piloto: string, vuelta: number, tiempo: string) => `${piloto}, vuelta ${vuelta}: ${tiempo}`,
+  },
   estadosAuto: { en_pista: 'En pista', boxes: 'Boxes', desconectado: 'Desconectado' },
   vueltasDoblado: (vueltas: number) => `+${vueltas} ${vueltas === 1 ? 'vuelta' : 'vueltas'}`,
 };

@@ -9,6 +9,7 @@
 @if (servicio.datos()) {
   <p class="mediana">{{ textos.panel.mediana }} {{ tiempo(mediana()) }}</p>
   @if (vueltas().length) {
+    <app-grafico-ritmo [series]="series()" />
     <ol>
       @for (vuelta of vueltas(); track vuelta.numero) {
         <li class="vuelta" [class.no-cuenta]="!vuelta.cuenta">

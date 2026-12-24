@@ -73,6 +73,15 @@ describe('panel-piloto', () => {
     ]);
   });
 
+  it('grafica las vueltas que cuentan', async () => {
+    const { dom, tocar, responder } = await abrir();
+    tocar('tbody tr:nth-child(1)');
+
+    responder(respuesta(historial()));
+
+    expect(dom.querySelectorAll('app-grafico-ritmo path.punto').length).toBe(1);
+  });
+
   it('el nombre es un botón, para abrir sin mouse', async () => {
     const { dom, tocar, rest } = await abrir();
 

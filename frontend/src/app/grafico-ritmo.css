@@ -1,0 +1,81 @@
+:host {
+  display: block;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.cuadro {
+  display: flex;
+  gap: 0.4rem;
+  height: 11rem;
+}
+
+.eje-tiempo {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+svg {
+  flex: 1;
+  min-width: 0;
+  border-left: 1px solid #999;
+  border-bottom: 1px solid #999;
+  touch-action: manipulation;
+}
+
+path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.linea {
+  stroke-width: 1.5px;
+}
+
+.punto {
+  stroke-width: 6px;
+}
+
+.trazos .linea {
+  stroke-dasharray: 5 4;
+}
+
+.serie-0 {
+  stroke: #1a4fd8;
+  color: #1a4fd8;
+}
+
+.serie-1 {
+  stroke: #a14a06;
+  color: #a14a06;
+}
+
+.eje-vuelta {
+  display: flex;
+  justify-content: space-between;
+  padding-left: 4rem;
+}
+
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  list-style: none;
+  margin: 0.25rem 0;
+  padding: 0;
+}
+
+/* La muestra de cada serie: línea continua y punto redondo, o trazos y punto cuadrado. */
+.leyenda li::before {
+  content: '●— ';
+}
+
+.leyenda li.serie-1::before {
+  content: '■╌ ';
+}
+
+.senalado {
+  min-height: 1.2rem;
+  margin: 0;
+}

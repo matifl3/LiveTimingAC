@@ -2,12 +2,14 @@ import { Component, computed, effect, inject, input, output, untracked } from '@
 
 import { AutoEstado } from './estado-sala';
 import { formatearTiempo } from './formatos';
+import { GraficoRitmo } from './grafico-ritmo';
 import { ServicioVueltas } from './servicio-vueltas';
 import { TEXTOS } from './textos';
 
 /** El detalle de un piloto: su mediana de referencia y sus vueltas, de la más nueva a la más vieja. */
 @Component({
   selector: 'app-panel-piloto',
+  imports: [GraficoRitmo],
   providers: [ServicioVueltas],
   templateUrl: './panel-piloto.html',
   styleUrl: './panel-piloto.css',
@@ -27,6 +29,9 @@ export class PanelPiloto {
     this.servicio.datos()?.autos.find((auto) => auto.i === this.fila().i),
   );
   protected readonly mediana = computed(() => this.historial()?.mediana ?? null);
+  protected readonly series = computed(() => [
+    { nombre: this.fila().piloto, vueltas: this.historial()?.vueltas ?? [] },
+  ]);
   protected readonly vueltas = computed(() => [...(this.historial()?.vueltas ?? [])].reverse());
 
   constructor() {

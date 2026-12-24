@@ -37,7 +37,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RF-5, RF-10. *Hecho cuando:* los tests cierran el panel con sala inactiva, sala llena, reinicio y cambio de piloto, y la disposición se ve bien en Chrome a 999 y 1000 px.
 - [x] **T-125** Funciones puras del gráfico: series, cortes y punto más cercano.
   *Cubre:* RF-12, RF-15, RF-17. *Hecho cuando:* pasa `grafico.spec.ts` con 0, 1 y 200 vueltas y con huecos.
-- [ ] **T-126** `grafico-ritmo`: dibujo, punto señalado y «sin vueltas para graficar».
+- [x] **T-126** `grafico-ritmo`: dibujo, punto señalado y «sin vueltas para graficar».
   *Cubre:* RF-12, RF-14 a RF-17. *Hecho cuando:* pasa `grafico-ritmo.spec.ts`.
 - [ ] **T-127** Comparar con un segundo piloto.
   *Cubre:* RF-13, RF-14, RF-18. *Hecho cuando:* los tests agregan la segunda serie y la quitan si la fila desaparece, cambia de piloto o queda sin historial.
