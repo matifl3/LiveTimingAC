@@ -34,6 +34,8 @@ export const TEXTOS = {
     marcaBoxes: 'B',
     noCuenta: 'no cuenta',
     sinVueltas: 'sin vueltas todavía',
+    comparar: 'Comparar con',
+    nadie: 'nadie',
   },
   grafico: {
     titulo: 'Gráfico de ritmo',

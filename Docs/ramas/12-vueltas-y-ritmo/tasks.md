@@ -39,7 +39,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RF-12, RF-15, RF-17. *Hecho cuando:* pasa `grafico.spec.ts` con 0, 1 y 200 vueltas y con huecos.
 - [x] **T-126** `grafico-ritmo`: dibujo, punto señalado y «sin vueltas para graficar».
   *Cubre:* RF-12, RF-14 a RF-17. *Hecho cuando:* pasa `grafico-ritmo.spec.ts`.
-- [ ] **T-127** Comparar con un segundo piloto.
+- [x] **T-127** Comparar con un segundo piloto.
   *Cubre:* RF-13, RF-14, RF-18. *Hecho cuando:* los tests agregan la segunda serie y la quitan si la fila desaparece, cambia de piloto o queda sin historial.
 - [ ] **T-128** `exportar`: CSV, JSON y nombre del archivo.
   *Cubre:* RF-21 a RF-25. *Hecho cuando:* pasa `exportar.spec.ts`, con fórmulas, separadores, acentos, tiempo sin dato y sala sin vueltas.

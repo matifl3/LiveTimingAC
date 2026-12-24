@@ -82,6 +82,93 @@ describe('panel-piloto', () => {
     expect(dom.querySelectorAll('app-grafico-ritmo path.punto').length).toBe(1);
   });
 
+  const tres = [...dos, auto({ i: 2, posicion: 3, piloto: 'Carla' })];
+  const beto = historial({ i: 1, piloto: 'Beto', version: 1 });
+
+  async function comparando() {
+    const pantalla = await abrir(tres);
+    pantalla.tocar('tbody tr:nth-child(1)');
+    pantalla.responder(respuesta(historial(), beto));
+    const elegir = (valor: string) => {
+      const select = pantalla.dom.querySelector('select')!;
+      select.value = valor;
+      select.dispatchEvent(new Event('change'));
+      pantalla.actualizar();
+    };
+    elegir('1');
+    const [cliente] = pantalla.stomp.clientes;
+    cliente.conectar();
+    const llega = (autos: typeof tres) => {
+      cliente.mandar(sala({ autos }));
+      pantalla.actualizar();
+    };
+    const series = () => pantalla.texto('app-grafico-ritmo .leyenda li');
+    return { ...pantalla, elegir, llega, series };
+  }
+
+  it('se puede comparar con cualquier otro piloto de la tabla', async () => {
+    const { texto, series, elegir, rest } = await comparando();
+
+    expect(texto('select option')).toEqual([TEXTOS.panel.nadie, 'Beto', 'Carla']);
+    expect(series()).toEqual(['Ana', 'Beto']);
+    // Ya tenía las vueltas de Beto: no hace falta pedirlas.
+    rest.expectNone(URL);
+
+    elegir('');
+    expect(series()).toEqual(['Ana']);
+  });
+
+  it('pide las vueltas cuando cambian las del comparado', async () => {
+    const { llega, responder } = await comparando();
+
+    llega([tres[0], { ...tres[1], versionVueltas: 2 }, tres[2]]);
+
+    responder(respuesta(historial(), { ...beto, version: 2 }));
+  });
+
+  it('quita la comparación si el comparado desaparece, y no vuelve sola', async () => {
+    const { llega, series } = await comparando();
+
+    llega([tres[0], tres[2]]);
+    expect(series()).toEqual(['Ana']);
+    llega(tres);
+
+    expect(series()).toEqual(['Ana']);
+  });
+
+  it('quita la comparación si cambia el piloto de ese auto', async () => {
+    const { llega, series } = await comparando();
+
+    llega([tres[0], { ...tres[1], piloto: 'Dani' }, tres[2]]);
+
+    expect(series()).toEqual(['Ana']);
+  });
+
+  it('quita la comparación si se borra su historial', async () => {
+    const { llega, series, responder } = await comparando();
+    llega([tres[0], { ...tres[1], versionVueltas: 2 }, tres[2]]);
+
+    responder(respuesta(historial()));
+
+    expect(series()).toEqual(['Ana']);
+  });
+
+  it('compara con un piloto sin vueltas sin quitarlo', async () => {
+    const { elegir, series } = await comparando();
+
+    elegir('2');
+
+    expect(series()).toEqual(['Ana', 'Carla']);
+  });
+
+  it('al pasar a mirar al comparado se quita la comparación', async () => {
+    const { tocar, series } = await comparando();
+
+    tocar('tbody tr:nth-child(2)');
+
+    expect(series()).toEqual(['Beto']);
+  });
+
   it('el nombre es un botón, para abrir sin mouse', async () => {
     const { dom, tocar, rest } = await abrir();
 

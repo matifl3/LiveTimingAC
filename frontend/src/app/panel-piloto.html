@@ -8,8 +8,19 @@
 
 @if (servicio.datos()) {
   <p class="mediana">{{ textos.panel.mediana }} {{ tiempo(mediana()) }}</p>
-  @if (vueltas().length) {
+  <label class="comparar">
+    {{ textos.panel.comparar }}
+    <select #selector (change)="comparar(selector.value)">
+      <option value="" [selected]="!comparada()">{{ textos.panel.nadie }}</option>
+      @for (otro of otros(); track otro.i) {
+        <option [value]="otro.i" [selected]="otro.i === comparada()?.i">{{ otro.piloto }}</option>
+      }
+    </select>
+  </label>
+  @if (vueltas().length || comparada()) {
     <app-grafico-ritmo [series]="series()" />
+  }
+  @if (vueltas().length) {
     <ol>
       @for (vuelta of vueltas(); track vuelta.numero) {
         <li class="vuelta" [class.no-cuenta]="!vuelta.cuenta">

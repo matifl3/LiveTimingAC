@@ -38,6 +38,18 @@ h2 {
   font-size: 1.1rem;
 }
 
+.comparar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+select {
+  min-width: 0;
+  max-width: 100%;
+}
+
 ol {
   list-style: none;
   margin: 0;
