@@ -5,6 +5,8 @@ import { formatearGap, formatearTiempo } from './formatos';
 import { MarcaVuelta } from './marcas-vuelta';
 import { Descarga } from './descarga';
 import { PanelPiloto } from './panel-piloto';
+import { leerLugar } from './seguimiento';
+import { ServicioSeguimiento } from './servicio-seguimiento';
 import { ServicioSala } from './servicio-sala';
 import { TEXTOS } from './textos';
 
@@ -14,14 +16,17 @@ const CODIGO = /^[0-9a-f]{16}$/;
 @Component({
   selector: 'app-pantalla-sala',
   imports: [Descarga, MarcaVuelta, PanelPiloto],
-  providers: [ServicioSala],
+  providers: [ServicioSala, ServicioSeguimiento],
   templateUrl: './pantalla-sala.html',
   styleUrl: './pantalla-sala.css',
 })
 export class PantallaSala {
   readonly codigo = input<string>();
+  /** El de `?piloto=N`, tal como viene en la dirección. */
+  readonly piloto = input<string | string[]>();
   protected readonly codigoValido = computed(() => CODIGO.test(this.codigo() ?? ''));
   protected readonly servicio = inject(ServicioSala);
+  protected readonly seguimiento = inject(ServicioSeguimiento);
   protected readonly textos = TEXTOS;
   protected readonly tiempo = formatearTiempo;
   protected readonly gap = formatearGap;
@@ -57,11 +62,17 @@ export class PantallaSala {
         this.abierto.set(null);
       }
     });
+    effect(() => this.seguimiento.lugar.set(leerLugar(this.piloto())));
     effect(() => {
       if (this.codigoValido()) {
         this.servicio.abrir(this.codigo()!);
       }
     });
+  }
+
+  protected esSeguido(fila: AutoEstado): boolean {
+    const seguido = this.seguimiento.seguido();
+    return seguido?.i === fila.i && seguido.piloto === fila.piloto;
   }
 
   protected abrir(fila: AutoEstado): void {

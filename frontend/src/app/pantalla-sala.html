@@ -46,13 +46,19 @@
                 <tr
                   (click)="abrir(fila)"
                   [class.abierta]="fila.i === filaAbierta()?.i"
+                  [class.seguido]="esSeguido(fila)"
                   [class.desconectado]="fila.estado === 'desconectado'"
                   [class.viejo]="fila.viejo && sala.estado === 'activa'"
                 >
                   <td class="posicion">{{ fila.posicion }}</td>
                   <td class="piloto">
                     <!-- Sin manejador propio: el clic sube a la fila, y así anda con el teclado. -->
-                    <button type="button">{{ fila.piloto }}</button>
+                    <button type="button">
+                      @if (esSeguido(fila)) {
+                        <span class="marca">{{ textos.seguimiento.marca }}</span>{{ ' ' }}
+                      }
+                      {{ fila.piloto }}
+                    </button>
                   </td>
                   <td class="auto">{{ fila.auto || textos.sinDato }}</td>
                   <td class="vueltas">{{ fila.vueltas ?? textos.sinDato }}</td>
@@ -78,7 +84,15 @@
         <app-descarga [codigo]="sala.codigo" />
       </div>
       @if (filaAbierta(); as fila) {
-        <app-panel-piloto [codigo]="sala.codigo" [fila]="fila" [filas]="filas()" (cerrar)="cerrar()" />
+        <app-panel-piloto
+          [codigo]="sala.codigo"
+          [fila]="fila"
+          [filas]="filas()"
+          [seguido]="esSeguido(fila)"
+          (seguir)="seguimiento.seguir(fila)"
+          (dejar)="seguimiento.dejar()"
+          (cerrar)="cerrar()"
+        />
       }
     </div>
   }

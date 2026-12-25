@@ -61,6 +61,11 @@ export const TEXTOS = {
     sinPista: 'sala',
     sinTipo: 'sesion',
   },
+  seguimiento: {
+    seguir: 'Seguir',
+    dejar: 'Dejar de seguir',
+    marca: '★',
+  },
   tendencia: {
     sinCambios: 'sin cambios',
     adelante: { acerca: 'se acerca', aleja: 'se aleja' },

@@ -21,7 +21,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
 
 ## Pantalla
 
-- [ ] **T-136** Botón «Seguir» o «Dejar de seguir» en el panel, entrada `piloto` y marca de la fila.
+- [x] **T-136** Botón «Seguir» o «Dejar de seguir» en el panel, entrada `piloto` y marca de la fila.
   *Cubre:* RF-1, RF-4, RF-6, RF-7. *Hecho cuando:* los tests muestran que seguir desde el panel pone `?piloto=N`, que abrir esa dirección marca la fila con `★` y que un valor inválido muestra la sala sin marca.
 - [ ] **T-137** `barra-seguimiento`: seguido, «Dejar de seguir», aviso y vecinos.
   *Cubre:* RF-2, RF-3, RF-8, RF-11, RF-16, RF-17. *Hecho cuando:* `barra-seguimiento.spec.ts` pasa con nombre, «esperando al lugar N», aviso que se cierra, carrera con uno y dos vecinos, y práctica sin vecinos.
