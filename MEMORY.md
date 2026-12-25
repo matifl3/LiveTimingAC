@@ -17,7 +17,8 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 
 ## Pendientes
 
-- [ ] Rama 13, seguir a un piloto (`feature/seguir-piloto`): T-132 a T-140 hechas (2026-12-25). Code review arreglado y PR a `developer` abierto; falta mergearlo. No se corrió `/sdd-validate 13-seguir-piloto`. La T-131 de la rama 12 sigue pendiente.
+- [ ] Rama 14, datos de carrera (`feature/datos-carrera`): spec aprobada; plan y tareas (T-141 a T-151) escritos el 2026-12-25, a aprobar. Supuesto sin probar en AC sobre la grilla (T-151).
+- [ ] Rama 13, seguir a un piloto (`feature/seguir-piloto`): T-132 a T-140 hechas (2026-12-25). Integrada a `developer` con el PR #34. No se corrió `/sdd-validate 13-seguir-piloto`. La T-131 de la rama 12 sigue pendiente.
 - [ ] **Siguiente paso:** rama 12, vueltas y ritmo, en `feature/vueltas-y-ritmo`: falta la T-131, la prueba del usuario en una sesión real de AC (T-114 a T-130 hechas). Después, `/sdd-validate 12-vueltas-y-ritmo` y el PR a `developer`. Las ramas de V2 (12 a 19) están en `Docs/task.md`; el emisor de respaldo y el filtro por clase quedaron fuera (aprobado por el usuario el 2026-12-24). La rama 11, despliegue en el VPS, se hace al final de V2 (decidido por el usuario el 2026-12-24): hasta entonces el caso de dos PCs en redes distintas queda sin probar.
 - [ ] T-113, sin rama asignada: que `tests/listener.py` devuelva un código distinto de 0 si recibió paquetes inválidos (C12).
 - [ ] RB-18: que una conexión muerta libere su lugar en 40 s como máximo no tiene test (el broker usa la hora real, C11). Se midió a mano en la rama 08.
