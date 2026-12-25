@@ -10,7 +10,7 @@ Cada tarea es de menos de 30 minutos, salvo las dos que se hacen dentro del jueg
 
 ## Prueba dentro de AC (va primero)
 
-- [ ] **T-152** Diagnóstico de fin de sesión en la app, solo con `diagnostico=1`.
+- [x] **T-152** Diagnóstico de fin de sesión en la app, solo con `diagnostico=1`.
   *Cubre:* las dudas abiertas de la spec, RNF-7. *Hecho cuando:* el log anota, con el `ts`, cada cambio de `RaceFinished`, `vueltas` y `conectado` de cualquier auto junto con su `pos` y `posVivo`; cada 10 s y en cada cambio de sesión, `status`, `session`, `sessionTimeLeft`, `numberOfLaps`, `flag`, `isTimedRace` y `hasExtraLap`; con `diagnostico=0` no escribe nada nuevo; y pasan los tests de la app.
 - [ ] **T-153** (la hace el usuario) Correr con el diagnóstico y pasar el `py_log.txt`.
   *Cubre:* las dudas abiertas de la spec. *Hecho cuando:* el log tiene los casos de la tabla de abajo.

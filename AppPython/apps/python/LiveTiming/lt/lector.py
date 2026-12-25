@@ -28,11 +28,18 @@ FUNCIONES = (
 
 # Atributos de acsys.CS que se usan con ac.getCarState
 CAMPOS_CS = ('LapCount', 'NormalizedSplinePosition', 'WorldPosition', 'SpeedKMH',
-             'LapTime', 'LastLap', 'BestLap')
+             'LapTime', 'LastLap', 'BestLap', 'RaceFinished')
 
 # Solo para el diagnostico: se llaman si existen, para comparar valores
 EXTRAS_DIAG_POR_AUTO = ('isCarInPitlane', 'isAIControlled')
 EXTRAS_DIAG_GENERALES = (('getFocusedCar', ()), ('getTrackLength', (0,)))
+
+# Solo para el diagnostico de fin de sesion. Bytes que se leen de cada memoria compartida:
+# SPageFileGraphic hasta flag y SPageFileStatic hasta hasExtraLap (wchar de 2 bytes, alineacion de 4).
+TAM_GRAFICOS = 272
+TAM_ESTATICOS = 604
+INTERVALO_DIAG_FIN = 10000  # ms entre lineas de la sesion si nada cambia
+BANDERA_A_CUADROS = 5
 
 
 def log(msg):
@@ -134,6 +141,12 @@ class Lector(object):
         self._shm_intentado = False
         self._shm_packet_visto = None
         self._shm_vivo = False
+
+        self._fin_memorias = None   # (graficos, estaticos), abiertas en el primer diagnostico_fin
+        self._fin_autos = {}        # i -> lo ultimo anotado
+        self._fin_sesion = None
+        self._fin_sesion_ts = None
+        self._fin_alguien = False   # si ya termino alguno: desde ahi se anotan las posiciones
 
     # -------------------------------------------------- llamadas protegidas
 
@@ -280,6 +293,12 @@ class Lector(object):
             except Exception:
                 pass
             self._shm = None
+        for m in self._fin_memorias or ():
+            try:
+                m.close()
+            except Exception:
+                pass
+        self._fin_memorias = None
 
     # -------------------------------------------------- diagnostico
 
@@ -338,6 +357,64 @@ class Lector(object):
                 if campo in self.cs:
                     log('DIAG   getCarState({0}, CS.{1}) = {2!r}'.format(i, campo, self._estado(i, campo)))
             log('DIAG   normalizado = {0!r}'.format(self.leer_auto(i)))
+
+    # Fin de sesion: como avisa AC que un auto termino y cuanto falta. Es para decidir la rama 15.
+    # Usa sus propias memorias mapeadas, para no tocar la del tipo de sesion.
+
+    def _abrir_memoria(self, nombre, tam):
+        try:
+            import mmap
+            return mmap.mmap(0, tam, nombre)
+        except Exception as e:
+            log('DIAG FIN memoria {0} no disponible: {1!r}'.format(nombre, e))
+            return None
+
+    def _entero_en(self, memoria, pos):
+        if memoria is None:
+            return None
+        return int.from_bytes(memoria[pos:pos + 4], 'little', signed=True)
+
+    def _flotante_en(self, memoria, pos):
+        if memoria is None:
+            return None
+        try:
+            import struct
+            return struct.unpack('<f', memoria[pos:pos + 4])[0]
+        except Exception as e:
+            self._error('struct', e)
+            return 'bits {0}'.format(self._entero_en(memoria, pos))
+
+    def diagnostico_fin(self, ts, autos):
+        """Anota los cambios que importan al terminar una sesion. Se llama en cada tick, solo con diagnostico=1."""
+        if self._fin_memorias is None:
+            self._fin_memorias = (self._abrir_memoria('acpmf_graphics', TAM_GRAFICOS),
+                                  self._abrir_memoria('acpmf_static', TAM_ESTATICOS))
+        graficos, estaticos = self._fin_memorias
+        sesion = (self._entero_en(graficos, 4), self._entero_en(graficos, 8), self._entero_en(graficos, 172),
+                  self._entero_en(graficos, 268), self._entero_en(estaticos, 596), self._entero_en(estaticos, 600))
+        if sesion != self._fin_sesion or ts - self._fin_sesion_ts >= INTERVALO_DIAG_FIN:
+            self._fin_sesion = sesion
+            self._fin_sesion_ts = ts
+            log('DIAG FIN sesion ts={0} status={1} session={2} numberOfLaps={3} flag={4} isTimedRace={5} '
+                'hasExtraLap={6} sessionTimeLeft={7!r}'.format(
+                    ts, sesion[0], sesion[1], sesion[2], sesion[3], sesion[4], sesion[5],
+                    self._flotante_en(graficos, 152)))
+
+        terminos = [self._estado(a['i'], 'RaceFinished') for a in autos]
+        if sesion[3] == BANDERA_A_CUADROS or any(terminos):
+            self._fin_alguien = True
+        for a, termino in zip(autos, terminos):
+            # La mejor en 0 muestra cuando el juego borra los tiempos al cambiar de sesion.
+            visto = (termino, a['vueltas'], a['conectado'], bool(a['mejor']))
+            if self._fin_alguien:
+                visto += (a['pos'], a['posVivo'], a['boxes'])
+            if visto == self._fin_autos.get(a['i']):
+                continue
+            self._fin_autos[a['i']] = visto
+            log('DIAG FIN auto {0} ts={1} RaceFinished={2!r} vueltas={3} pos={4} posVivo={5} conectado={6} '
+                'boxes={7} spline={8} ultima={9} mejor={10} piloto={11!r}'.format(
+                    a['i'], ts, termino, a['vueltas'], a['pos'], a['posVivo'], a['conectado'], a['boxes'],
+                    a['spline'], a['ultima'], a['mejor'], self._llamar('piloto', a['i'])))
 
     # -------------------------------------------------- interfaz (ventana)
 

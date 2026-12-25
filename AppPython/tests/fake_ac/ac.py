@@ -56,6 +56,7 @@ def configurar(n_autos=20, pista='ks_monza', layout='', servidor='Servidor de pr
             'inicio_vuelta': 0.0,
             'ultima': 0,
             'mejor': 0,
+            'termino': 0,
             'vel': 0.0,
             'pit_vuelta': rnd.randint(3, 8),
             'pit_hecho': False,
@@ -174,6 +175,8 @@ def getCarState(car, campo):
         return a['ultima']
     if campo == CS.BestLap:
         return a['mejor']
+    if campo == CS.RaceFinished:
+        return a['termino']
     raise ValueError('campo no simulado: {0!r}'.format(campo))
 
 
