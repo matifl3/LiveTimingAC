@@ -61,6 +61,12 @@ export const TEXTOS = {
     sinPista: 'sala',
     sinTipo: 'sesion',
   },
+  tendencia: {
+    sinCambios: 'sin cambios',
+    adelante: { acerca: 'se acerca', aleja: 'se aleja' },
+    atras: { acerca: 'se le acerca', aleja: 'se le aleja' },
+    porVuelta: (verbo: string, segundos: string) => `${verbo} ${segundos} s por vuelta`,
+  },
   estadosAuto: { en_pista: 'En pista', boxes: 'Boxes', desconectado: 'Desconectado' },
   vueltasDoblado: (vueltas: number) => `+${vueltas} ${vueltas === 1 ? 'vuelta' : 'vueltas'}`,
 };

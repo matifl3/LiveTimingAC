@@ -12,7 +12,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
 
 - [x] **T-132** `seguimiento.ts`: `leerLugar`, `actualizarSeguido` y `vecinos`.
   *Cubre:* RF-4, RF-5, RF-6, RF-8, RF-10, RF-16. *Hecho cuando:* `seguimiento.spec.ts` pasa con lugares válidos e inválidos, lugar vacío, cambio de nombre, seguido desconectado, líder y último.
-- [ ] **T-133** `tendencia.ts`: `medir` y `describir`.
+- [x] **T-133** `tendencia.ts`: `medir` y `describir`.
   *Cubre:* RF-11 a RF-15, RF-17. *Hecho cuando:* `tendencia.spec.ts` pasa con acerca y aleja de los dos lados, 99 y 100 ms, boxes, dato viejo, cambio de vecino, vueltas que bajan o saltan, y práctica.
 - [ ] **T-134** `eventos.ts`: `detectar`, `proximoVencimiento`, `sinBase` y `visibles`.
   *Cubre:* RF-18, RF-19, RF-21, RF-23. *Hecho cuando:* `eventos.spec.ts` pasa con los cinco textos, 2999 y 3000 ms, vuelta a la posición registrada, tercera posición, desconectado sin cambio de posición, tope de 50 por piloto y filtro.
