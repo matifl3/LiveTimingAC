@@ -14,7 +14,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RF-4 a RF-8. *Hecho cuando:* `DatosCarreraTest` pasa con entrada y salida, antes de la largada, salida desde boxes, parada abierta, desconexión en boxes, hueco de 3 s y vueltas desde la última.
 - [x] **T-142** `DatosCarrera`: velocidad máxima e incidente.
   *Cubre:* RF-10 a RF-14. *Hecho cuando:* los tests pasan con 29 y 30 km/h, 2999 y 3000 ms, boxes, desconexión, velocidad sin dato y hueco de 1,5 s.
-- [ ] **T-143** `Largada` y su función de paso.
+- [x] **T-143** `Largada` y su función de paso.
   *Cubre:* RF-3, RF-9. *Hecho cuando:* `LargadaTest` pasa con grilla vista, sala abierta a mitad de carrera, grilla incompleta y volver a largar.
 - [ ] **T-144** `Auto`, `Sala` y `Tick`: enganchar los datos, la referencia y los borrados.
   *Cubre:* RF-1, RF-20 a RF-22. *Hecho cuando:* `DatosCarreraEnSalaTest` pasa con la referencia de grilla y sin ella, reinicio, cambio de piloto, baja de vueltas, nueva largada y reemplazo de emisor.

@@ -156,3 +156,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Code review de la rama 13** (2026-12-25). Arreglados tres hallazgos del feed, cada uno con su test: dos «mejor vuelta de la sala» en la misma foto, sin anuncios tras volver a largar y la foto de la reconexión descartada. `ng test --watch=false`: 249 tests en verde.
 - **Rama 14, T-141** (2026-12-25). `DatosCarrera` cuenta las paradas, su duración y las vueltas desde la última. Todavía no lo usa nadie (T-144). `./mvnw -B clean test`: 371 tests en verde.
 - **Rama 14, T-142** (2026-12-25). `DatosCarrera` suma velocidad máxima y posible incidente.
+- **Rama 14, T-143** (2026-12-25). `Largada` y su función de paso. Todavía no la usa nadie (T-144).
