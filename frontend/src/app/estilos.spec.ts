@@ -32,6 +32,10 @@ describe('pantalla-sala: estilos', () => {
     expect(base).toContain('.atenuada .desconectado { background: #f5f5f5; }');
   });
 
+  it('el posible incidente lleva color además del símbolo y el texto', () => {
+    expect(base).toContain('.incidente { color: #a01818; font-weight: 700; }');
+  });
+
   it('un layout largo se parte', () => {
     expect(base).toContain('h1, .layout { overflow-wrap: anywhere; }');
   });
