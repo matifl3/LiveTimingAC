@@ -7,6 +7,11 @@ class DatosCarrera {
 
 	/** Sin datos del auto durante una parada por este tiempo, su duración ya no se sabe. */
 	private static final long HUECO_DE_PARADA_MS = 3000;
+	/** Casi detenido: por debajo de esta velocidad en km/h, durante este tiempo, es un posible incidente. */
+	private static final double CASI_DETENIDO = 30;
+	private static final long ESPERA_DE_INCIDENTE_MS = 3000;
+	/** Con un hueco mayor entre muestras no se sabe qué hizo el auto. */
+	private static final long HUECO_DE_INCIDENTE_MS = 1500;
 
 	private int paradas;
 	/** Si hay una parada abierta. */
@@ -22,6 +27,11 @@ class DatosCarrera {
 	private boolean conectado;
 	private Integer vueltas;
 	private Long ultimoTs;
+	/** En km/h; null sin dato. */
+	private Double velocidadMaxima;
+	/** {@code ts} desde el que está casi detenido; null si no lo está. */
+	private Long lentoDesde;
+	private boolean incidente;
 
 	/** Procesa un timing del auto. El tiempo es el {@code ts} de la app (C11). */
 	void aplicar(AutoTiming datos, long ts, boolean largada) {
@@ -35,6 +45,8 @@ class DatosCarrera {
 				enParada = false;
 				duracionParada = null;
 			}
+			lentoDesde = null;
+			incidente = false;
 		} else {
 			if (enParada && ts - ultimoTs >= HUECO_DE_PARADA_MS) {
 				inicioParada = null;
@@ -54,12 +66,40 @@ class DatosCarrera {
 				enParada = false;
 				vueltasAlSalir = datos.vueltas();
 			}
+			Double vel = datos.vel();
+			if (vel != null && (velocidadMaxima == null || vel > velocidadMaxima)) {
+				velocidadMaxima = vel;
+			}
+			buscarIncidente(vel, boxes, ts, largada);
 		}
 		if (boxes != null) {
 			enBoxes = boxes;
 		}
 		conectado = sigueConectado;
 		ultimoTs = ts;
+	}
+
+	private void buscarIncidente(Double vel, Boolean boxes, long ts, boolean largada) {
+		if (!largada || Boolean.TRUE.equals(boxes) || vel != null && vel >= CASI_DETENIDO) {
+			lentoDesde = null;
+			incidente = false;
+		} else if (vel == null || boxes == null) {
+			// Sin dato no se crea la marca ni se cuenta el tiempo; la que había se conserva.
+			lentoDesde = null;
+		} else {
+			if (lentoDesde == null || ts - ultimoTs > HUECO_DE_INCIDENTE_MS) {
+				lentoDesde = ts;
+			}
+			incidente |= ts - lentoDesde >= ESPERA_DE_INCIDENTE_MS;
+		}
+	}
+
+	Double velocidadMaxima() {
+		return velocidadMaxima;
+	}
+
+	boolean incidente() {
+		return incidente;
 	}
 
 	int paradas() {

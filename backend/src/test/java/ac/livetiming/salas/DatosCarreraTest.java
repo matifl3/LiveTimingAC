@@ -113,6 +113,105 @@ class DatosCarreraTest {
 		assertThat(datos.vueltasDesdeParada()).isNull();
 	}
 
+	// ---------- T-142: velocidad máxima e incidente (RF-10 a RF-14) ----------
+
+	@Test
+	void guardaLaVelocidadMaximaEnCualquierSesion() {
+		assertThat(datos.velocidadMaxima()).isNull();
+
+		correr(212.4, false, false);
+		correr(180.0, false, false);
+		correr(null, false, false);
+
+		assertThat(datos.velocidadMaxima()).isEqualTo(212.4);
+	}
+
+	@Test
+	void tresSegundosCasiDetenidoEsUnPosibleIncidente() {
+		correr(29.0, false, true);
+		ts += 1000;
+		correr(29.0, false, true);
+		ts += 1000;
+		correr(29.0, false, true); // 3000 ms desde el primero, pero con huecos de 1,5 s
+		assertThat(datos.incidente()).isTrue();
+	}
+
+	@Test
+	void noMarcaAntesDeLosTresSegundos() {
+		correr(29.0, false, true);
+		ts += 999;
+		correr(29.0, false, true);
+		ts += 999;
+		correr(29.0, false, true); // 2998 ms
+		assertThat(datos.incidente()).isFalse();
+		ts -= 499;
+		correr(29.0, false, true); // 2999 ms
+		assertThat(datos.incidente()).isFalse();
+		ts -= 499;
+		correr(29.0, false, true); // 3000 ms
+		assertThat(datos.incidente()).isTrue();
+	}
+
+	@Test
+	void seQuitaAlSuperarLos30KmH() {
+		detenido();
+
+		correr(30.0, false, true);
+
+		assertThat(datos.incidente()).isFalse();
+	}
+
+	@Test
+	void seQuitaAlEntrarABoxesOAlDesconectarse() {
+		detenido();
+		correr(0.0, true, true);
+		assertThat(datos.incidente()).isFalse();
+
+		detenido();
+		aplicar(1, false, false, true);
+		assertThat(datos.incidente()).isFalse();
+	}
+
+	@Test
+	void sinLargadaNoHayIncidente() {
+		for (int n = 0; n < 10; n++) {
+			correr(0.0, false, false);
+		}
+
+		assertThat(datos.incidente()).isFalse();
+	}
+
+	@Test
+	void sinVelocidadOConUnHuecoLaCuentaEmpiezaDeNuevo() {
+		for (int n = 0; n < 4; n++) {
+			correr(0.0, false, true);
+		}
+		correr(null, false, true);
+		for (int n = 0; n < 4; n++) {
+			correr(0.0, false, true);
+		}
+		assertThat(datos.incidente()).isFalse();
+
+		ts += 1001; // con los 500 del siguiente, 1501
+		for (int n = 0; n < 4; n++) {
+			correr(0.0, false, true);
+		}
+		assertThat(datos.incidente()).isFalse();
+	}
+
+	/** Siete muestras lentas: 3000 ms. */
+	private void detenido() {
+		for (int n = 0; n < 7; n++) {
+			correr(0.0, false, true);
+		}
+		assertThat(datos.incidente()).isTrue();
+	}
+
+	private void correr(Double vel, boolean boxes, boolean largada) {
+		ts += 500;
+		datos.aplicar(new AutoTiming(0, 1, 1, 1, 0.5, 0.0, 0.0, vel, 1000, 0, 0, boxes, true), ts, largada);
+	}
+
 	private void pista(Integer vueltas) {
 		aplicar(vueltas, false, true, true);
 	}
