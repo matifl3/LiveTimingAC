@@ -36,6 +36,9 @@ public class Sala {
 	/** Un auto sin actualizar hace más que esto es dato viejo (RB-15). */
 	private static final Duration DATO_VIEJO = Duration.ofMillis(1500);
 
+	/** Sin datos del auto durante una parada por este tiempo, su duración ya no se sabe (RF-8). */
+	static final Duration HUECO_DE_PARADA = Duration.ofSeconds(3);
+
 	private final String clave;
 	private final String codigo;
 
@@ -141,7 +144,8 @@ public class Sala {
 			autos().forEach(Auto::reiniciarCarrera);
 		}
 		largada = siguiente;
-		if (largada == Largada.DESCONOCIDA) {
+		// Si falta la posición de alguno, las de los demás están corridas y la referencia quedaría mal para siempre.
+		if (largada == Largada.DESCONOCIDA || !Largada.todosConPosicion(autos())) {
 			return;
 		}
 		// En la grilla queda el último orden antes de que alguien se mueva.
@@ -206,11 +210,14 @@ public class Sala {
 		Integer cambioPosicion = !carrera || propios.referencia() == null || fila.estado() == EstadoAuto.DESCONECTADO
 				? null : propios.referencia() - fila.posicion();
 		Double velocidad = propios.velocidadMaxima();
+		// Sin datos desde hace rato, el tiempo de una parada abierta ya no es su duración (RF-8).
+		boolean paradaCortada = propios.enParada() && (auto.actualizadoEn() == null
+				|| Duration.between(auto.actualizadoEn(), ahora).compareTo(HUECO_DE_PARADA) >= 0);
 		return new AutoEstado(auto.i(), fila.posicion(), fila.piloto(), auto.auto(),
 				datos == null ? null : datos.vueltas(), ultima, mejor, gap.gapLider(), gap.intervalo(), gap.vueltasDoblado(),
 				fila.estado(), viejo, mejor != null && mejor.equals(mejorGlobal), ultima != null && ultima.equals(mejor),
 				auto.historial().ritmo().promedio(), auto.historial().version(), cambioPosicion,
-				carrera ? propios.paradas() : null, carrera ? propios.duracionParada() : null,
+				carrera ? propios.paradas() : null, carrera && !paradaCortada ? propios.duracionParada() : null,
 				carrera ? propios.vueltasDesdeParada() : null,
 				velocidad == null ? null : (int) Math.round(velocidad), carrera && propios.incidente(),
 				datos == null ? null : datos.spline());

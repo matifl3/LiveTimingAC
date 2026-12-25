@@ -34,6 +34,12 @@ enum Largada {
 		return !datos.isEmpty() && datos.size() == presentes && datos.stream().allMatch(Largada::enGrilla);
 	}
 
+	/** Si todos los conectados con piloto ya informaron su posición. */
+	static boolean todosConPosicion(Collection<Auto> autos) {
+		return autos.stream().filter(Largada::presente).map(Auto::ultimoTiming)
+				.allMatch(t -> t != null && t.posVivo() != null && t.posVivo() > 0);
+	}
+
 	private static List<AutoTiming> datos(Collection<Auto> autos) {
 		return autos.stream().filter(Largada::presente).map(Auto::ultimoTiming).filter(t -> t != null).toList();
 	}

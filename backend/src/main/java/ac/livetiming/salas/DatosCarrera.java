@@ -5,8 +5,6 @@ import ac.livetiming.recepcion.AutoTiming;
 /** Datos de carrera de un auto (rama 14). Solo lo toca el hilo escritor (C5). */
 class DatosCarrera {
 
-	/** Sin datos del auto durante una parada por este tiempo, su duración ya no se sabe. */
-	private static final long HUECO_DE_PARADA_MS = 3000;
 	/** Casi detenido: por debajo de esta velocidad en km/h, durante este tiempo, es un posible incidente. */
 	private static final double CASI_DETENIDO = 30;
 	private static final long ESPERA_DE_INCIDENTE_MS = 3000;
@@ -39,7 +37,8 @@ class DatosCarrera {
 	void aplicar(AutoTiming datos, long ts, boolean largada) {
 		boolean sigueConectado = !Boolean.FALSE.equals(datos.conectado());
 		Boolean boxes = datos.boxes();
-		if (datos.vueltas() != null) {
+		// Una baja puede ser un dato suelto. Si el historial la confirma, este objeto se reemplaza por uno nuevo.
+		if (datos.vueltas() != null && (vueltas == null || datos.vueltas() > vueltas)) {
 			vueltas = datos.vueltas();
 		}
 		if (!sigueConectado) {
@@ -50,7 +49,7 @@ class DatosCarrera {
 			lentoDesde = null;
 			incidente = false;
 		} else {
-			if (enParada && ultimoTs != null && ts - ultimoTs >= HUECO_DE_PARADA_MS) {
+			if (enParada && ultimoTs != null && ts - ultimoTs >= Sala.HUECO_DE_PARADA.toMillis()) {
 				inicioParada = null;
 				duracionParada = null;
 			}
@@ -66,7 +65,7 @@ class DatosCarrera {
 			}
 			if (enParada && Boolean.FALSE.equals(boxes)) {
 				enParada = false;
-				vueltasAlSalir = datos.vueltas();
+				vueltasAlSalir = datos.vueltas() == null ? null : vueltas;
 			}
 			Double vel = datos.vel();
 			if (vel != null && (velocidadMaxima == null || vel > velocidadMaxima)) {
@@ -111,6 +110,10 @@ class DatosCarrera {
 		inicioParada = null;
 		lentoDesde = null;
 		ultimoTs = null;
+	}
+
+	boolean enParada() {
+		return enParada;
 	}
 
 	Integer referencia() {

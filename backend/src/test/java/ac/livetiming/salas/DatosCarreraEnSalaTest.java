@@ -197,6 +197,55 @@ class DatosCarreraEnSalaTest {
 				.containsExactly(tuple("Beto", 1), tuple("Ana", null));
 	}
 
+	// ---------- code review de la rama 14 ----------
+
+	@Test
+	void laReferenciaEsperaElTimingDeTodos() {
+		largar();
+		sesion("monza", 2, "Ana", "Carla");
+		tick();
+
+		assertThat(referencias()).containsExactly(1, null);
+
+		timing(corre(0, 2, 0, 90), corre(1, 1, 0, 90));
+		tick();
+
+		assertThat(referencias()).containsExactly(1, 1);
+	}
+
+	@Test
+	void sinPosVivoDeTodosNoSeFijaNingunaReferencia() {
+		sesion("monza", 2, "Ana", "Beto");
+		timing(corre(0, 1, 3, 90));
+		tick();
+
+		assertThat(referencias()).containsExactly(null, null);
+	}
+
+	@Test
+	void unaParadaAbiertaSinDatosHaceTresSegundosVaSinTiempo() {
+		largar();
+		timing(boxes(0, 1, 1), corre(1, 2, 1, 90));
+		timing(boxes(0, 1, 1), corre(1, 2, 1, 90));
+
+		reloj.avanzar(Duration.ofMillis(2999));
+		assertThat(foto().autos().get(0).boxesMs()).isEqualTo(500);
+
+		reloj.avanzar(Duration.ofMillis(1));
+		assertThat(foto().autos().get(0).boxesMs()).isNull();
+		assertThat(foto().autos().get(0).paradas()).isEqualTo(1);
+	}
+
+	@Test
+	void unaParadaTerminadaConservaSuTiempoSinDatos() {
+		largar();
+		timing(boxes(0, 1, 1), corre(1, 2, 1, 90));
+		timing(corre(0, 1, 1, 90), corre(1, 2, 1, 90));
+		reloj.avanzar(Duration.ofSeconds(10));
+
+		assertThat(foto().autos().get(0).boxesMs()).isEqualTo(500);
+	}
+
 	// ---------- ayudas ----------
 
 	private EstadoSala foto() {

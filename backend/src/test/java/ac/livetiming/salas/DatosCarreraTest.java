@@ -34,6 +34,27 @@ class DatosCarreraTest {
 	}
 
 	@Test
+	void unaBajaDeVueltasSinConfirmarNoDaNegativos() {
+		pista(5);
+		boxes(5);
+		pista(5);
+		pista(8);
+		pista(0);
+
+		assertThat(datos.vueltasDesdeParada()).isEqualTo(3);
+	}
+
+	@Test
+	void unDatoSueltoAlSalirDeBoxesNoInflaLasVueltas() {
+		pista(5);
+		boxes(5);
+		pista(0);
+		pista(6);
+
+		assertThat(datos.vueltasDesdeParada()).isEqualTo(1);
+	}
+
+	@Test
 	void sinParadasNoHayTiempoNiVueltas() {
 		pista(1);
 		pista(2);

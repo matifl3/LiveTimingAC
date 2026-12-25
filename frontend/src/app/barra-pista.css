@@ -36,6 +36,10 @@ button {
   transition: left 0.5s linear;
 }
 
+button.salto {
+  transition: none;
+}
+
 /* El seguido se reconoce sin color: más grande, borde grueso y por encima. */
 button.seguido {
   z-index: 1;

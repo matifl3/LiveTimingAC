@@ -1,4 +1,4 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, input, linkedSignal, output } from '@angular/core';
 
 import { AutoEstado } from './estado-sala';
 
@@ -14,8 +14,19 @@ export class BarraPista {
   readonly seguido = input<number | null>(null);
   readonly abrir = output<AutoEstado>();
 
-  /** Sin boxes ni desconectados. */
-  protected readonly enPista = computed(() =>
-    this.filas().filter((fila) => fila.estado === 'en_pista' && fila.spline !== null),
-  );
+  /**
+   * Sin boxes ni desconectados. Van por lugar y no por posición, para que un sobrepaso no mueva el
+   * botón enfocado. `salto` marca el cruce de la meta, que no se anima: retrocedería por toda la línea.
+   */
+  protected readonly enPista = linkedSignal<AutoEstado[], (AutoEstado & { salto: boolean })[]>({
+    source: this.filas,
+    computation: (filas, anterior) =>
+      filas
+        .filter((fila) => fila.estado === 'en_pista' && fila.spline !== null)
+        .sort((a, b) => a.i - b.i)
+        .map((fila) => {
+          const antes = anterior?.value.find((otra) => otra.i === fila.i);
+          return { ...fila, salto: !!antes && Math.abs(fila.spline! - antes.spline!) > 0.5 };
+        }),
+  });
 }
