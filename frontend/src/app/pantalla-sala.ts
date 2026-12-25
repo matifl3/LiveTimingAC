@@ -1,10 +1,14 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 
+import { BarraSeguimiento } from './barra-seguimiento';
 import { AutoEstado, EstadoSala } from './estado-sala';
 import { formatearGap, formatearTiempo } from './formatos';
 import { MarcaVuelta } from './marcas-vuelta';
 import { Descarga } from './descarga';
+import { FeedEventos } from './feed-eventos';
 import { PanelPiloto } from './panel-piloto';
+import { leerLugar } from './seguimiento';
+import { ServicioSeguimiento } from './servicio-seguimiento';
 import { ServicioSala } from './servicio-sala';
 import { TEXTOS } from './textos';
 
@@ -13,15 +17,18 @@ const CODIGO = /^[0-9a-f]{16}$/;
 /** La única pantalla: la sala de `/s/{código}`. Cualquier otra URL llega sin un código válido. */
 @Component({
   selector: 'app-pantalla-sala',
-  imports: [Descarga, MarcaVuelta, PanelPiloto],
-  providers: [ServicioSala],
+  imports: [BarraSeguimiento, Descarga, FeedEventos, MarcaVuelta, PanelPiloto],
+  providers: [ServicioSala, ServicioSeguimiento],
   templateUrl: './pantalla-sala.html',
   styleUrl: './pantalla-sala.css',
 })
 export class PantallaSala {
   readonly codigo = input<string>();
+  /** El de `?piloto=N`, tal como viene en la dirección. */
+  readonly piloto = input<string | string[]>();
   protected readonly codigoValido = computed(() => CODIGO.test(this.codigo() ?? ''));
   protected readonly servicio = inject(ServicioSala);
+  protected readonly seguimiento = inject(ServicioSeguimiento);
   protected readonly textos = TEXTOS;
   protected readonly tiempo = formatearTiempo;
   protected readonly gap = formatearGap;
@@ -50,13 +57,22 @@ export class PantallaSala {
     return sala.reinicios === abierto.reinicios && fila?.piloto === abierto.piloto ? fila : null;
   });
 
+  /** El feed ocupa el lugar del panel: hay uno solo abierto (RF-22). */
+  protected readonly eventos = signal(false);
+
   constructor() {
+    effect(() => {
+      if (!this.abierta() || this.servicio.problema() === 'sala_llena') {
+        this.eventos.set(false);
+      }
+    });
     // Lo que se cerró solo queda cerrado, aunque la sala vuelva a verse como antes.
     effect(() => {
       if (!this.filaAbierta()) {
         this.abierto.set(null);
       }
     });
+    effect(() => this.seguimiento.lugar.set(leerLugar(this.piloto())));
     effect(() => {
       if (this.codigoValido()) {
         this.servicio.abrir(this.codigo()!);
@@ -64,7 +80,18 @@ export class PantallaSala {
     });
   }
 
+  protected esSeguido(fila: AutoEstado): boolean {
+    const seguido = this.seguimiento.seguido();
+    return seguido?.i === fila.i && seguido.piloto === fila.piloto;
+  }
+
+  protected verEventos(): void {
+    this.cerrar();
+    this.eventos.set(true);
+  }
+
   protected abrir(fila: AutoEstado): void {
+    this.eventos.set(false);
     this.abierto.set({ i: fila.i, piloto: fila.piloto, reinicios: this.abierta()!.reinicios });
   }
 

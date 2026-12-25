@@ -92,6 +92,11 @@ tbody tr {
   background: #eef3ff;
 }
 
+/* El seguido se reconoce sin color: estrella y borde. */
+.seguido {
+  box-shadow: inset 3px 0 0 currentcolor;
+}
+
 /* El nombre es un botón que se ve como texto. */
 .piloto button {
   all: unset;

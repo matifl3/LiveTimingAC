@@ -68,6 +68,10 @@ Notas de la tabla:
 | `panel-piloto` (V2) | Panel de un piloto: mediana, lista de vueltas y comparación. | Rama 12: RF-4 a RF-10, RF-13, RF-18 |
 | `grafico-ritmo` y `grafico` (V2) | Gráfico en SVG y sus funciones puras. | Rama 12: RF-12 a RF-17 |
 | `descarga` y `exportar` (V2) | Botones de descarga y funciones puras que arman CSV y JSON. | Rama 12: RF-19 a RF-26 |
+| `seguimiento` y `servicio-seguimiento` (V2) | A quién se sigue, sus vecinos y el estado del seguimiento: dirección, cortes y reinicios. | Rama 13: RF-1 a RF-10, RF-24, RF-25 |
+| `tendencia` (V2) | Funciones puras de la medición por vuelta. | Rama 13: RF-11 a RF-17 |
+| `barra-seguimiento` (V2) | Arriba de la tabla: seguido, vecinos y aviso. | Rama 13: RF-2, RF-3, RF-8, RF-11 |
+| `eventos` y `feed-eventos` (V2) | Funciones puras que detectan los eventos y la lista que los muestra. | Rama 13: RF-18 a RF-23, RF-26 |
 | `formatos` | Funciones puras: tiempo `m:ss.mmm`, gap con un decimal, `—` para `null`, `+N vueltas`. | RF-9 |
 | `marcas-vuelta` | Violeta (`mejorGlobal`) y verde (`mejorPersonal`) con un marcador además del color. | RF-7 |
 | `textos` | Todos los textos de la interfaz en un solo archivo, en español. | RF-9, C13 |

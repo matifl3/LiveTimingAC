@@ -33,6 +33,13 @@
   gap: 1rem;
 }
 
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 0.5rem;
+}
+
 h2 {
   margin: 0;
   font-size: 1.1rem;

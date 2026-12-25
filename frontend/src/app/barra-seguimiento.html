@@ -1,0 +1,27 @@
+@if (seguimiento.aviso(); as perdido) {
+  <p class="aviso" role="status">
+    <span>{{ textos.seguimiento.perdido(perdido) }}</span>
+    <button type="button" (click)="seguimiento.cerrarAviso()">{{ textos.panel.cerrar }}</button>
+  </p>
+}
+@if (seguimiento.lugar() !== null) {
+  <p class="seguido">
+    <span>{{
+      nombre()
+        ? textos.seguimiento.siguiendo(nombre()!)
+        : textos.seguimiento.esperando(seguimiento.lugar()!)
+    }}</span>
+    <button type="button" (click)="seguimiento.dejar()">{{ textos.seguimiento.dejar }}</button>
+  </p>
+  @if (renglones().length) {
+    <ul>
+      @for (renglon of renglones(); track renglon.lado) {
+        <li>
+          <span>{{ textos.seguimiento[renglon.lado] }}</span>{{ ' ' }}
+          <span class="nombre">{{ renglon.piloto }}</span>{{ ' ' }}
+          <span>{{ renglon.intervalo }} {{ textos.seguimiento.separador }} {{ renglon.tendencia }}</span>
+        </li>
+      }
+    </ul>
+  }
+}

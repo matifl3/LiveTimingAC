@@ -45,12 +45,12 @@ export function sala(cambios: Partial<EstadoSala> = {}): EstadoSala {
 }
 
 /** Abre la sala con las rutas reales, contesta el primer pedido REST y devuelve lo dibujado. */
-export async function mostrar(foto: RespuestaSala) {
+export async function mostrar(foto: RespuestaSala, consulta = '') {
   const stomp = stompFalso();
   TestBed.configureTestingModule({
     providers: [...appConfig.providers, provideHttpClientTesting(), stomp.proveedor],
   });
-  const harness = await RouterTestingHarness.create(`/s/${CODIGO}`);
+  const harness = await RouterTestingHarness.create(`/s/${CODIGO}${consulta}`);
   harness.detectChanges();
   const rest = TestBed.inject(HttpTestingController);
   rest.expectOne(`/api/salas/${CODIGO}/estado`).flush(foto);

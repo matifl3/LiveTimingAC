@@ -1,0 +1,33 @@
+:host {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+
+p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+  overflow-wrap: anywhere;
+}
+
+ul {
+  list-style: none;
+  margin: 0 0 0.5rem;
+  padding: 0;
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.4rem;
+}
+
+/* Los nombres largos se cortan con «…». */
+.nombre {
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
