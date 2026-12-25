@@ -81,7 +81,6 @@ El MVP cubre la tabla en vivo de una sala; el mapa, el detalle por piloto y las 
 - Emisor de respaldo y filtro por clase.
 - Seguir a un piloto con `?piloto=7`: resalta su fila y muestra si se acerca o se aleja del de adelante y del de atrás.
 - Feed de eventos: nueva mejor vuelta, entradas a boxes, cambios de posición y desconexiones.
-- Aviso sonoro, solo para los eventos del piloto que se sigue.
 - Exportar CSV o JSON antes de que cierre la sala.
 - Modo pantalla completa o compacto, tema oscuro, QR y ES/EN.
 - Entrada por la ruta principal sin link: sala recordada, coincidencia por IP, botón “Copiar link”, pantalla de inicio con la sección “Soy piloto” y campo de PIN.
@@ -247,6 +246,8 @@ La página usa REST para la foto inicial y para reintentar mientras la sala no e
 - **Sin datos.** «sin datos hace N s», con N en segundos enteros hacia abajo, siempre en segundos. `finalizada` no muestra N.
 - **Formatos.** Gaps con un decimal y siempre en segundos (`+83.4`); 0 ms es `+0.0`. «+1 vuelta» o «+N vueltas» va en la columna Gap. El gap del líder es `—`. Los minutos de un tiempo crecen (`12:03.456`). `vueltas` `null` es `—`.
 - **Nombres.** Los largos se cortan con `…`. El nombre del auto se muestra tal como llega.
+- **Seguir a un piloto (V2).** Se sigue desde el panel del piloto y queda en `?piloto=N`, donde N es su lugar (`i`); un valor no válido se ignora. Si en ese lugar aparece otro nombre, se deja de seguir y se avisa. La fila lleva `★` y un borde. En carrera, arriba de la tabla van los vecinos con su intervalo y la tendencia, una vez por vuelta.
+- **Feed de eventos (V2).** Mejor vuelta (de la sala y personal), entrada a boxes, cambio de posición que dura 3 s y desconexión, desde que se abrió la página. Se abre con «Eventos», en el lugar del panel. Lo que cambió durante un corte o un silencio no se anota, y un reinicio de sala o la sala inactiva lo vacían. El detalle de las dos funciones está en la [spec de la rama 13](Docs/ramas/13-seguir-piloto/spec.md).
 - **Ritmo, detalle y descarga (V2).** La tabla suma la columna «Ritmo» y se adapta al ancho que tiene disponible. Tocar una fila abre un panel con las vueltas del piloto, su mediana de referencia y un gráfico comparable con otro piloto; desde 1000 px va al costado y por debajo ocupa la pantalla. Las vueltas guardadas se descargan en CSV o JSON mientras la sala exista. El detalle está en la [spec de la rama 12](Docs/ramas/12-vueltas-y-ritmo/spec.md).
 
 ## Entrada por la ruta principal

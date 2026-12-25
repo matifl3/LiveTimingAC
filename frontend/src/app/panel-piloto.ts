@@ -20,7 +20,11 @@ export class PanelPiloto {
   readonly fila = input.required<AutoEstado>();
   /** Todas las filas de la tabla, para elegir con quién comparar. */
   readonly filas = input.required<AutoEstado[]>();
+  /** Si el piloto del panel es el seguido. */
+  readonly seguido = input(false);
   readonly cerrar = output<void>();
+  readonly seguir = output<void>();
+  readonly dejar = output<void>();
 
   protected readonly servicio = inject(ServicioVueltas);
   protected readonly textos = TEXTOS;

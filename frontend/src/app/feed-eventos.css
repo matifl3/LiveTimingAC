@@ -1,0 +1,19 @@
+.solo {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.5rem 0;
+}
+
+li {
+  padding: 0.2rem 0;
+  border-bottom: 1px solid #ddd;
+}
+
+time {
+  color: #595959;
+}
+
+li.seguido {
+  font-weight: 600;
+}
