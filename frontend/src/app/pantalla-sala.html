@@ -87,7 +87,7 @@
                   <td class="ritmo">{{ tiempo(fila.ritmo) }}</td>
                   <td class="gap">{{ gap(fila.gapLider, fila.vueltasDoblado) }}</td>
                   <td class="intervalo">{{ gap(fila.intervalo) }}</td>
-                  <td class="estado-auto">
+                  <td class="estado-auto" [class.incidente]="fila.incidente">
                     {{ fila.incidente ? textos.incidente : textos.estadosAuto[fila.estado] }}
                   </td>
                 </tr>

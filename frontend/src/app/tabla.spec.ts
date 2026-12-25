@@ -103,9 +103,12 @@ describe('pantalla-sala: datos de carrera', () => {
   });
 
   it('avisa el posible incidente en lugar del estado', async () => {
-    const { texto } = await mostrar(sala({ autos: [auto({ incidente: true })] }));
+    const autos = [auto({ incidente: true }), auto({ i: 1, posicion: 2, piloto: 'Beto' })];
+    const { texto, dom } = await mostrar(sala({ autos }));
 
-    expect(texto('tbody .estado-auto')).toEqual([TEXTOS.incidente]);
+    expect(texto('tbody .estado-auto')).toEqual([TEXTOS.incidente, TEXTOS.estadosAuto.en_pista]);
+    expect(texto('tbody .incidente')).toEqual([TEXTOS.incidente]);
+    expect(dom.querySelectorAll('.incidente')).toHaveLength(1);
     expect(TEXTOS.incidente).toBe('⚠ posible incidente');
   });
 });
