@@ -15,18 +15,27 @@ enum Largada {
 
 	/** El estado siguiente según los autos conectados con piloto. No cambia nada. */
 	static Largada paso(Largada estado, Collection<Auto> autos) {
-		List<Auto> presentes = autos.stream().filter(Largada::presente).toList();
-		List<AutoTiming> datos = presentes.stream().map(Auto::ultimoTiming).filter(t -> t != null).toList();
 		// También al volver a largar la misma sesión.
-		if (!datos.isEmpty() && datos.size() == presentes.size() && datos.stream().allMatch(Largada::enGrilla)) {
+		if (todosEnGrilla(autos)) {
 			return EN_GRILLA;
 		}
+		List<AutoTiming> datos = datos(autos);
 		boolean alguienCorre = datos.stream().anyMatch(t -> t.vel() != null && t.vel() > EN_CARRERA);
 		if (estado == EN_GRILLA && alguienCorre) {
 			return VISTA;
 		}
 		boolean conVueltas = datos.stream().anyMatch(t -> t.vueltas() != null && t.vueltas() > 0);
 		return estado == DESCONOCIDA && (alguienCorre || conVueltas) ? NO_VISTA : estado;
+	}
+
+	static boolean todosEnGrilla(Collection<Auto> autos) {
+		long presentes = autos.stream().filter(Largada::presente).count();
+		List<AutoTiming> datos = datos(autos);
+		return !datos.isEmpty() && datos.size() == presentes && datos.stream().allMatch(Largada::enGrilla);
+	}
+
+	private static List<AutoTiming> datos(Collection<Auto> autos) {
+		return autos.stream().filter(Largada::presente).map(Auto::ultimoTiming).filter(t -> t != null).toList();
 	}
 
 	private static boolean presente(Auto auto) {

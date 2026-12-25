@@ -157,3 +157,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Rama 14, T-141** (2026-12-25). `DatosCarrera` cuenta las paradas, su duración y las vueltas desde la última. Todavía no lo usa nadie (T-144). `./mvnw -B clean test`: 371 tests en verde.
 - **Rama 14, T-142** (2026-12-25). `DatosCarrera` suma velocidad máxima y posible incidente.
 - **Rama 14, T-143** (2026-12-25). `Largada` y su función de paso. Todavía no la usa nadie (T-144).
+- **Rama 14, T-144** (2026-12-25). Cada auto lleva sus datos de carrera y la sala avanza la largada en cada `Tick`. Todavía no salen en la foto (T-145).

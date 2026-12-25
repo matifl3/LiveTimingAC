@@ -112,6 +112,7 @@ public class RegistroSalas {
 	/** La foto de cada sala, por código. */
 	Map<String, EstadoSala> fotos() {
 		Instant ahora = reloj.instant();
+		porCodigo.values().forEach(Sala::avanzarCarrera);
 		return porCodigo.values().stream().collect(Collectors.toMap(Sala::codigo, sala -> sala.foto(ahora)));
 	}
 

@@ -27,6 +27,8 @@ class DatosCarrera {
 	private boolean conectado;
 	private Integer vueltas;
 	private Long ultimoTs;
+	/** Posición contra la que se comparan las ganadas y perdidas; null sin fijar. */
+	private Integer referencia;
 	/** En km/h; null sin dato. */
 	private Double velocidadMaxima;
 	/** {@code ts} desde el que está casi detenido; null si no lo está. */
@@ -48,7 +50,7 @@ class DatosCarrera {
 			lentoDesde = null;
 			incidente = false;
 		} else {
-			if (enParada && ts - ultimoTs >= HUECO_DE_PARADA_MS) {
+			if (enParada && ultimoTs != null && ts - ultimoTs >= HUECO_DE_PARADA_MS) {
 				inicioParada = null;
 				duracionParada = null;
 			}
@@ -92,6 +94,27 @@ class DatosCarrera {
 			}
 			incidente |= ts - lentoDesde >= ESPERA_DE_INCIDENTE_MS;
 		}
+	}
+
+	/** Sin pisar, queda la primera que se vio. */
+	void fijarReferencia(int posicion, boolean pisar) {
+		if (pisar || referencia == null) {
+			referencia = posicion;
+		}
+	}
+
+	/** El emisor nuevo arranca sus {@code ts} de cero: lo que se estaba midiendo se pierde. */
+	void emisorReemplazado() {
+		if (enParada) {
+			duracionParada = null;
+		}
+		inicioParada = null;
+		lentoDesde = null;
+		ultimoTs = null;
+	}
+
+	Integer referencia() {
+		return referencia;
 	}
 
 	Double velocidadMaxima() {

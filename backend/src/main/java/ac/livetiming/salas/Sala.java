@@ -28,6 +28,7 @@ import ac.livetiming.soporte.ContadoresDiagnostico;
 public class Sala {
 
 	static final int LARGO_CODIGO = 16;
+	private static final int CARRERA = 2;
 	static final Duration SILENCIO_DE_EMISOR = Duration.ofSeconds(5);
 	/** Sin paquetes aceptados desde acá, la sala queda sin datos, y desde el otro, finalizada (RB-16). */
 	private static final Duration SIN_DATOS_DESDE = Duration.ofSeconds(3);
@@ -50,6 +51,8 @@ public class Sala {
 	private String layout;
 	private String servidor;
 	private int tipo = -1;
+	/** Qué se vio de la largada; solo avanza en carrera (rama 14). */
+	private Largada largada = Largada.DESCONOCIDA;
 	/** Último valor con dato, contra el que se decide el reinicio (RB-10). */
 	private String referenciaPista;
 	private String referenciaLayout;
@@ -126,6 +129,37 @@ public class Sala {
 			return EstadoSala.Estado.ACTIVA;
 		}
 		return silencio.compareTo(FINALIZADA_DESDE) < 0 ? EstadoSala.Estado.SIN_DATOS : EstadoSala.Estado.FINALIZADA;
+	}
+
+	/** En cada {@code Tick}, con el plantel entero: un timing llega partido en varios datagramas. */
+	void avanzarCarrera() {
+		if (tipoConfirmado() != CARRERA) {
+			return;
+		}
+		Largada siguiente = Largada.paso(largada, autos());
+		if (siguiente == Largada.EN_GRILLA && largadaEnCurso()) {
+			autos().forEach(Auto::reiniciarCarrera);
+		}
+		largada = siguiente;
+		if (largada == Largada.DESCONOCIDA) {
+			return;
+		}
+		// En la grilla queda el último orden antes de que alguien se mueva.
+		boolean pisar = Largada.todosEnGrilla(autos());
+		for (Fila fila : Clasificador.clasificar(this)) {
+			// Un desconectado está al final de la tabla: esa no es su posición.
+			if (fila.estado() != EstadoAuto.DESCONECTADO) {
+				fila.auto().carrera().fijarReferencia(fila.posicion(), pisar);
+			}
+		}
+	}
+
+	private boolean largadaEnCurso() {
+		return tipoConfirmado() == CARRERA && (largada == Largada.VISTA || largada == Largada.NO_VISTA);
+	}
+
+	Largada largada() {
+		return largada;
 	}
 
 	/** La foto inmutable para REST y STOMP (RB-15, RC): sin la clave ni la IP (C8). */
@@ -247,6 +281,7 @@ public class Sala {
 				continue;
 			}
 			auto.actualizar(datos, timing.ts(), ahora);
+			auto.carrera().aplicar(datos, timing.ts(), largadaEnCurso());
 			aplicado = true;
 		}
 		return aplicado;
@@ -260,6 +295,7 @@ public class Sala {
 		if (cambio(referenciaTipo, nuevoTipo) || cambio(referenciaPista, sesion.pista()) || cambio(referenciaLayout, sesion.layout())
 				|| cambio(referenciaServidor, nuevoServidor)) {
 			plantel.clear();
+			largada = Largada.DESCONOCIDA;
 			reinicios++;
 		}
 		referenciaPista = sesion.pista() != null ? sesion.pista() : referenciaPista;
