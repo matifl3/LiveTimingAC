@@ -30,7 +30,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
 
 ## Cierre
 
-- [ ] **T-139** Volcar lo nuevo en la spec general (seguir y feed, sin aviso sonoro), el plan maestro y `Docs/task.md`.
+- [x] **T-139** Volcar lo nuevo en la spec general (seguir y feed, sin aviso sonoro), el plan maestro y `Docs/task.md`.
   *Cubre:* C3. *Hecho cuando:* cada módulo nuevo del plan tiene su fila en el plan maestro y buscar «sonoro» en la spec general y en `Docs/task.md` no da resultados.
 - [ ] **T-140** Prueba de punta a punta en Chrome con el simulador en carrera.
   *Cubre:* RNF-1, RNF-2, RNF-4, RF-22. *Hecho cuando:* a 360, 600, 1000 y 1280 px con nombres de 64 caracteres no hay scroll horizontal; el feed va a pantalla completa a 999 px y al costado a 1000; un cambio se ve en menos de 1 s; y `git diff --stat developer` no muestra cambios en `backend/`, `AppPython/` ni `package.json`.
