@@ -1,0 +1,15 @@
+<div class="linea">
+  <!-- Con las vueltas en la clave, al cruzar la meta la marca se crea de nuevo y no retrocede animada. -->
+  @for (fila of enPista(); track fila.i + ':' + fila.vueltas) {
+    <button
+      type="button"
+      [class.seguido]="fila.i === seguido()"
+      [style.left.%]="fila.spline! * 100"
+      [attr.aria-label]="fila.piloto"
+      [title]="fila.piloto"
+      (click)="abrir.emit(fila)"
+    >
+      {{ fila.posicion }}
+    </button>
+  }
+</div>

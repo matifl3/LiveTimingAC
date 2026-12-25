@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 
+import { BarraPista } from './barra-pista';
 import { BarraSeguimiento } from './barra-seguimiento';
 import { AutoEstado, EstadoSala } from './estado-sala';
 import { formatearCambio, formatearGap, formatearTiempo } from './formatos';
@@ -17,7 +18,7 @@ const CODIGO = /^[0-9a-f]{16}$/;
 /** La única pantalla: la sala de `/s/{código}`. Cualquier otra URL llega sin un código válido. */
 @Component({
   selector: 'app-pantalla-sala',
-  imports: [BarraSeguimiento, Descarga, FeedEventos, MarcaVuelta, PanelPiloto],
+  imports: [BarraPista, BarraSeguimiento, Descarga, FeedEventos, MarcaVuelta, PanelPiloto],
   providers: [ServicioSala, ServicioSeguimiento],
   templateUrl: './pantalla-sala.html',
   styleUrl: './pantalla-sala.css',
@@ -42,6 +43,10 @@ export class PantallaSala {
 
   protected readonly filas = computed(() =>
     [...(this.abierta()?.autos ?? [])].sort((a, b) => a.posicion - b.posicion),
+  );
+
+  protected readonly lugarSeguido = computed(
+    () => this.filas().find((fila) => this.esSeguido(fila))?.i ?? null,
   );
 
   /** Lo que se mira en el panel y cómo estaba la sala al abrirlo; null si está cerrado. */

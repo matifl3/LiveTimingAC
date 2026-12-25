@@ -161,3 +161,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Rama 14, T-145** (2026-12-25). La foto suma `largadaVista` y, por auto, `cambioPosicion`, `paradas`, `boxesMs`, `vueltasDesdeParada`, `velocidadMaxima`, `incidente` y `spline`. Con esto está el backend; la spec general se actualiza en T-149.
 - **Rama 14, T-146** (2026-12-25). La tabla muestra `↑N`/`↓N` junto a la posición y el posible incidente en la columna Estado.
 - **Rama 14, T-147** (2026-12-25). El panel muestra paradas, última en boxes, vueltas desde la última y velocidad máxima, con la aclaración sin largada vista.
+- **Rama 14, T-148** (2026-12-25). `barra-pista` arriba de la tabla en carrera: autos en pista por `spline`, seguido destacado y tocar uno abre su panel.

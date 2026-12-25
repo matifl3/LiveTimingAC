@@ -27,7 +27,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RF-1, RF-2, RF-12, RF-13, RF-19. *Hecho cuando:* los tests muestran `↑2`, `↓1`, nada con 0 y «⚠ posible incidente».
 - [x] **T-147** Datos de carrera en el panel.
   *Cubre:* RF-3, RF-4, RF-6, RF-7, RF-9 a RF-11, RF-19. *Hecho cuando:* `panel-piloto.spec.ts` pasa con y sin paradas, sin largada vista y en práctica.
-- [ ] **T-148** `barra-pista`.
+- [x] **T-148** `barra-pista`.
   *Cubre:* RF-15 a RF-19. *Hecho cuando:* `barra-pista.spec.ts` pasa: solo en carrera, sin boxes ni desconectados ni `spline` null, seguido destacado y tocar un auto abre su panel.
 
 ## Cierre

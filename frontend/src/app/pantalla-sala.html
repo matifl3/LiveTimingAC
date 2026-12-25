@@ -26,6 +26,9 @@
           </button>
         </header>
         <app-barra-seguimiento [sala]="sala" />
+        @if (sala.tipo === 2) {
+          <app-barra-pista [filas]="filas()" [seguido]="lugarSeguido()" (abrir)="abrir($event)" />
+        }
 
         @if (!sala.autos.length) {
           <p class="sin-pilotos">{{ textos.sinPilotos }}</p>
