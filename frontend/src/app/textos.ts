@@ -65,6 +65,12 @@ export const TEXTOS = {
     seguir: 'Seguir',
     dejar: 'Dejar de seguir',
     marca: '★',
+    siguiendo: (piloto: string) => `Siguiendo a ${piloto}`,
+    esperando: (lugar: number) => `esperando al lugar ${lugar}`,
+    perdido: (piloto: string) => `dejaste de seguir a ${piloto}: hay otro piloto en su lugar`,
+    adelante: 'Adelante:',
+    atras: 'Atrás:',
+    separador: '·',
   },
   tendencia: {
     sinCambios: 'sin cambios',

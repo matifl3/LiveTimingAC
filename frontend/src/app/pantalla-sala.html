@@ -22,6 +22,7 @@
           <span class="tipo">{{ textos.tipos[sala.tipo] }}</span>
           <span class="estado">{{ estadoDeLaSala(sala) }}</span>
         </header>
+        <app-barra-seguimiento [sala]="sala" />
 
         @if (!sala.autos.length) {
           <p class="sin-pilotos">{{ textos.sinPilotos }}</p>
