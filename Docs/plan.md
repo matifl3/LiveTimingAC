@@ -14,7 +14,7 @@ La spec no numera sus requisitos. Para poder trazar, este plan les pone ID:
 | **RF-1 a RF-9** | Los nueve puntos del MVP, en el orden de la spec: RF-1 creación automática de la sala, RF-2 link estable, RF-3 tabla, RF-4 cabecera, RF-5 frescura y reconexión, RF-6 orden, RF-7 colores, RF-8 sala inactiva, RF-9 formatos e interfaz | «Funcionalidades de la web → MVP» |
 | **AP-1 a AP-6** | Las seis mejoras pendientes de la app de Python | «Mejoras pendientes de la app» |
 | **PU** | Protocolo UDP: campos, rangos, `ack` | «Protocolo UDP» |
-| **RB-01 a RB-23** | Las reglas del backend, en el orden de la tabla: 01 Receptor UDP, 02 Acks, 03 Salas, 04 Índices, 05 Código duplicado, 06 Emisor, 07 Orden, 08 Partes, 09 Plantel, 10 Reinicio de sala, 11 Tipos no soportados, 12 Clasificador, 13 Vueltas, 14 Gaps, 15 Publicación, 16 Estados de la sala, 17 Limpieza, 18 Espectadores, 19 IP del emisor, 20 IP del navegador, 21 Sala inactiva y, en V2, 22 Ritmo, 23 Vueltas hacia el navegador | «Reglas del backend» |
+| **RB-01 a RB-24** | Las reglas del backend, en el orden de la tabla: 01 Receptor UDP, 02 Acks, 03 Salas, 04 Índices, 05 Código duplicado, 06 Emisor, 07 Orden, 08 Partes, 09 Plantel, 10 Reinicio de sala, 11 Tipos no soportados, 12 Clasificador, 13 Vueltas, 14 Gaps, 15 Publicación, 16 Estados de la sala, 17 Limpieza, 18 Espectadores, 19 IP del emisor, 20 IP del navegador, 21 Sala inactiva y, en V2, 22 Ritmo, 23 Vueltas hacia el navegador, 24 Datos de carrera | «Reglas del backend» |
 | **RC** | Contrato hacia el navegador (`EstadoSala`, REST, reintentos) | «Contrato hacia el navegador» |
 | **RNF-1 a RNF-9** | Latencia, Carga, Memoria, Robustez, Red, HTTPS, Versiones, Diagnóstico, Seguridad | «Requisitos no funcionales» |
 
@@ -45,6 +45,7 @@ Un solo módulo Maven (C2). Los paquetes agrupan por responsabilidad y cada clas
 | | `HistorialVueltas` | Detección de vueltas, línea base, duplicados y tope de 200 vueltas. | RB-13 |
 | | `CalculadorGaps` | Mini-sectores, cruces interpolados, gap, intervalo y doblados. | RB-14, RF-3 |
 | | `Ritmo` (V2) | Mediana de referencia, qué vueltas cuentan y promedio. | RB-22 |
+| | `DatosCarrera` y `Largada` (V2) | Paradas, velocidad máxima, posible incidente y referencia de cada auto, y si la sala vio la largada. | RB-24 |
 | `publicacion` | `PublicadorEstado` | En cada `Tick` recibe la foto de cada sala, que arma `Sala`, y la deja en un mapa de solo lectura. Por STOMP envía las que difieren de la anterior. | RB-15, RB-16, RC, RNF-1 |
 | | `EstadoSala` y `AutoEstado` (`record`) | Foto inmutable que ven REST y STOMP. | RC, C5, C8 |
 | | `ControladorEstado` | `GET /api/salas/{código}/estado`. Lee el mapa de fotos; nunca lee `Sala`. El límite de 60 pedidos por minuto se suma en la rama 8. | RB-15, RB-21, RC |
@@ -72,6 +73,7 @@ Notas de la tabla:
 | `tendencia` (V2) | Funciones puras de la medición por vuelta. | Rama 13: RF-11 a RF-17 |
 | `barra-seguimiento` (V2) | Arriba de la tabla: seguido, vecinos y aviso. | Rama 13: RF-2, RF-3, RF-8, RF-11 |
 | `eventos` y `feed-eventos` (V2) | Funciones puras que detectan los eventos y la lista que los muestra. | Rama 13: RF-18 a RF-23, RF-26 |
+| `barra-pista` (V2) | Arriba de la tabla en carrera: los autos en pista según su lugar en la vuelta. | Rama 14: RF-15 a RF-18 |
 | `formatos` | Funciones puras: tiempo `m:ss.mmm`, gap con un decimal, `—` para `null`, `+N vueltas`. | RF-9 |
 | `marcas-vuelta` | Violeta (`mejorGlobal`) y verde (`mejorPersonal`) con un marcador además del color. | RF-7 |
 | `textos` | Todos los textos de la interfaz en un solo archivo, en español. | RF-9, C13 |

@@ -32,7 +32,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
 
 ## Cierre
 
-- [ ] **T-149** Volcar lo nuevo en la spec general (RB-24, contrato y pantalla), el plan maestro y `Docs/task.md`.
+- [x] **T-149** Volcar lo nuevo en la spec general (RB-24, contrato y pantalla), el plan maestro y `Docs/task.md`.
   *Cubre:* C3. *Hecho cuando:* cada archivo nuevo tiene su fila en el plan maestro y cada campo nuevo está en el contrato de la spec general.
 - [ ] **T-150** `correr_app.py --largada` y prueba de punta a punta en Chrome.
   *Cubre:* RNF-1, RNF-2, RNF-4. *Hecho cuando:* con el simulador se ven la flecha, una parada y un incidente; a 360, 600, 1000 y 1280 px con 64 autos y nombres de 64 caracteres no hay scroll horizontal; `python -m unittest discover -s tests` y `python tests/check_py33.py` pasan; y `git diff --stat developer` no muestra cambios en `AppPython/apps/` ni en `package.json`.

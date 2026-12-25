@@ -15,7 +15,7 @@ Los datos se calculan en el backend, para que sean iguales para todos y sobreviv
 | `salas/Largada.java` | nuevo | `enum` `DESCONOCIDA`, `EN_GRILLA`, `VISTA`, `NO_VISTA` y la función pura que decide el paso siguiente. | RF-3, RF-9 |
 | `salas/Auto.java` | se modifica | Le pasa cada `timing` a `DatosCarrera`; lo borra al cambiar de piloto o al confirmarse una baja de vueltas; lo avisa al reemplazar el emisor. | RF-21, RF-22 |
 | `salas/Sala.java` | se modifica | Guarda el estado de la largada, lo avanza en cada `Tick` y suma los campos a la foto. | RF-1 a RF-3, RF-19 |
-| `salas/ProcesadorPaquetes.java` | se modifica | En el `Tick`, avanza la carrera antes de armar la foto. | RF-3 |
+| `salas/RegistroSalas.java` | se modifica | Avanza la carrera de cada sala justo antes de armar las fotos, en el `Tick`. | RF-3 |
 | `publicacion/AutoEstado.java`, `EstadoSala.java` | se modifican | Contrato nuevo. | todos |
 
 El reinicio de sala ya borra el plantel; `Sala` además vuelve la largada a `DESCONOCIDA` (RF-21).
