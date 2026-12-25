@@ -17,7 +17,7 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 
 ## Pendientes
 
-- [ ] Rama 14, datos de carrera (`feature/datos-carrera`): spec aprobada; plan y tareas (T-141 a T-151) aprobados. Hechas T-141 a T-148 (backend y frontend), sin push. Siguen T-149 (spec general y plan maestro), T-150 (simulador y Chrome) y T-151 (prueba del usuario en AC). Todavía no se vio en un navegador. Supuesto sin probar en AC sobre la grilla (T-151).
+- [ ] Rama 14, datos de carrera (`feature/datos-carrera`): spec aprobada; plan y tareas (T-141 a T-151) aprobados. Hechas T-141 a T-148 (backend y frontend), sin push. T-149 y T-150 hechas. Falta la T-151 (prueba del usuario en AC) y después `/sdd-validate 14-datos-carrera` y el PR a `developer`. Supuesto sin probar en AC sobre la grilla (T-151).
 - [ ] Rama 13, seguir a un piloto (`feature/seguir-piloto`): T-132 a T-140 hechas (2026-12-25). Integrada a `developer` con el PR #34. No se corrió `/sdd-validate 13-seguir-piloto`. La T-131 de la rama 12 sigue pendiente.
 - [ ] **Siguiente paso:** rama 12, vueltas y ritmo, en `feature/vueltas-y-ritmo`: falta la T-131, la prueba del usuario en una sesión real de AC (T-114 a T-130 hechas). Después, `/sdd-validate 12-vueltas-y-ritmo` y el PR a `developer`. Las ramas de V2 (12 a 19) están en `Docs/task.md`; el emisor de respaldo y el filtro por clase quedaron fuera (aprobado por el usuario el 2026-12-24). La rama 11, despliegue en el VPS, se hace al final de V2 (decidido por el usuario el 2026-12-24): hasta entonces el caso de dos PCs en redes distintas queda sin probar.
 - [ ] T-113, sin rama asignada: que `tests/listener.py` devuelva un código distinto de 0 si recibió paquetes inválidos (C12).
@@ -162,3 +162,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Rama 14, T-146** (2026-12-25). La tabla muestra `↑N`/`↓N` junto a la posición y el posible incidente en la columna Estado.
 - **Rama 14, T-147** (2026-12-25). El panel muestra paradas, última en boxes, vueltas desde la última y velocidad máxima, con la aclaración sin largada vista.
 - **Rama 14, T-148** (2026-12-25). `barra-pista` arriba de la tabla en carrera: autos en pista por `spline`, seguido destacado y tocar uno abre su panel.
+- **Rama 14, T-149 y T-150** (2026-12-25). Spec general (RB-24) y plan maestro al día. `correr_app.py --largada N` simula grilla, parada y auto detenido. En Chrome sin ventana con 64 autos y nombres de 64 caracteres: flechas, incidente, parada con su tiempo y sin scroll horizontal a 360, 600, 1000 y 1280 px. Se corrigió que el borde del seguido pisaba la posición en el celular. No se midió la latencia.
