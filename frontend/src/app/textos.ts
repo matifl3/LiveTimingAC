@@ -67,6 +67,13 @@ export const TEXTOS = {
     atras: { acerca: 'se le acerca', aleja: 'se le aleja' },
     porVuelta: (verbo: string, segundos: string) => `${verbo} ${segundos} s por vuelta`,
   },
+  eventos: {
+    mejorSala: (piloto: string, tiempo: string) => `${piloto}: mejor vuelta de la sala ${tiempo}`,
+    mejorPersonal: (piloto: string, tiempo: string) => `${piloto}: mejor personal ${tiempo}`,
+    boxes: (piloto: string) => `${piloto} entró a boxes`,
+    posicion: (piloto: string, antes: number, ahora: number) => `${piloto}: de ${antes}.º a ${ahora}.º`,
+    desconectado: (piloto: string) => `${piloto} se desconectó`,
+  },
   estadosAuto: { en_pista: 'En pista', boxes: 'Boxes', desconectado: 'Desconectado' },
   vueltasDoblado: (vueltas: number) => `+${vueltas} ${vueltas === 1 ? 'vuelta' : 'vueltas'}`,
 };
