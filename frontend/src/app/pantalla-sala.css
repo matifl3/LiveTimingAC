@@ -64,6 +64,16 @@ td {
   font-variant-numeric: tabular-nums;
 }
 
+/* La flecha dice el sentido; el color (6:1 o más) solo ayuda. */
+.cambio {
+  color: #1b6b2a;
+  white-space: nowrap;
+}
+
+.cambio.perdio {
+  color: #a01818;
+}
+
 /* Gris con contraste 7:1 sobre blanco. */
 .viejo {
   color: #595959;
@@ -130,7 +140,7 @@ tbody tr {
 
   tr {
     display: grid;
-    grid-template-columns: 1.4rem minmax(0, 1fr) 4.3rem 4.8rem 3.4rem;
+    grid-template-columns: 1.8rem minmax(0, 1fr) 4.3rem 4.8rem 3.4rem;
     grid-template-areas:
       'posicion piloto ultima mejor  gap'
       'posicion coche  ritmo  estado intervalo';
@@ -152,6 +162,11 @@ tbody tr {
   .piloto,
   .auto {
     max-width: none;
+  }
+
+  /* En la columna angosta de la posición, la flecha va debajo del número. */
+  .cambio {
+    display: block;
   }
 
   /* El lugar de las vueltas. */

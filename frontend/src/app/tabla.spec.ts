@@ -89,3 +89,23 @@ describe('pantalla-sala: tabla', () => {
     expect(texto('tbody td')[3]).toBe('0');
   });
 });
+
+describe('pantalla-sala: datos de carrera', () => {
+  it('muestra las ganadas y perdidas junto a la posición, y nada con 0 o sin dato', async () => {
+    const autos = [3, -1, 0, null].map((cambioPosicion, i) =>
+      auto({ i, posicion: i + 1, piloto: `P${i}`, cambioPosicion }),
+    );
+
+    const { texto, dom } = await mostrar(sala({ autos }));
+
+    expect(texto('tbody .posicion')).toEqual(['1 ↑3', '2 ↓1', '3', '4']);
+    expect(dom.querySelectorAll('.cambio.perdio')).toHaveLength(1);
+  });
+
+  it('avisa el posible incidente en lugar del estado', async () => {
+    const { texto } = await mostrar(sala({ autos: [auto({ incidente: true })] }));
+
+    expect(texto('tbody .estado-auto')).toEqual([TEXTOS.incidente]);
+    expect(TEXTOS.incidente).toBe('⚠ posible incidente');
+  });
+});

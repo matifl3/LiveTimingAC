@@ -54,7 +54,12 @@
                   [class.desconectado]="fila.estado === 'desconectado'"
                   [class.viejo]="fila.viejo && sala.estado === 'activa'"
                 >
-                  <td class="posicion">{{ fila.posicion }}</td>
+                  <td class="posicion">
+                    {{ fila.posicion }}
+                    @if (cambio(fila.cambioPosicion); as texto) {
+                      <span class="cambio" [class.perdio]="fila.cambioPosicion! < 0">{{ texto }}</span>
+                    }
+                  </td>
                   <td class="piloto">
                     <!-- Sin manejador propio: el clic sube a la fila, y así anda con el teclado. -->
                     <button type="button">
@@ -79,7 +84,9 @@
                   <td class="ritmo">{{ tiempo(fila.ritmo) }}</td>
                   <td class="gap">{{ gap(fila.gapLider, fila.vueltasDoblado) }}</td>
                   <td class="intervalo">{{ gap(fila.intervalo) }}</td>
-                  <td class="estado-auto">{{ textos.estadosAuto[fila.estado] }}</td>
+                  <td class="estado-auto">
+                    {{ fila.incidente ? textos.incidente : textos.estadosAuto[fila.estado] }}
+                  </td>
                 </tr>
               }
             </tbody>

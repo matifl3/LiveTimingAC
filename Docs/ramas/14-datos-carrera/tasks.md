@@ -23,7 +23,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
 
 ## Frontend
 
-- [ ] **T-146** Tipos, formatos, flecha e incidente en la tabla.
+- [x] **T-146** Tipos, formatos, flecha e incidente en la tabla.
   *Cubre:* RF-1, RF-2, RF-12, RF-13, RF-19. *Hecho cuando:* los tests muestran `↑2`, `↓1`, nada con 0 y «⚠ posible incidente».
 - [ ] **T-147** Datos de carrera en el panel.
   *Cubre:* RF-3, RF-4, RF-6, RF-7, RF-9 a RF-11, RF-19. *Hecho cuando:* `panel-piloto.spec.ts` pasa con y sin paradas, sin largada vista y en práctica.

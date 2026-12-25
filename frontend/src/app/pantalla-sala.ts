@@ -2,7 +2,7 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 
 import { BarraSeguimiento } from './barra-seguimiento';
 import { AutoEstado, EstadoSala } from './estado-sala';
-import { formatearGap, formatearTiempo } from './formatos';
+import { formatearCambio, formatearGap, formatearTiempo } from './formatos';
 import { MarcaVuelta } from './marcas-vuelta';
 import { Descarga } from './descarga';
 import { FeedEventos } from './feed-eventos';
@@ -32,6 +32,7 @@ export class PantallaSala {
   protected readonly textos = TEXTOS;
   protected readonly tiempo = formatearTiempo;
   protected readonly gap = formatearGap;
+  protected readonly cambio = formatearCambio;
 
   /** La foto de una sala que existe; null mientras carga o con la sala inactiva. */
   protected readonly abierta = computed<EstadoSala | null>(() => {

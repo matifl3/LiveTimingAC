@@ -90,6 +90,7 @@ export const TEXTOS = {
     posicion: (piloto: string, antes: number, ahora: number) => `${piloto}: de ${antes}.º a ${ahora}.º`,
     desconectado: (piloto: string) => `${piloto} se desconectó`,
   },
+  incidente: '⚠ posible incidente',
   estadosAuto: { en_pista: 'En pista', boxes: 'Boxes', desconectado: 'Desconectado' },
   vueltasDoblado: (vueltas: number) => `+${vueltas} ${vueltas === 1 ? 'vuelta' : 'vueltas'}`,
 };
