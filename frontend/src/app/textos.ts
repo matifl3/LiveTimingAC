@@ -36,6 +36,12 @@ export const TEXTOS = {
     sinVueltas: 'sin vueltas todavía',
     comparar: 'Comparar con',
     nadie: 'nadie',
+    paradas: 'Paradas',
+    ultimaEnBoxes: 'Última en boxes',
+    vueltasDesdeParada: 'Vueltas desde la última',
+    velocidadMaxima: 'Velocidad máxima',
+    kmh: (velocidad: number) => `${velocidad} km/h`,
+    sinLargada: 'ganadas y paradas contadas desde que la sala recibe la carrera, no desde la largada',
   },
   grafico: {
     titulo: 'Gráfico de ritmo',
