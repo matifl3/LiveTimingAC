@@ -21,8 +21,9 @@ export class ServicioSeguimiento {
   readonly tendencia = signal<Tendencia>(SIN_TENDENCIA);
   readonly registro = signal<Registro>(SIN_EVENTOS);
 
-  /** La foto que había durante la última interrupción: no sirve de base (RF-24). */
+  /** La foto que había al empezar la última interrupción: no sirve de base (RF-24). */
   private vieja: unknown;
+  private interrumpido = false;
   private reinicios: number | null = null;
   private espera?: ReturnType<typeof setTimeout>;
 
@@ -72,6 +73,7 @@ export class ServicioSeguimiento {
       this.interrumpir();
       return;
     }
+    this.interrumpido = false;
     if (abierta === this.vieja) {
       return;
     }
@@ -100,7 +102,11 @@ export class ServicioSeguimiento {
 
   private interrumpir(): void {
     const foto = this.sala.foto();
-    this.vieja = foto;
+    // La que llegue mientras dura es nueva: esa sí sirve.
+    if (!this.interrumpido) {
+      this.vieja = foto;
+      this.interrumpido = true;
+    }
     clearTimeout(this.espera);
     this.tendencia.set(SIN_TENDENCIA);
     // Sin sala, la que venga es otra: el feed empieza de cero (RF-25).

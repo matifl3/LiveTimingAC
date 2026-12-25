@@ -120,6 +120,17 @@ describe('Servicio de seguimiento', () => {
     },
   );
 
+  it('la foto que llega antes de reconectar sirve de base', () => {
+    const { llega, problema, textos } = crear();
+    llega(normal());
+    problema('sin_conexion');
+    llega(normal());
+    problema(null);
+    llega(enBoxes());
+
+    expect(textos()).toEqual(['Ana entró a boxes']);
+  });
+
   it('no anota lo que cambió durante un silencio, y conserva los eventos', () => {
     const { llega, textos } = crear();
     llega(normal());

@@ -55,6 +55,8 @@ export function detectar(registro: Registro, filas: AutoEstado[], ahora: number)
   };
   const { eventos } = TEXTOS;
 
+  const conTiempo = filas.flatMap((f) => (f.mejor === null ? [] : [f.mejor]));
+  const menor = Math.min(...conTiempo);
   const base = new Map<number, Base>();
   for (const fila of filas) {
     const antes = registro.base?.get(fila.i);
@@ -63,7 +65,7 @@ export function detectar(registro: Registro, filas: AutoEstado[], ahora: number)
       continue;
     }
     const { mejor, estado, posicion } = fila;
-    if (mejor !== null && (registro.minimo === null || mejor < registro.minimo)) {
+    if (mejor === menor && (registro.minimo === null || mejor < registro.minimo)) {
       anotar(fila, eventos.mejorSala(fila.piloto, formatearTiempo(mejor)));
     } else if (mejor !== null && antes.mejor !== null && mejor < antes.mejor) {
       anotar(fila, eventos.mejorPersonal(fila.piloto, formatearTiempo(mejor)));
@@ -91,8 +93,9 @@ export function detectar(registro: Registro, filas: AutoEstado[], ahora: number)
     base.set(fila.i, { piloto: fila.piloto, mejor, estado, registrada, candidata });
   }
 
-  const tiempos = [registro.minimo, ...filas.map((f) => f.mejor)].filter((t) => t !== null);
-  return { base, minimo: tiempos.length ? Math.min(...tiempos) : null, porPiloto, siguiente };
+  // Sin ningún tiempo en la sala se volvió a largar: el récord anterior ya no vale.
+  const minimo = conTiempo.length ? Math.min(menor, registro.minimo ?? menor) : null;
+  return { base, minimo, porPiloto, siguiente };
 }
 
 /** Cuándo vence la espera más próxima; null sin ningún cambio de posición pendiente. */

@@ -36,6 +36,18 @@ describe('Eventos', () => {
     expect(textos(r)).toEqual(['Ana: mejor vuelta de la sala 1:30.000']);
   });
 
+  it('si dos bajan el récord a la vez, solo el más rápido tiene la mejor de la sala', () => {
+    const sin = [ana({ mejor: null }), beto({ mejor: null })];
+    const r = detectar(detectar(SIN_EVENTOS, sin, 0), [ana({ mejor: 95_000 }), beto({ mejor: 96_200 })], 1);
+    expect(textos(r)).toEqual(['Ana: mejor vuelta de la sala 1:35.000']);
+  });
+
+  it('tras volver a largar, la primera vuelta con tiempo vuelve a contar', () => {
+    const sin = [ana({ mejor: null }), beto({ mejor: null })];
+    const r = correr([1, sin], [2, [ana({ mejor: 95_000 }), beto({ mejor: null })]]);
+    expect(textos(r)).toEqual(['Ana: mejor vuelta de la sala 1:35.000']);
+  });
+
   it('avisa la entrada a boxes solo desde en pista', () => {
     const enBoxes = [ana({ estado: 'boxes' }), beto()];
     expect(textos(correr([1, enBoxes]))).toEqual(['Ana entró a boxes']);
