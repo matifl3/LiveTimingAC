@@ -11,6 +11,30 @@
   </div>
 </div>
 
+<dl class="carrera">
+  @if (fila().paradas !== null) {
+    <div>
+      <dt>{{ textos.panel.paradas }}</dt>{{ ' ' }}
+      <dd>{{ fila().paradas }}</dd>
+    </div>
+    <div>
+      <dt>{{ textos.panel.ultimaEnBoxes }}</dt>{{ ' ' }}
+      <dd>{{ tiempo(fila().boxesMs) }}</dd>
+    </div>
+    <div>
+      <dt>{{ textos.panel.vueltasDesdeParada }}</dt>{{ ' ' }}
+      <dd>{{ fila().vueltasDesdeParada ?? textos.sinDato }}</dd>
+    </div>
+  }
+  <div>
+    <dt>{{ textos.panel.velocidadMaxima }}</dt>{{ ' ' }}
+    <dd>{{ velocidad() }}</dd>
+  </div>
+</dl>
+@if (fila().paradas !== null && !largadaVista()) {
+  <p class="nota">{{ textos.panel.sinLargada }}</p>
+}
+
 @if (servicio.datos()) {
   <p class="mediana">{{ textos.panel.mediana }} {{ tiempo(mediana()) }}</p>
   <label class="comparar">

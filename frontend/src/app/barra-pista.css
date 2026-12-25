@@ -1,0 +1,50 @@
+/* El margen es media marca: así las de los extremos no se salen de la pantalla. */
+:host {
+  display: block;
+  padding: 0 0.8rem;
+}
+
+.linea {
+  position: relative;
+  height: 2rem;
+}
+
+.linea::before {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  border-top: 2px solid #ddd;
+}
+
+button {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  width: 1.4rem;
+  height: 1.4rem;
+  padding: 0;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  /* La app manda dos datos por segundo: con esto se ve continuo. */
+  transition: left 0.5s linear;
+}
+
+button.salto {
+  transition: none;
+}
+
+/* El seguido se reconoce sin color: más grande, borde grueso y por encima. */
+button.seguido {
+  z-index: 1;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-width: 3px;
+  font-weight: 700;
+}

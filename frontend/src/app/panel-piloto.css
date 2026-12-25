@@ -45,6 +45,27 @@ h2 {
   font-size: 1.1rem;
 }
 
+.carrera {
+  margin: 0.5rem 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.carrera div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.carrera dd {
+  margin: 0;
+}
+
+/* Gris con contraste 7:1 sobre blanco. */
+.nota {
+  color: #595959;
+  font-size: 0.85rem;
+}
+
 .comparar {
   display: flex;
   align-items: center;

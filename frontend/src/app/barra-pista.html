@@ -1,0 +1,15 @@
+<div class="linea">
+  @for (fila of enPista(); track fila.i) {
+    <button
+      type="button"
+      [class.seguido]="fila.i === seguido()"
+      [class.salto]="fila.salto"
+      [style.left.%]="fila.spline! * 100"
+      [attr.aria-label]="fila.posicion + ' ' + fila.piloto"
+      [title]="fila.posicion + ' ' + fila.piloto"
+      (click)="abrir.emit(fila)"
+    >
+      {{ fila.posicion }}
+    </button>
+  }
+</div>

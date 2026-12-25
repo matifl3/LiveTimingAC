@@ -22,6 +22,8 @@ export class PanelPiloto {
   readonly filas = input.required<AutoEstado[]>();
   /** Si el piloto del panel es el seguido. */
   readonly seguido = input(false);
+  /** En carrera, si la sala vio la largada. */
+  readonly largadaVista = input(true);
   readonly cerrar = output<void>();
   readonly seguir = output<void>();
   readonly dejar = output<void>();
@@ -29,6 +31,10 @@ export class PanelPiloto {
   protected readonly servicio = inject(ServicioVueltas);
   protected readonly textos = TEXTOS;
   protected readonly tiempo = formatearTiempo;
+  protected readonly velocidad = computed(() => {
+    const maxima = this.fila().velocidadMaxima;
+    return maxima === null ? TEXTOS.sinDato : TEXTOS.panel.kmh(maxima);
+  });
 
   /** Sin entrada en la respuesta, el auto no tiene vueltas guardadas. */
   private readonly historial = computed(() =>

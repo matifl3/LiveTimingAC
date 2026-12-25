@@ -10,6 +10,8 @@ export interface EstadoSala {
   tipo: number;
   /** Cuántas veces se borró el plantel: si cambia, las vueltas ya no son las mismas. */
   reinicios: number;
+  /** En carrera, si la sala vio la largada; si no, las ganadas y paradas se cuentan desde que la recibe. */
+  largadaVista: boolean;
   autos: AutoEstado[];
 }
 
@@ -33,6 +35,17 @@ export interface AutoEstado {
   ritmo: number | null;
   /** Cambia cuando cambian las vueltas guardadas del auto. */
   versionVueltas: number;
+  /** Ganadas (negativo, perdidas); null fuera de carrera, igual que los tres de las paradas. */
+  cambioPosicion: number | null;
+  paradas: number | null;
+  /** El tiempo en boxes de la última parada, corriendo si sigue en ella. */
+  boxesMs: number | null;
+  vueltasDesdeParada: number | null;
+  /** En km/h. */
+  velocidadMaxima: number | null;
+  incidente: boolean;
+  /** Dónde está en la vuelta, de 0 a 1. */
+  spline: number | null;
 }
 
 /** De una sala que no existe solo llega el estado. */

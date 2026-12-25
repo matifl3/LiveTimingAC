@@ -36,6 +36,12 @@ export const TEXTOS = {
     sinVueltas: 'sin vueltas todavía',
     comparar: 'Comparar con',
     nadie: 'nadie',
+    paradas: 'Paradas',
+    ultimaEnBoxes: 'Última en boxes',
+    vueltasDesdeParada: 'Vueltas desde la última',
+    velocidadMaxima: 'Velocidad máxima',
+    kmh: (velocidad: number) => `${velocidad} km/h`,
+    sinLargada: 'ganadas y paradas contadas desde que la sala recibe la carrera, no desde la largada',
   },
   grafico: {
     titulo: 'Gráfico de ritmo',
@@ -90,6 +96,7 @@ export const TEXTOS = {
     posicion: (piloto: string, antes: number, ahora: number) => `${piloto}: de ${antes}.º a ${ahora}.º`,
     desconectado: (piloto: string) => `${piloto} se desconectó`,
   },
+  incidente: '⚠ posible incidente',
   estadosAuto: { en_pista: 'En pista', boxes: 'Boxes', desconectado: 'Desconectado' },
   vueltasDoblado: (vueltas: number) => `+${vueltas} ${vueltas === 1 ? 'vuelta' : 'vueltas'}`,
 };

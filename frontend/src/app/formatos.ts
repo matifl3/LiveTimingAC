@@ -10,6 +10,11 @@ export function formatearTiempo(ms: number | null): string {
   return `${minutos}:${segundos}`;
 }
 
+/** Las posiciones ganadas (`↑2`) o perdidas (`↓1`); vacío si no cambió o no hay dato. */
+export function formatearCambio(cambio: number | null): string {
+  return cambio ? `${cambio > 0 ? '↑' : '↓'}${Math.abs(cambio)}` : '';
+}
+
 /** Segundos con un decimal (`+1.2`). Un auto doblado muestra las vueltas en lugar del tiempo (RF-9, RF-3). */
 export function formatearGap(ms: number | null, vueltasDoblado: number | null = null): string {
   if (vueltasDoblado !== null) {

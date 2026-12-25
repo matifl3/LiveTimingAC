@@ -36,7 +36,7 @@ class ControladorEstadoTest {
 	@Test
 	void restYStompEntreganLaMismaFoto() throws Exception {
 		publicador.publicar(Map.of(CODIGO,
-				new EstadoSala(CODIGO, EstadoSala.Estado.ACTIVA, null, "monza", null, 2, 0, List.of())));
+				new EstadoSala(CODIGO, EstadoSala.Estado.ACTIVA, null, "monza", null, 2, 0, false, List.of())));
 
 		MockHttpServletResponse respuesta = pedir(CODIGO);
 

@@ -23,10 +23,11 @@ class EstadoSalaTest {
 		JsonNode sala = json.valueToTree(foto(List.of(auto())));
 
 		assertThat(sala.propertyNames()).containsExactlyInAnyOrder("codigo", "estado", "sinDatosMs", "pista",
-				"layout", "tipo", "reinicios", "autos");
+				"layout", "tipo", "reinicios", "largadaVista", "autos");
 		assertThat(sala.get("autos").get(0).propertyNames()).containsExactlyInAnyOrder("i", "posicion", "piloto",
 				"auto", "vueltas", "ultima", "mejor", "gapLider", "intervalo", "vueltasDoblado", "estado", "viejo",
-				"mejorGlobal", "mejorPersonal", "ritmo", "versionVueltas");
+				"mejorGlobal", "mejorPersonal", "ritmo", "versionVueltas", "cambioPosicion", "paradas", "boxesMs",
+				"vueltasDesdeParada", "velocidadMaxima", "incidente", "spline");
 		assertThat(sala.get("layout").isNull()).as("sin dato va como null, no se omite").isTrue();
 		assertThat(sala.get("autos").get(0).get("gapLider").isNull()).isTrue();
 		assertThat(Stream.of(EstadoSala.Estado.values()).map(e -> json.valueToTree(e).asString()))
@@ -63,11 +64,11 @@ class EstadoSalaTest {
 	}
 
 	private static EstadoSala foto(List<AutoEstado> autos) {
-		return new EstadoSala("0123456789abcdef", EstadoSala.Estado.ACTIVA, 0L, "monza", null, 2, 0, autos);
+		return new EstadoSala("0123456789abcdef", EstadoSala.Estado.ACTIVA, 0L, "monza", null, 2, 0, true, autos);
 	}
 
 	private static AutoEstado auto() {
 		return new AutoEstado(0, 1, "Ana", "tcr", 3, 90_000, 89_500, null, null, null, EstadoAuto.EN_PISTA, false,
-				true, false, 90_000, 1);
+				true, false, 90_000, 1, null, null, null, null, null, false, null);
 	}
 }
