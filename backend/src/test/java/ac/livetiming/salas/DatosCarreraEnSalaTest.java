@@ -1,6 +1,7 @@
 package ac.livetiming.salas;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import java.net.InetSocketAddress;
 import java.time.Duration;
@@ -10,6 +11,8 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import ac.livetiming.publicacion.AutoEstado;
+import ac.livetiming.publicacion.EstadoSala;
 import ac.livetiming.recepcion.AutoSesion;
 import ac.livetiming.recepcion.AutoTiming;
 import ac.livetiming.recepcion.Paquete;
@@ -145,7 +148,61 @@ class DatosCarreraEnSalaTest {
 		assertThat(sala().auto(0).carrera().duracionParada()).isNull();
 	}
 
+	// ---------- T-145: la foto ----------
+
+	@Test
+	void laFotoLlevaLosDatosDeCarrera() {
+		largar();
+		timing(corre(0, 2, 1, 212.6), corre(1, 1, 1, 90));
+		timing(boxes(0, 2, 1), corre(1, 1, 1, 90));
+
+		EstadoSala foto = foto();
+
+		assertThat(foto.largadaVista()).isTrue();
+		assertThat(foto.autos()).extracting(AutoEstado::piloto, AutoEstado::cambioPosicion, AutoEstado::paradas,
+				AutoEstado::boxesMs, AutoEstado::velocidadMaxima, AutoEstado::incidente, AutoEstado::spline)
+				.containsExactly(tuple("Beto", 1, 0, null, 90, false, 0.5),
+						tuple("Ana", -1, 1, 0L, 213, false, 0.5));
+		assertThat(foto.autos().get(1).vueltasDesdeParada()).isNull();
+	}
+
+	@Test
+	void sinLargadaVistaLaFotoLoDice() {
+		sesion("monza", 2, "Ana", "Beto");
+		timing(corre(0, 1, 3, 90), corre(1, 2, 3, 90));
+
+		assertThat(foto().largadaVista()).isFalse();
+		assertThat(foto().autos()).extracting(AutoEstado::cambioPosicion).containsExactly(0, 0);
+	}
+
+	@Test
+	void enPracticaVanVaciosSalvoLaVelocidadYElSpline() {
+		sesion("monza", 0, "Ana", "Beto");
+		timing(corre(0, 1, 1, 90), corre(1, 2, 1, 90));
+
+		EstadoSala foto = foto();
+
+		assertThat(foto.largadaVista()).isFalse();
+		assertThat(foto.autos().get(0)).extracting(AutoEstado::cambioPosicion, AutoEstado::paradas, AutoEstado::boxesMs,
+				AutoEstado::vueltasDesdeParada, AutoEstado::incidente, AutoEstado::velocidadMaxima, AutoEstado::spline)
+				.containsExactly(null, null, null, null, false, 90, 0.5);
+	}
+
+	@Test
+	void unDesconectadoNoTieneCambioDePosicion() {
+		largar();
+		timing(new AutoTiming(0, 1, 1, 0, 0.5, 0.0, 0.0, 0.0, 1000, 0, 0, false, false), corre(1, 2, 0, 90));
+
+		assertThat(foto().autos()).extracting(AutoEstado::piloto, AutoEstado::cambioPosicion)
+				.containsExactly(tuple("Beto", 1), tuple("Ana", null));
+	}
+
 	// ---------- ayudas ----------
+
+	private EstadoSala foto() {
+		tick();
+		return sala().foto(reloj.instant());
+	}
 
 	/** Ana primera y Beto segundo en la grilla, y ya corriendo. */
 	private void largar() {

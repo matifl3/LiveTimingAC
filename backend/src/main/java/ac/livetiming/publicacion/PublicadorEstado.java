@@ -66,7 +66,7 @@ public class PublicadorEstado {
 		nuevas.forEach((codigo, foto) -> {
 			// sinDatosMs corre solo: no cuenta como cambio.
 			EstadoSala contenido = new EstadoSala(foto.codigo(), foto.estado(), null, foto.pista(), foto.layout(),
-					foto.tipo(), foto.reinicios(), foto.autos());
+					foto.tipo(), foto.reinicios(), foto.largadaVista(), foto.autos());
 			Publicada anterior = publicadas.get(codigo);
 			boolean repetir = anterior != null && foto.estado() == EstadoSala.Estado.SIN_DATOS
 					&& Duration.between(anterior.en(), ahora).compareTo(REPETIR_SIN_DATOS) >= 0;

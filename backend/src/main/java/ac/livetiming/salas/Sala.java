@@ -173,9 +173,11 @@ public class Sala {
 				.min(Integer::compare).orElse(null);
 		List<AutoEstado> autos = new ArrayList<>();
 		for (int n = 0; n < filas.size(); n++) {
-			autos.add(enLaFoto(filas.get(n), gaps.get(n), mejorGlobal, ahora));
+			autos.add(enLaFoto(filas.get(n), gaps.get(n), mejorGlobal, tipoConfirmado() == CARRERA, ahora));
 		}
-		return new EstadoSala(codigo, estado, sinDatosMs, referenciaPista, referenciaLayout, tipoConfirmado(), reinicios, autos);
+		boolean largadaVista = tipoConfirmado() == CARRERA && (largada == Largada.EN_GRILLA || largada == Largada.VISTA);
+		return new EstadoSala(codigo, estado, sinDatosMs, referenciaPista, referenciaLayout, tipoConfirmado(), reinicios,
+				largadaVista, autos);
 	}
 
 	/** Las vueltas de los autos que tienen historial y nombre; si el actual está vacío, el último que tuvo. */
@@ -193,17 +195,25 @@ public class Sala {
 	}
 
 	/** Las vueltas y los tiempos son los del juego; un tiempo 0 es «sin tiempo». */
-	private static AutoEstado enLaFoto(Fila fila, Gap gap, Integer mejorGlobal, Instant ahora) {
+	private static AutoEstado enLaFoto(Fila fila, Gap gap, Integer mejorGlobal, boolean carrera, Instant ahora) {
 		Auto auto = fila.auto();
 		AutoTiming datos = auto.ultimoTiming();
 		boolean viejo = auto.actualizadoEn() == null
 				|| Duration.between(auto.actualizadoEn(), ahora).compareTo(DATO_VIEJO) > 0;
 		Integer ultima = datos == null ? null : tiempo(datos.ultima());
 		Integer mejor = mejor(auto);
+		DatosCarrera propios = auto.carrera();
+		Integer cambioPosicion = !carrera || propios.referencia() == null || fila.estado() == EstadoAuto.DESCONECTADO
+				? null : propios.referencia() - fila.posicion();
+		Double velocidad = propios.velocidadMaxima();
 		return new AutoEstado(auto.i(), fila.posicion(), fila.piloto(), auto.auto(),
 				datos == null ? null : datos.vueltas(), ultima, mejor, gap.gapLider(), gap.intervalo(), gap.vueltasDoblado(),
 				fila.estado(), viejo, mejor != null && mejor.equals(mejorGlobal), ultima != null && ultima.equals(mejor),
-				auto.historial().ritmo().promedio(), auto.historial().version());
+				auto.historial().ritmo().promedio(), auto.historial().version(), cambioPosicion,
+				carrera ? propios.paradas() : null, carrera ? propios.duracionParada() : null,
+				carrera ? propios.vueltasDesdeParada() : null,
+				velocidad == null ? null : (int) Math.round(velocidad), carrera && propios.incidente(),
+				datos == null ? null : datos.spline());
 	}
 
 	private static Integer mejor(Auto auto) {

@@ -158,3 +158,4 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 - **Rama 14, T-142** (2026-12-25). `DatosCarrera` suma velocidad máxima y posible incidente.
 - **Rama 14, T-143** (2026-12-25). `Largada` y su función de paso. Todavía no la usa nadie (T-144).
 - **Rama 14, T-144** (2026-12-25). Cada auto lleva sus datos de carrera y la sala avanza la largada en cada `Tick`. Todavía no salen en la foto (T-145).
+- **Rama 14, T-145** (2026-12-25). La foto suma `largadaVista` y, por auto, `cambioPosicion`, `paradas`, `boxesMs`, `vueltasDesdeParada`, `velocidadMaxima`, `incidente` y `spline`. Con esto está el backend; la spec general se actualiza en T-149.
