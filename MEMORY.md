@@ -17,7 +17,7 @@ Memoria de trabajo del proyecto: qué se hizo, qué falta y cómo trabajar. Lo q
 
 ## Pendientes
 
-- [ ] **Siguiente paso:** rama 15, fin de sesión (`feature/fin-de-sesion`): escribir su spec. Antes hay que probar dentro de AC cómo se detecta la llegada de cada auto. Las ramas de V2 (12 a 19) están en `Docs/task.md`; el emisor de respaldo y el filtro por clase quedaron fuera (aprobado por el usuario el 2026-12-24). La rama 11, despliegue en el VPS, se hace al final de V2 (decidido por el usuario el 2026-12-24): hasta entonces el caso de dos PCs en redes distintas queda sin probar.
+- [ ] **Siguiente paso:** rama 15, fin de sesión (`feature/fin-de-sesion`): spec, plan y tareas (T-152 a T-170) escritos, falta que el usuario los apruebe. Empieza por la T-152 (diagnóstico en la app) y la T-153 (prueba del usuario en AC): de ellas depende cómo se detecta la llegada de cada auto (D1 del plan). Las ramas de V2 (12 a 19) están en `Docs/task.md`; el emisor de respaldo y el filtro por clase quedaron fuera (aprobado por el usuario el 2026-12-24). La rama 11, despliegue en el VPS, se hace al final de V2 (decidido por el usuario el 2026-12-24): hasta entonces el caso de dos PCs en redes distintas queda sin probar.
 - [ ] T-131 (rama 12): prueba del usuario en una sesión real de AC.
 - [ ] T-151 (rama 14): prueba del usuario de la largada y una parada dentro de AC. Incluye el supuesto sobre la grilla, que está sin probar.
 - [ ] T-113, sin rama asignada: que `tests/listener.py` devuelva un código distinto de 0 si recibió paquetes inválidos (C12).
