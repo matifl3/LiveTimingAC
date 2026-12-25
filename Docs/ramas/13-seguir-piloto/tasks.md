@@ -16,7 +16,7 @@ Cada tarea es de menos de 30 minutos. Se tilda cuando se cumple su línea «Hech
   *Cubre:* RF-11 a RF-15, RF-17. *Hecho cuando:* `tendencia.spec.ts` pasa con acerca y aleja de los dos lados, 99 y 100 ms, boxes, dato viejo, cambio de vecino, vueltas que bajan o saltan, y práctica.
 - [x] **T-134** `eventos.ts`: `detectar`, `proximoVencimiento`, `sinBase` y `visibles`.
   *Cubre:* RF-18, RF-19, RF-21, RF-23. *Hecho cuando:* `eventos.spec.ts` pasa con los cinco textos, 2999 y 3000 ms, vuelta a la posición registrada, tercera posición, desconectado sin cambio de posición, tope de 50 por piloto y filtro.
-- [ ] **T-135** `servicio-seguimiento.ts`: estado, interrupciones, reinicios, temporizador y dirección.
+- [x] **T-135** `servicio-seguimiento.ts`: estado, interrupciones, reinicios, temporizador y dirección.
   *Cubre:* RF-1, RF-2, RF-8, RF-9, RF-15, RF-19, RF-24, RF-25. *Hecho cuando:* `servicio-seguimiento.spec.ts` pasa: la dirección cambia sin sumar historial, un corte y una reconexión o un `sin_datos` no generan eventos, y un reinicio o la sala inactiva vacían el feed.
 
 ## Pantalla
