@@ -21,6 +21,9 @@
           }
           <span class="tipo">{{ textos.tipos[sala.tipo] }}</span>
           <span class="estado">{{ estadoDeLaSala(sala) }}</span>
+          <button type="button" class="ver-eventos" (click)="verEventos()">
+            {{ textos.feed.titulo }}
+          </button>
         </header>
         <app-barra-seguimiento [sala]="sala" />
 
@@ -94,6 +97,8 @@
           (dejar)="seguimiento.dejar()"
           (cerrar)="cerrar()"
         />
+      } @else if (eventos()) {
+        <app-feed-eventos (cerrar)="eventos.set(false)" />
       }
     </div>
   }

@@ -1,0 +1,26 @@
+<div class="encabezado">
+  <h2>{{ textos.feed.titulo }}</h2>
+  <button type="button" class="cerrar" (click)="cerrar.emit()">{{ textos.panel.cerrar }}</button>
+</div>
+
+@if (seguido(); as seguido) {
+  <label class="solo">
+    <input type="checkbox" [checked]="solo()" (change)="solo.set(!solo())" />
+    {{ textos.feed.solo(seguido.piloto!) }}
+  </label>
+}
+@if (eventos().length) {
+  <ol>
+    @for (evento of eventos(); track evento.id) {
+      <li [class.seguido]="esDelSeguido(evento)">
+        <time>{{ hora(evento.hora) }}</time>{{ ' ' }}
+        @if (esDelSeguido(evento)) {
+          <span class="marca">{{ textos.seguimiento.marca }}</span>{{ ' ' }}
+        }
+        <span class="que">{{ evento.texto }}</span>
+      </li>
+    }
+  </ol>
+} @else {
+  <p class="vacio">{{ textos.feed.sinEventos }}</p>
+}

@@ -61,6 +61,11 @@ export const TEXTOS = {
     sinPista: 'sala',
     sinTipo: 'sesion',
   },
+  feed: {
+    titulo: 'Eventos',
+    solo: (piloto: string) => `Solo ${piloto}`,
+    sinEventos: 'sin eventos todavía',
+  },
   seguimiento: {
     seguir: 'Seguir',
     dejar: 'Dejar de seguir',
