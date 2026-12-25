@@ -28,12 +28,16 @@ import ac.livetiming.soporte.ContadoresDiagnostico;
 public class Sala {
 
 	static final int LARGO_CODIGO = 16;
+	private static final int CARRERA = 2;
 	static final Duration SILENCIO_DE_EMISOR = Duration.ofSeconds(5);
 	/** Sin paquetes aceptados desde acá, la sala queda sin datos, y desde el otro, finalizada (RB-16). */
 	private static final Duration SIN_DATOS_DESDE = Duration.ofSeconds(3);
 	private static final Duration FINALIZADA_DESDE = Duration.ofMinutes(2);
 	/** Un auto sin actualizar hace más que esto es dato viejo (RB-15). */
 	private static final Duration DATO_VIEJO = Duration.ofMillis(1500);
+
+	/** Sin datos del auto durante una parada por este tiempo, su duración ya no se sabe (RF-8). */
+	static final Duration HUECO_DE_PARADA = Duration.ofSeconds(3);
 
 	private final String clave;
 	private final String codigo;
@@ -50,6 +54,8 @@ public class Sala {
 	private String layout;
 	private String servidor;
 	private int tipo = -1;
+	/** Qué se vio de la largada; solo avanza en carrera (rama 14). */
+	private Largada largada = Largada.DESCONOCIDA;
 	/** Último valor con dato, contra el que se decide el reinicio (RB-10). */
 	private String referenciaPista;
 	private String referenciaLayout;
@@ -128,6 +134,38 @@ public class Sala {
 		return silencio.compareTo(FINALIZADA_DESDE) < 0 ? EstadoSala.Estado.SIN_DATOS : EstadoSala.Estado.FINALIZADA;
 	}
 
+	/** En cada {@code Tick}, con el plantel entero: un timing llega partido en varios datagramas. */
+	void avanzarCarrera() {
+		if (tipoConfirmado() != CARRERA) {
+			return;
+		}
+		Largada siguiente = Largada.paso(largada, autos());
+		if (siguiente == Largada.EN_GRILLA && largadaEnCurso()) {
+			autos().forEach(Auto::reiniciarCarrera);
+		}
+		largada = siguiente;
+		// Si falta la posición de alguno, las de los demás están corridas y la referencia quedaría mal para siempre.
+		if (largada == Largada.DESCONOCIDA || !Largada.todosConPosicion(autos())) {
+			return;
+		}
+		// En la grilla queda el último orden antes de que alguien se mueva.
+		boolean pisar = Largada.todosEnGrilla(autos());
+		for (Fila fila : Clasificador.clasificar(this)) {
+			// Un desconectado está al final de la tabla: esa no es su posición.
+			if (fila.estado() != EstadoAuto.DESCONECTADO) {
+				fila.auto().carrera().fijarReferencia(fila.posicion(), pisar);
+			}
+		}
+	}
+
+	private boolean largadaEnCurso() {
+		return tipoConfirmado() == CARRERA && (largada == Largada.VISTA || largada == Largada.NO_VISTA);
+	}
+
+	Largada largada() {
+		return largada;
+	}
+
 	/** La foto inmutable para REST y STOMP (RB-15, RC): sin la clave ni la IP (C8). */
 	EstadoSala foto(Instant ahora) {
 		EstadoSala.Estado estado = estado(ahora);
@@ -139,9 +177,11 @@ public class Sala {
 				.min(Integer::compare).orElse(null);
 		List<AutoEstado> autos = new ArrayList<>();
 		for (int n = 0; n < filas.size(); n++) {
-			autos.add(enLaFoto(filas.get(n), gaps.get(n), mejorGlobal, ahora));
+			autos.add(enLaFoto(filas.get(n), gaps.get(n), mejorGlobal, tipoConfirmado() == CARRERA, ahora));
 		}
-		return new EstadoSala(codigo, estado, sinDatosMs, referenciaPista, referenciaLayout, tipoConfirmado(), reinicios, autos);
+		boolean largadaVista = tipoConfirmado() == CARRERA && (largada == Largada.EN_GRILLA || largada == Largada.VISTA);
+		return new EstadoSala(codigo, estado, sinDatosMs, referenciaPista, referenciaLayout, tipoConfirmado(), reinicios,
+				largadaVista, autos);
 	}
 
 	/** Las vueltas de los autos que tienen historial y nombre; si el actual está vacío, el último que tuvo. */
@@ -159,17 +199,28 @@ public class Sala {
 	}
 
 	/** Las vueltas y los tiempos son los del juego; un tiempo 0 es «sin tiempo». */
-	private static AutoEstado enLaFoto(Fila fila, Gap gap, Integer mejorGlobal, Instant ahora) {
+	private static AutoEstado enLaFoto(Fila fila, Gap gap, Integer mejorGlobal, boolean carrera, Instant ahora) {
 		Auto auto = fila.auto();
 		AutoTiming datos = auto.ultimoTiming();
 		boolean viejo = auto.actualizadoEn() == null
 				|| Duration.between(auto.actualizadoEn(), ahora).compareTo(DATO_VIEJO) > 0;
 		Integer ultima = datos == null ? null : tiempo(datos.ultima());
 		Integer mejor = mejor(auto);
+		DatosCarrera propios = auto.carrera();
+		Integer cambioPosicion = !carrera || propios.referencia() == null || fila.estado() == EstadoAuto.DESCONECTADO
+				? null : propios.referencia() - fila.posicion();
+		Double velocidad = propios.velocidadMaxima();
+		// Sin datos desde hace rato, el tiempo de una parada abierta ya no es su duración (RF-8).
+		boolean paradaCortada = propios.enParada() && (auto.actualizadoEn() == null
+				|| Duration.between(auto.actualizadoEn(), ahora).compareTo(HUECO_DE_PARADA) >= 0);
 		return new AutoEstado(auto.i(), fila.posicion(), fila.piloto(), auto.auto(),
 				datos == null ? null : datos.vueltas(), ultima, mejor, gap.gapLider(), gap.intervalo(), gap.vueltasDoblado(),
 				fila.estado(), viejo, mejor != null && mejor.equals(mejorGlobal), ultima != null && ultima.equals(mejor),
-				auto.historial().ritmo().promedio(), auto.historial().version());
+				auto.historial().ritmo().promedio(), auto.historial().version(), cambioPosicion,
+				carrera ? propios.paradas() : null, carrera && !paradaCortada ? propios.duracionParada() : null,
+				carrera ? propios.vueltasDesdeParada() : null,
+				velocidad == null ? null : (int) Math.round(velocidad), carrera && propios.incidente(),
+				datos == null ? null : datos.spline());
 	}
 
 	private static Integer mejor(Auto auto) {
@@ -247,6 +298,7 @@ public class Sala {
 				continue;
 			}
 			auto.actualizar(datos, timing.ts(), ahora);
+			auto.carrera().aplicar(datos, timing.ts(), largadaEnCurso());
 			aplicado = true;
 		}
 		return aplicado;
@@ -260,6 +312,7 @@ public class Sala {
 		if (cambio(referenciaTipo, nuevoTipo) || cambio(referenciaPista, sesion.pista()) || cambio(referenciaLayout, sesion.layout())
 				|| cambio(referenciaServidor, nuevoServidor)) {
 			plantel.clear();
+			largada = Largada.DESCONOCIDA;
 			reinicios++;
 		}
 		referenciaPista = sesion.pista() != null ? sesion.pista() : referenciaPista;

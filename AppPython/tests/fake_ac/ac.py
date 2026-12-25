@@ -34,12 +34,13 @@ _ui = {'siguiente': 1, 'textos': {}, 'mostrar_ui': True}
 
 
 def configurar(n_autos=20, pista='ks_monza', layout='', servidor='Servidor de prueba',
-               desconectados=0, semilla=1, silencioso=False, mostrar_ui=False):
+               desconectados=0, semilla=1, silencioso=False, mostrar_ui=False, largada=0):
     rnd = random.Random(semilla)
     _sim['pista'] = pista
     _sim['layout'] = layout
     _sim['servidor'] = servidor
     _sim['reloj'] = 0.0
+    _sim['largada'] = largada
     _sim['silencioso'] = silencioso
     _ui['mostrar_ui'] = mostrar_ui
     autos = []
@@ -59,7 +60,12 @@ def configurar(n_autos=20, pista='ks_monza', layout='', servidor='Servidor de pr
             'pit_vuelta': rnd.randint(3, 8),
             'pit_hecho': False,
             'rnd': random.Random(semilla * 100 + i),
+            'detencion': 0.0,                     # segundos parado en su box
         })
+    if largada:
+        for i in (1, 3):
+            if i < len(autos):
+                autos[i]['pit_vuelta'] = 1        # paran pronto, para verlo
     _sim['autos'] = autos
 
 
@@ -69,6 +75,9 @@ def _spline(a):
 
 def _en_pitlane(a):
     s = _spline(a)
+    if _sim['largada']:
+        # Entra antes de la linea y sale despues: la salida desde la grilla no cae en el pit lane.
+        return (s > 0.96 and a['vueltas'] == a['pit_vuelta']) or (s < 0.04 and a['vueltas'] == a['pit_vuelta'] + 1)
     return a['vueltas'] == a['pit_vuelta'] and not a['pit_hecho'] and (s > 0.96 or s < 0.04)
 
 
@@ -81,9 +90,24 @@ def _vel_objetivo(a):
     return base * a['ritmo']
 
 
+def _frenado(a, k, dt):
+    """Con largada: la parada en boxes y el tercer auto, que queda detenido 30 s en la pista."""
+    if _en_pitlane(a) and _spline(a) > 0.98 and a['detencion'] < 6.0:
+        a['detencion'] += dt
+        return True
+    carrera = _sim['reloj'] - _sim['largada']
+    return k == 2 and 20.0 <= carrera < 50.0
+
+
 def avanzar(dt):
     _sim['reloj'] += dt
-    for a in _sim['autos']:
+    # Antes de largar la grilla esta detenida.
+    if _sim['reloj'] < _sim['largada']:
+        return
+    for k, a in enumerate(_sim['autos']):
+        if _sim['largada'] and _frenado(a, k, dt):
+            a['vel'] = 0.0
+            continue
         if not a['conectado']:
             a['vel'] = 0.0
             continue

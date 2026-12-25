@@ -26,6 +26,13 @@ export function auto(cambios: Partial<AutoEstado> = {}): AutoEstado {
     mejorPersonal: false,
     ritmo: 83000,
     versionVueltas: 1,
+    cambioPosicion: null,
+    paradas: 0,
+    boxesMs: null,
+    vueltasDesdeParada: null,
+    velocidadMaxima: null,
+    incidente: false,
+    spline: 0.5,
     ...cambios,
   };
 }
@@ -39,6 +46,7 @@ export function sala(cambios: Partial<EstadoSala> = {}): EstadoSala {
     layout: 'gp',
     tipo: 2,
     reinicios: 0,
+    largadaVista: true,
     autos: [auto()],
     ...cambios,
   };

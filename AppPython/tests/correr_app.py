@@ -50,12 +50,15 @@ def main():
     p.add_argument('--silencioso', action='store_true', help='no imprimir ac.log ni la ventana')
     p.add_argument('--cambio', type=float, default=0,
                    help='a los N s simula un cambio de sesion (layout nuevo y un piloto que entra)')
+    p.add_argument('--largada', type=float, default=0,
+                   help='segundos simulados de grilla detenida; suma paradas en boxes y un auto que se queda')
     p.add_argument('--archivo-sala',
                    default=os.path.join(tempfile.gettempdir(), 'LiveTiming-simulador', 'sala.txt'),
                    help='donde guardar la clave; por defecto uno temporal, para no tocar el %%APPDATA%% real')
     a = p.parse_args()
 
-    ac.configurar(n_autos=a.autos, desconectados=a.desconectados, silencioso=a.silencioso)
+    ac.configurar(n_autos=a.autos, desconectados=a.desconectados, silencioso=a.silencioso,
+                  largada=a.largada)
     memoria = crear_memoria_compartida(a.tipo)
     paquete = 1
 

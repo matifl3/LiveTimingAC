@@ -1,7 +1,7 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { EstadoSala, RespuestaSala } from './estado-sala';
+import { AutoEstado, EstadoSala, RespuestaSala } from './estado-sala';
 import { auto, CODIGO, mostrar, sala } from './pantalla-falsa';
 import { TEXTOS } from './textos';
 import { VueltasAuto, VueltasSala } from './vueltas-sala';
@@ -305,5 +305,58 @@ describe('panel-piloto', () => {
     actualizar();
 
     expect(texto('app-panel-piloto .aviso')).toEqual([TEXTOS.sinConexion]);
+  });
+});
+
+describe('panel-piloto: datos de carrera', () => {
+  async function abrir(fila: Partial<AutoEstado>, cambios: Partial<EstadoSala> = {}) {
+    const pantalla = await mostrar(sala({ autos: [auto(fila)], ...cambios }));
+    pantalla.dom.querySelector<HTMLElement>('tbody tr')!.click();
+    pantalla.actualizar();
+    return pantalla;
+  }
+
+  it('muestra las paradas, la última y la velocidad máxima', async () => {
+    const { texto } = await abrir({
+      paradas: 2,
+      boxesMs: 65400,
+      vueltasDesdeParada: 3,
+      velocidadMaxima: 247,
+    });
+
+    expect(texto('app-panel-piloto .carrera div')).toEqual([
+      'Paradas 2',
+      'Última en boxes 1:05.400',
+      'Vueltas desde la última 3',
+      'Velocidad máxima 247 km/h',
+    ]);
+    expect(texto('app-panel-piloto .nota')).toEqual([]);
+  });
+
+  it('sin paradas ni velocidad muestra 0 y —', async () => {
+    const { texto } = await abrir({ paradas: 0 });
+
+    expect(texto('app-panel-piloto .carrera div')).toEqual([
+      'Paradas 0',
+      'Última en boxes —',
+      'Vueltas desde la última —',
+      'Velocidad máxima —',
+    ]);
+  });
+
+  it('sin largada vista aclara desde cuándo se cuenta', async () => {
+    const { texto } = await abrir({}, { largadaVista: false });
+
+    expect(texto('app-panel-piloto .nota')).toEqual([TEXTOS.panel.sinLargada]);
+  });
+
+  it('en práctica deja solo la velocidad máxima', async () => {
+    const { texto } = await abrir(
+      { paradas: null, velocidadMaxima: 180 },
+      { tipo: 0, largadaVista: false },
+    );
+
+    expect(texto('app-panel-piloto .carrera div')).toEqual(['Velocidad máxima 180 km/h']);
+    expect(texto('app-panel-piloto .nota')).toEqual([]);
   });
 });
