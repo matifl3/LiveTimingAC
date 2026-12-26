@@ -128,7 +128,7 @@ El objetivo es que quien abre el link sepa cuánto falta, vea la llegada de cada
 - Lo nuevo tiene su fila en el plan maestro (C3) y la spec general lo refleja.
 - Los tests del backend, del frontend y de la app pasan, y `check_py33.py` sale con 0 (C12).
 - Probado en Chrome, a 360 px y en escritorio, con el simulador.
-- Probado dentro de AC con una carrera completa (T-170).
+- Probado dentro de AC con una carrera completa (T-174).
 
 ## Dudas abiertas
 
