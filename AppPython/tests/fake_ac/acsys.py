@@ -13,3 +13,4 @@ class CS(object):
     LapCount = 13
     NormalizedSplinePosition = 20
     WorldPosition = 21
+    RaceFinished = 22

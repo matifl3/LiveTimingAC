@@ -122,7 +122,15 @@ motivo. Por eso el backend tiene que responder desde la misma IP a la que la app
 Con `diagnostico=1` la app escribe en el log la versión de Python, el contenido de
 `stdlib64`, `dir(ac)`, `dir(acsys.CS)`, qué funciones encontró (`DIAG OK`) o no
 (`DIAG FALTA`), y a los 3, 18 y 33 s los valores crudos de los autos 0, 1 y el
-enfocado. Una vez que todo anda, conviene `diagnostico=0`.
+enfocado.
+
+Además anota lo que pasa al terminar una sesión, con el `ts` de la app:
+
+- `DIAG FIN auto`: cada cambio de `RaceFinished`, vueltas o conexión de cualquier auto, y
+  cuando se borra su mejor vuelta. Desde que termina el primero, también los de posición y boxes.
+- `DIAG FIN sesion`: tiempo restante, total de vueltas, bandera y tipo, cada 10 s y al cambiar.
+
+Una vez que todo anda, conviene `diagnostico=0`.
 
 ## Pruebas fuera del juego
 
