@@ -113,7 +113,10 @@ public class RegistroSalas {
 	Map<String, EstadoSala> fotos() {
 		Instant ahora = reloj.instant();
 		porCodigo.values().forEach(Sala::avanzarCarrera);
-		return porCodigo.values().stream().collect(Collectors.toMap(Sala::codigo, sala -> sala.foto(ahora)));
+		Map<String, EstadoSala> fotos = porCodigo.values().stream()
+				.collect(Collectors.toMap(Sala::codigo, sala -> sala.foto(ahora)));
+		porCodigo.values().forEach(sala -> sala.recordar(fotos.get(sala.codigo()), ahora));
+		return fotos;
 	}
 
 	/** Las vueltas de cada sala, por código. */

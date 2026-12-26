@@ -13,6 +13,7 @@ import java.util.TreeMap;
 
 import ac.livetiming.publicacion.AutoEstado;
 import ac.livetiming.publicacion.EstadoSala;
+import ac.livetiming.publicacion.ResultadoSesion;
 import ac.livetiming.publicacion.VueltasSala;
 import ac.livetiming.recepcion.AutoSesion;
 import ac.livetiming.recepcion.AutoTiming;
@@ -54,6 +55,7 @@ public class Sala {
 	private String layout;
 	private String servidor;
 	private int tipo = -1;
+	private final SesionAnterior sesionAnterior = new SesionAnterior();
 	/** Qué se vio de la largada; solo avanza en carrera (rama 14). */
 	private Largada largada = Largada.DESCONOCIDA;
 	/** Último valor con dato, contra el que se decide el reinicio (RB-10). */
@@ -139,6 +141,10 @@ public class Sala {
 		if (tipoConfirmado() != CARRERA) {
 			return;
 		}
+		if (Largada.esNuevaLargada(autos())) {
+			sesionAnterior.archivar();
+			autos().forEach(Auto::volverALargar);
+		}
 		Largada siguiente = Largada.paso(largada, autos());
 		if (siguiente == Largada.EN_GRILLA && largadaEnCurso()) {
 			autos().forEach(Auto::reiniciarCarrera);
@@ -162,6 +168,16 @@ public class Sala {
 		return tipoConfirmado() == CARRERA && (largada == Largada.VISTA || largada == Largada.NO_VISTA);
 	}
 
+	/** Con cada foto, por si es la última de la sesión (RB-27). */
+	void recordar(EstadoSala foto, Instant ahora) {
+		sesionAnterior.enCadaTick(foto, ahora);
+	}
+
+	/** El resultado guardado; null si no hay. */
+	ResultadoSesion anterior() {
+		return sesionAnterior.guardada();
+	}
+
 	Largada largada() {
 		return largada;
 	}
@@ -181,7 +197,7 @@ public class Sala {
 		}
 		boolean largadaVista = tipoConfirmado() == CARRERA && (largada == Largada.EN_GRILLA || largada == Largada.VISTA);
 		return new EstadoSala(codigo, estado, sinDatosMs, referenciaPista, referenciaLayout, tipoConfirmado(), reinicios,
-				largadaVista, autos);
+				largadaVista, sesionAnterior.numero(), autos);
 	}
 
 	/** Las vueltas de los autos que tienen historial y nombre; si el actual está vacío, el último que tuvo. */
@@ -311,6 +327,7 @@ public class Sala {
 		Integer nuevoTipo = sesion.tipo() >= 0 ? sesion.tipo() : null;
 		if (cambio(referenciaTipo, nuevoTipo) || cambio(referenciaPista, sesion.pista()) || cambio(referenciaLayout, sesion.layout())
 				|| cambio(referenciaServidor, nuevoServidor)) {
+			sesionAnterior.archivar();
 			plantel.clear();
 			largada = Largada.DESCONOCIDA;
 			reinicios++;

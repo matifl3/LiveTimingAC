@@ -88,6 +88,16 @@ class Auto {
 		}
 	}
 
+	/** Empieza otra carrera. A quien le bajaron las vueltas ya se le borró todo; falta el desconectado. */
+	void volverALargar() {
+		if (!bajaron) {
+			historial.reiniciar();
+			reiniciarCarrera();
+			borrarCruces();
+		}
+		bajaron = false;
+	}
+
 	/** Si completó alguna vuelta en la sesión, aunque después le hayan bajado. */
 	boolean corrio() {
 		return bajaron || historial.vueltasContadas() != null && historial.vueltasContadas() > 0;

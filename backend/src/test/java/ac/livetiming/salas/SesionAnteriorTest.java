@@ -131,7 +131,7 @@ class SesionAnteriorTest {
 	}
 
 	private static EstadoSala foto(int tipo, AutoEstado... autos) {
-		return new EstadoSala("0123456789abcdef", EstadoSala.Estado.ACTIVA, null, "monza", "gp", tipo, 0, false,
+		return new EstadoSala("0123456789abcdef", EstadoSala.Estado.ACTIVA, null, "monza", "gp", tipo, 0, false, 0,
 				List.of(autos));
 	}
 
