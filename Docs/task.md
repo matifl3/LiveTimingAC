@@ -35,13 +35,13 @@ La rama 11 se hace última, después de las ramas de V2, aunque conserva su núm
 | 12 | [Vueltas y ritmo](ramas/12-vueltas-y-ritmo/) | `feature/vueltas-y-ritmo` | Detalle por piloto, gráfico de ritmo, columna de ritmo y exportar CSV/JSON | backend, frontend |
 | 13 | [Seguir a un piloto](ramas/13-seguir-piloto/) | `feature/seguir-piloto` | `?piloto=7`, tendencia y feed de eventos | frontend |
 | 14 | [Datos de carrera](ramas/14-datos-carrera/) | `feature/datos-carrera` | Posiciones ganadas y perdidas, paradas, velocidad máxima, posible incidente y barra de posición en pista | backend, frontend |
-| 15 | Fin de sesión | `feature/fin-de-sesion` | Tiempo restante, vueltas totales, bandera a cuadros, resultado final y sesión anterior | app, protocolo, backend, frontend |
+| 15 | [Fin de sesión](ramas/15-fin-de-sesion/) | `feature/fin-de-sesion` | Tiempo restante, vueltas totales, bandera a cuadros, resultado final y sesión anterior | app, protocolo, backend, frontend |
 | 16 | Entrada sin link | `feature/entrada-sin-link` | PIN, sala recordada, coincidencia por IP y pantalla de inicio | app, backend, frontend |
 | 17 | Mapa | `feature/mapa` | Autos sobre la pista con movimiento interpolado | a definir |
 | 18 | Sectores | `feature/sectores` | Sectores violeta y verde | a definir |
 | 19 | Presentación | `feature/presentacion` | Tema oscuro, modo compacto y pantalla completa, QR y ES/EN | frontend |
 
-Quedan fuera de estas ramas el emisor de respaldo y el filtro por clase. La rama 15 necesita pruebas dentro de AC antes de su spec (cómo se detecta la llegada de cada auto). En la 17 falta resolver de dónde sale el trazado, y en la 18, los tiempos de sector de todos los autos.
+Quedan fuera de estas ramas el emisor de respaldo y el filtro por clase. La rama 15 empieza con una prueba dentro de AC (T-152 a T-154): de ella depende cómo se detecta la llegada de cada auto. En la 17 falta resolver de dónde sale el trazado, y en la 18, los tiempos de sector de todos los autos.
 
 ## Cómo revisar una rama
 

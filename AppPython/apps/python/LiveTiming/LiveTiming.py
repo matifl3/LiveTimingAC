@@ -70,7 +70,7 @@ def _diag_entorno():
     lector.log('DIAG app_dir {0}'.format(APP_DIR))
     lector.log('DIAG stdlib64 existe={0} contenido={1}'.format(
         os.path.isdir(STDLIB_DIR), os.listdir(STDLIB_DIR) if os.path.isdir(STDLIB_DIR) else []))
-    for nombre in ('socket', '_socket', 'mmap', 'json', 'traceback'):
+    for nombre in ('socket', '_socket', 'mmap', 'struct', 'json', 'traceback'):
         try:
             m = __import__(nombre)
             lector.log('DIAG import {0}: OK ({1})'.format(nombre, getattr(m, '__file__', 'builtin')))
@@ -137,9 +137,13 @@ def _tick():
         _emisor.reintentar()
         _emisor.leer_acks()
         _quizas_enviar_sesion(ahora)
-        _emisor.enviar('timing', {'ts': int(ahora * 1000)}, _lector.leer_autos())
+        ts = int(ahora * 1000)
+        autos = _lector.leer_autos()
+        _emisor.enviar('timing', {'ts': ts}, autos)
     _actualizar_ventana()
     _quizas_diagnostico(ahora)
+    if _cfg.diagnostico and _emisor is not None:
+        _lector.diagnostico_fin(ts, autos)
 
 
 def _quizas_enviar_sesion(ahora):
