@@ -113,6 +113,56 @@ class SesionAnteriorTest {
 		assertThat(anterior.guardada().tipo()).isEqualTo(CARRERA);
 	}
 
+	@Test
+	void laBajaDeUnoSoloNoFrenaElResultadoDeLosDemas() {
+		anterior.enCadaTick(dos(5, 90_000, 4, EstadoAuto.EN_PISTA), INICIO);
+		anterior.enCadaTick(dos(5, 90_000, 0, EstadoAuto.BOXES), INICIO);
+		anterior.enCadaTick(dos(6, 88_000, 0, EstadoAuto.BOXES), INICIO.plusSeconds(3));
+		anterior.archivar();
+
+		assertThat(anterior.guardada().autos()).extracting(ResultadoSesion.Auto::vueltas).containsExactly(6, 0);
+		assertThat(anterior.guardada().autos().getFirst().mejor()).isEqualTo(88_000);
+	}
+
+	@Test
+	void elBorradoQueLlegaEnPartesTambienValeLoDeAntes() {
+		anterior.enCadaTick(dos(5, 90_000, 4, EstadoAuto.EN_PISTA), INICIO);
+		anterior.enCadaTick(dos(5, 90_000, 0, EstadoAuto.EN_PISTA), INICIO);
+		anterior.enCadaTick(dos(0, null, 0, EstadoAuto.EN_PISTA), INICIO.plusMillis(1_999));
+		anterior.enCadaTick(dos(0, null, 0, EstadoAuto.EN_PISTA), INICIO.plusSeconds(9));
+		anterior.archivar();
+
+		assertThat(anterior.guardada().autos()).extracting(ResultadoSesion.Auto::vueltas).containsExactly(5, 4);
+	}
+
+	@Test
+	void unaBajaSueltaAnteriorNoGastaElPlazoDelBorrado() {
+		anterior.enCadaTick(dos(5, 90_000, 4, EstadoAuto.EN_PISTA), INICIO);
+		anterior.enCadaTick(dos(5, 90_000, 0, EstadoAuto.BOXES), INICIO);
+		anterior.enCadaTick(dos(5, 90_000, 0, EstadoAuto.BOXES), INICIO.plusSeconds(2));
+		anterior.enCadaTick(dos(0, null, 0, EstadoAuto.BOXES), INICIO.plusSeconds(8));
+		anterior.enCadaTick(dos(0, null, 0, EstadoAuto.BOXES), INICIO.plusSeconds(12));
+		anterior.archivar();
+
+		assertThat(anterior.guardada().autos().getFirst().vueltas()).isEqualTo(5);
+	}
+
+	@Test
+	void unDesconectadoQueConservaSusVueltasNoHaceSueltaLaBaja() {
+		anterior.enCadaTick(dos(5, 90_000, 4, EstadoAuto.DESCONECTADO), INICIO);
+		anterior.enCadaTick(dos(0, null, 4, EstadoAuto.DESCONECTADO), INICIO);
+		anterior.enCadaTick(dos(0, null, 4, EstadoAuto.DESCONECTADO), INICIO.plusSeconds(9));
+		anterior.archivar();
+
+		assertThat(anterior.guardada().autos()).extracting(ResultadoSesion.Auto::vueltas).containsExactly(5, 4);
+	}
+
+	/** Ana con lo que se pide y Beto con sus vueltas, sin tiempo. */
+	private static EstadoSala dos(int vueltasAna, Integer mejorAna, int vueltasBeto, EstadoAuto beto) {
+		return foto(QUALY, auto(0, 1, "Ana", vueltasAna, mejorAna, EstadoAuto.EN_PISTA),
+				auto(1, 2, "Beto", vueltasBeto, null, beto));
+	}
+
 	private Integer vueltasGuardadasTrasBorrar(AutoEstado despues, long ms) {
 		return trasBorrar(despues, ms).vueltas();
 	}

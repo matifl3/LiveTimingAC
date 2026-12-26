@@ -161,6 +161,91 @@ class SesionAnteriorEnSalaTest {
 		assertThat(guardado()).isNull();
 	}
 
+	@Test
+	void lasVueltasDeLaQualyQueSiguenLlegandoNoSonDeLaCarrera() {
+		sesion("monza", "s1", 1, "Ana", "Beto");
+		timing(corre(0, 5, 90), corre(1, 4, 90));
+		tick();
+		// El tipo cambia antes de que el juego borre las vueltas.
+		sesion("monza", "s1", 2, "Ana", "Beto");
+		timing(corre(0, 5, 90), corre(1, 4, 90));
+		tick();
+
+		volverALaGrilla();
+
+		assertThat(tick().anterior()).isEqualTo(1);
+		assertThat(guardado().tipo()).isEqualTo(1);
+	}
+
+	@Test
+	void unDesconectadoConVueltasViejasQueVuelveEnLaPrimeraVueltaNoGuardaDeNuevo() {
+		sesion("monza", "s1", 2, "Ana", "Beto");
+		timing(corre(0, 5, 90), ido(1, 4));
+		tick();
+		timing(corre(0, 0, 0), ido(1, 4));
+		tick();
+		timing(corre(0, 0, 0), ido(1, 4));
+		assertThat(tick().anterior()).isEqualTo(1);
+		// Ya largaron y el juego sigue mandando las vueltas viejas de Beto.
+		timing(corre(0, 0, 90), ido(1, 4));
+		tick();
+
+		timing(corre(0, 0, 90), corre(1, 0, 0));
+		tick();
+		timing(corre(0, 0, 90), corre(1, 0, 0));
+
+		assertThat(tick().anterior()).isEqualTo(1);
+		assertThat(guardado().autos()).extracting(ResultadoSesion.Auto::vueltas).containsExactly(5, 4);
+	}
+
+	@Test
+	void siSeVanLosDemasUnaBajaViejaNoEsUnaNuevaLargada() {
+		correr();
+		timing(corre(0, 0, 0), corre(1, 5, 90));
+		tick();
+		timing(corre(0, 0, 0), corre(1, 5, 90));
+		tick();
+		timing(corre(0, 0, 0), corre(1, 6, 90));
+		tick();
+
+		timing(corre(0, 0, 0), ido(1, 6));
+
+		assertThat(tick().anterior()).isZero();
+		assertThat(sala().auto(1).vueltas()).isNotEmpty();
+	}
+
+	@Test
+	void unaBajaViejaNoImpideVerLaNuevaLargadaDeLosDemas() {
+		correr();
+		timing(corre(0, 0, 0), corre(1, 5, 90));
+		tick();
+		timing(corre(0, 0, 0), corre(1, 5, 90));
+		tick();
+
+		volverALaGrilla();
+
+		assertThat(tick().anterior()).isEqualTo(1);
+	}
+
+	@Test
+	void unaCarreraVueltaALargarSinVueltasConservaElResultado() {
+		sesion("monza", "s1", 2, "Ana", "Beto");
+		timing(corre(0, 5, 90), ido(1, 4));
+		tick();
+		timing(corre(0, 0, 0), ido(1, 4));
+		tick();
+		timing(corre(0, 0, 0), ido(1, 4));
+		assertThat(tick().anterior()).isEqualTo(1);
+		reloj.avanzar(Duration.ofSeconds(3));
+		timing(corre(0, 0, 90), ido(1, 4));
+		tick();
+
+		sesion("monza", "s1", 0, "Ana", "Beto");
+
+		assertThat(tick().anterior()).isEqualTo(1);
+		assertThat(guardado().autos()).extracting(ResultadoSesion.Auto::vueltas).containsExactly(5, 4);
+	}
+
 	// ---------- ayudas ----------
 
 	private void correr() {

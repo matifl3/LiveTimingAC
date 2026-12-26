@@ -4,6 +4,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -50,6 +51,8 @@ public class Sala {
 
 	private final ContadoresDiagnostico contadores;
 	private final Map<Integer, Auto> plantel = new TreeMap<>();
+	/** Vueltas de cada lugar al reiniciar: el juego puede seguir mandándolas un rato en la sesión nueva. */
+	private final Map<Integer, Integer> vueltasAntesDelReinicio = new HashMap<>();
 	/** Cabecera tal como llegó en el último sesion. */
 	private String pista;
 	private String layout;
@@ -142,8 +145,10 @@ public class Sala {
 			return;
 		}
 		if (Largada.esNuevaLargada(autos())) {
-			sesionAnterior.archivar();
+			archivar();
 			autos().forEach(Auto::volverALargar);
+		} else if (Largada.algunoSigueCorriendo(autos())) {
+			autos().forEach(Auto::marcarBajaSuelta);
 		}
 		Largada siguiente = Largada.paso(largada, autos());
 		if (siguiente == Largada.EN_GRILLA && largadaEnCurso()) {
@@ -161,6 +166,15 @@ public class Sala {
 			if (fila.estado() != EstadoAuto.DESCONECTADO) {
 				fila.auto().carrera().fijarReferencia(fila.posicion(), pisar);
 			}
+		}
+	}
+
+	/** Guarda el resultado si alguien completó una vuelta; las de la sesión anterior no cuentan (RF-17). */
+	private void archivar() {
+		if (autos().stream().anyMatch(Auto::corrio)) {
+			sesionAnterior.archivar();
+		} else {
+			sesionAnterior.descartar();
 		}
 	}
 
@@ -327,7 +341,9 @@ public class Sala {
 		Integer nuevoTipo = sesion.tipo() >= 0 ? sesion.tipo() : null;
 		if (cambio(referenciaTipo, nuevoTipo) || cambio(referenciaPista, sesion.pista()) || cambio(referenciaLayout, sesion.layout())
 				|| cambio(referenciaServidor, nuevoServidor)) {
-			sesionAnterior.archivar();
+			archivar();
+			vueltasAntesDelReinicio.clear();
+			plantel.forEach((i, auto) -> vueltasAntesDelReinicio.put(i, auto.historial().vueltasContadas()));
 			plantel.clear();
 			largada = Largada.DESCONOCIDA;
 			reinicios++;
@@ -350,7 +366,7 @@ public class Sala {
 
 	private void upsert(List<AutoSesion> autos) {
 		for (AutoSesion datos : autos) {
-			plantel.computeIfAbsent(datos.i(), Auto::new).actualizar(datos);
+			plantel.computeIfAbsent(datos.i(), i -> new Auto(i, vueltasAntesDelReinicio.get(i))).actualizar(datos);
 		}
 	}
 

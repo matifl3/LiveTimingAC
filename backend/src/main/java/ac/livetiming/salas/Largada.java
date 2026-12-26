@@ -37,10 +37,16 @@ enum Largada {
 	/**
 	 * Si se volvió a largar la misma sesión: a todos los conectados que ya habían corrido les bajaron las vueltas.
 	 * Vale también para la vuelta a la grilla. Quien nunca largó no cuenta: si solo queda él, no se vuelve a largar.
+	 * Tampoco alcanza con bajas sueltas: quien se reconectó y queda solo no vuelve a largar.
 	 */
 	static boolean esNuevaLargada(Collection<Auto> autos) {
-		List<Auto> corrieron = autos.stream().filter(Largada::presente).filter(Auto::corrio).toList();
-		return !corrieron.isEmpty() && corrieron.stream().allMatch(Auto::bajaronSusVueltas);
+		return !algunoSigueCorriendo(autos)
+				&& autos.stream().filter(Largada::presente).anyMatch(a -> a.bajaronSusVueltas() && !a.bajaSuelta());
+	}
+
+	/** Si algún conectado conserva las vueltas que hizo: las bajas que haya son sueltas. */
+	static boolean algunoSigueCorriendo(Collection<Auto> autos) {
+		return autos.stream().filter(Largada::presente).anyMatch(a -> a.corrio() && !a.bajaronSusVueltas());
 	}
 
 	/** Si todos los conectados con piloto ya informaron su posición. */

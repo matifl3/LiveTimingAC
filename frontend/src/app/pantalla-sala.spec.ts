@@ -146,13 +146,29 @@ describe('Ver la sesión anterior', () => {
     responder(1);
 
     expect(viendo()).toBe(true);
-    for (const selector of ['app-barra-pista', '.sala > table', 'app-descarga']) {
+    for (const selector of ['app-barra-pista', '.sala > table']) {
       expect(dom.querySelector(selector), selector).toBeNull();
     }
+    expect(dom.querySelector<HTMLElement>('app-descarga')!.hidden).toBe(true);
 
     tocar('app-resultado-anterior .volver');
     expect(viendo()).toBe(false);
     expect(dom.querySelector('.sala > table')).not.toBeNull();
+    expect(dom.querySelector<HTMLElement>('app-descarga')!.hidden).toBe(false);
+  });
+
+  it('no corta una descarga en curso, y al volver se ve si falló', async () => {
+    const { tocar, actualizar, texto } = await abrir();
+    tocar('app-descarga button');
+    const pedido = TestBed.inject(HttpTestingController).expectOne(`/api/salas/${CODIGO}/vueltas`);
+
+    tocar('.ver-anterior');
+    expect(pedido.cancelled).toBe(false);
+    pedido.flush(null, { status: 500, statusText: 'error' });
+    actualizar();
+    tocar('app-resultado-anterior .volver');
+
+    expect(texto('app-descarga .fallo')).toHaveLength(1);
   });
 
   it('cierra el panel y el feed, y conserva el seguimiento', async () => {

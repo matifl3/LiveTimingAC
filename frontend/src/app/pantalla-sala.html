@@ -107,8 +107,9 @@
               </tbody>
             </table>
           }
-          <app-descarga [codigo]="sala.codigo" />
         }
+        <!-- Se esconde sin sacarla: sacarla cortaría una descarga en curso, sin aviso. -->
+        <app-descarga [codigo]="sala.codigo" [hidden]="viendoAnterior()" />
       </div>
       @if (filaAbierta(); as fila) {
         <app-panel-piloto

@@ -2,6 +2,9 @@ package ac.livetiming.salas;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import ac.livetiming.publicacion.AutoEstado;
 import ac.livetiming.publicacion.EstadoSala;
@@ -13,9 +16,13 @@ class SesionAnterior {
 	/** Al cambiar de sesión el juego puede borrar los datos antes de avisar: hasta acá vale lo de antes (RF-21). */
 	static final Duration ESPERA_DEL_AVISO = Duration.ofSeconds(10);
 
+	/** Si alguien conserva sus vueltas pasado este tiempo, no fue un borrado: se reconectó un piloto. */
+	static final Duration ESPERA_DE_LOS_DEMAS = Duration.ofSeconds(2);
+
 	/** La última foto buena de la sesión en curso; null si no hay. */
 	private EstadoSala actual;
-	/** Desde cuándo faltan datos que {@code actual} tiene; null si no faltan. */
+	/** Los {@code i} a los que les faltan datos que {@code actual} tiene, y cuándo se sumó el último. */
+	private final Set<Integer> perdieron = new HashSet<>();
 	private Instant bajaDesde;
 	/** Null hasta que termina una sesión con vueltas. */
 	private ResultadoSesion guardada;
@@ -24,15 +31,17 @@ class SesionAnterior {
 
 	/** Recuerda la foto, salvo que a algún piloto se le hayan borrado las vueltas o el tiempo. */
 	void enCadaTick(EstadoSala foto, Instant ahora) {
-		if (actual != null && seBorroAlgo(foto)) {
-			if (bajaDesde == null) {
+		Set<Integer> bajas = actual == null ? Set.of() : bajas(foto);
+		if (!bajas.isEmpty()) {
+			if (perdieron.addAll(bajas)) {
 				bajaDesde = ahora;
 			}
-			if (Duration.between(bajaDesde, ahora).compareTo(ESPERA_DEL_AVISO) < 0) {
+			Duration espera = algunoConserva(foto, bajas) ? ESPERA_DE_LOS_DEMAS : ESPERA_DEL_AVISO;
+			if (Duration.between(bajaDesde, ahora).compareTo(espera) < 0) {
 				return;
 			}
 		}
-		bajaDesde = null;
+		perdieron.clear();
 		actual = foto;
 	}
 
@@ -42,13 +51,31 @@ class SesionAnterior {
 			numero++;
 			guardada = ResultadoSesion.de(actual, numero);
 		}
-		actual = null;
-		bajaDesde = null;
+		descartar();
 	}
 
-	private boolean seBorroAlgo(EstadoSala foto) {
-		return actual.autos().stream().anyMatch(antes -> foto.autos().stream()
-				.anyMatch(ahora -> ahora.i() == antes.i() && ahora.piloto().equals(antes.piloto()) && perdio(antes, ahora)));
+	/** La sesión terminó sin nada que guardar. */
+	void descartar() {
+		actual = null;
+		perdieron.clear();
+	}
+
+	private Set<Integer> bajas(EstadoSala foto) {
+		return actual.autos().stream()
+				.filter(antes -> foto.autos().stream().anyMatch(ahora -> mismo(antes, ahora) && perdio(antes, ahora)))
+				.map(AutoEstado::i).collect(Collectors.toSet());
+	}
+
+	/** Un desconectado no cuenta: el juego puede dejarle los datos viejos. */
+	private boolean algunoConserva(EstadoSala foto, Set<Integer> bajas) {
+		return actual.autos().stream().filter(antes -> !bajas.contains(antes.i()))
+				.filter(antes -> antes.mejor() != null || antes.vueltas() != null && antes.vueltas() > 0)
+				.anyMatch(antes -> foto.autos().stream()
+						.anyMatch(ahora -> mismo(antes, ahora) && ahora.estado() != EstadoAuto.DESCONECTADO));
+	}
+
+	private static boolean mismo(AutoEstado antes, AutoEstado ahora) {
+		return ahora.i() == antes.i() && ahora.piloto().equals(antes.piloto());
 	}
 
 	private static boolean perdio(AutoEstado antes, AutoEstado ahora) {
