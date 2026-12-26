@@ -105,7 +105,7 @@ Se agrega; no se renombra ni se quita nada (C6). Los campos quedan cerrados con 
 | `EstadoSala` | `anterior` | número del resultado guardado; 0 si no hay |
 | `AutoEstado` | `estado` | valor nuevo `llego`; esa fila va con `viejo` e `incidente` en false y `spline` en `null` |
 
-**`ResultadoSesion`:** `numero`, `pista`, `layout`, `tipo`, `cierre` (`terminada`, `sin_terminar`, `sin_datos`; `null` si no fue carrera), `ordenSegunJuego` y `autos` con `posicion`, `piloto`, `auto`, `vueltas`, `mejor`, `gapLider`, `vueltasDoblado` y `final` (`llego`, `en_carrera`, `abandono`; `null` si no fue carrera o el cierre es `sin_datos`).
+**`ResultadoSesion`:** `numero`, `pista`, `layout`, `tipo`, `cierre` (`terminada`, `sin_terminar`, `sin_datos`; `null` si no fue carrera), `ordenSegunJuego` y `autos` con `posicion`, `piloto`, `auto`, `vueltas`, `mejor`, `gapLider`, `vueltasDoblado` y `desenlace` (`llego`, `en_carrera`, `abandono`; `null` si no fue carrera o el cierre es `sin_datos`).
 
 ## 5. Funciones y algoritmo
 
@@ -198,7 +198,7 @@ archivar():                                              # antes de borrar el pl
 resultado(foto, numero):                                 # RF-19, RF-20; pura
   cierre = no es carrera -> null · la app no informa llegadas -> sin_datos
            fase terminada -> terminada · si no -> sin_terminar
-  final  = llego -> llego · en_pista -> en_carrera
+  desenlace = llego -> llego · en_pista -> en_carrera
            boxes con fase en_curso -> en_carrera · si no -> abandono
 ```
 

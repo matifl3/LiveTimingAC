@@ -39,7 +39,7 @@ Mientras la app no informe llegadas, una carrera guardada dice «sin datos de ll
 
 - [x] **T-155** `Auto` avisa que bajaron sus vueltas y `Largada.esNuevaLargada`.
   *Cubre:* RF-15, RF-16. *Hecho cuando:* `LargadaTest` pasa con todos en la grilla, todos con bajas confirmadas, un solo auto con baja y nadie más que uno que nunca largó, y los tests de la rama 14 siguen en verde.
-- [ ] **T-156** `ResultadoSesion` y `SesionAnterior` (RB-27).
+- [x] **T-156** `ResultadoSesion` y `SesionAnterior` (RB-27).
   *Cubre:* RF-16, RF-17, RF-19 a RF-21. *Hecho cuando:* `SesionAnteriorTest` pasa con sesión sin vueltas, borrado de vueltas y borrado de tiempos a los 9999 y 10 000 ms, un desconectado en la tabla y el cierre `sin_datos` en carrera y `null` en qualy.
 - [ ] **T-157** Archivar en `Sala` y sumar `anterior` a la foto.
   *Cubre:* RF-16, RF-17, RF-22, RF-23. *Hecho cuando:* los tests de sala pasan con cambio de tipo, de pista y de servidor, nueva largada, tipo no soportado (no archiva) y sala borrada.
