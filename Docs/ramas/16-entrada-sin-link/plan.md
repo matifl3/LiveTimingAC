@@ -1,7 +1,7 @@
 # Plan: Entrada sin link
 
 **Rama:** `feature/entrada-sin-link`  
-**Estado:** borrador (2026-12-26)  
+**Estado:** aprobado (2026-12-26)  
 **Ver también:** [Spec](spec.md) · [Constitución](../../constitucion.md) · [Plan maestro](../../plan.md)
 
 El backend le asigna un PIN a cada sala, lo manda en el ack y ofrece dos consultas nuevas: las salas de la red de quien pregunta y la sala de un PIN. La página decide a dónde entrar, recuerda la última sala y suma la pantalla de inicio. La app muestra el PIN. Lo que depende de la prueba en AC está marcado con **(T-153)**.
