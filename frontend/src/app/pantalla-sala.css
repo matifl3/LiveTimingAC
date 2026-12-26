@@ -74,6 +74,12 @@ td {
   color: #a01818;
 }
 
+/* El símbolo y el texto ya lo dicen; el color (8:1) hace que se encuentre entre muchas filas. */
+.incidente {
+  color: #a01818;
+  font-weight: 700;
+}
+
 /* Gris con contraste 7:1 sobre blanco. */
 .viejo {
   color: #595959;
