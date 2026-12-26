@@ -1,5 +1,6 @@
 package ac.livetiming.salas;
 
+import java.util.Map;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.function.Consumer;
@@ -12,6 +13,7 @@ import org.springframework.context.SmartLifecycle;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import ac.livetiming.publicacion.EstadoSala;
 import ac.livetiming.publicacion.PublicadorEstado;
 import ac.livetiming.recepcion.EmisorAcks;
 import ac.livetiming.recepcion.PaqueteTiming;
@@ -47,7 +49,10 @@ public class ProcesadorPaquetes implements SmartLifecycle {
 				registro.borrarVencidas();
 				// Las vueltas primero: la foto avisa que cambiaron y el pedido tiene que encontrarlas.
 				publicador.publicarVueltas(registro.vueltas());
-				publicador.publicar(registro.fotos());
+				// Armar las fotos puede guardar un resultado: también tiene que estar antes que la foto que lo anuncia.
+				Map<String, EstadoSala> fotos = registro.fotos();
+				publicador.publicarAnteriores(registro.anteriores());
+				publicador.publicar(fotos);
 				yield false;
 			}
 		}, recibido -> acks.enviar(recibido.paquete().sala(), recibido.paquete().emisor(), recibido.paquete().seq(),

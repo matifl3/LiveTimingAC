@@ -40,6 +40,7 @@ public class PublicadorEstado {
 
 	/** Igual que las fotos: se reemplaza entero y REST solo lee. */
 	private volatile Map<String, VueltasSala> vueltas = Map.of();
+	private volatile Map<String, ResultadoSesion> anteriores = Map.of();
 
 	@Autowired
 	public PublicadorEstado(SimpMessagingTemplate stomp, Clock reloj, ContadoresDiagnostico contadores) {
@@ -94,6 +95,15 @@ public class PublicadorEstado {
 
 	public Optional<VueltasSala> vueltas(String codigo) {
 		return Optional.ofNullable(vueltas.get(codigo));
+	}
+
+	/** El último resultado de las salas que tienen uno, por código. Se lee por REST. */
+	public void publicarAnteriores(Map<String, ResultadoSesion> nuevos) {
+		anteriores = Map.copyOf(nuevos);
+	}
+
+	public Optional<ResultadoSesion> anterior(String codigo) {
+		return Optional.ofNullable(anteriores.get(codigo));
 	}
 
 	public Optional<EstadoSala> foto(String codigo) {

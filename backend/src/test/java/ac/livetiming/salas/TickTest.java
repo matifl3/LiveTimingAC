@@ -14,6 +14,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 
 import ac.livetiming.publicacion.EstadoSala;
 import ac.livetiming.publicacion.PublicadorEstado;
+import ac.livetiming.publicacion.ResultadoSesion;
 import ac.livetiming.publicacion.VueltasSala;
 import ac.livetiming.recepcion.AutoSesion;
 import ac.livetiming.recepcion.AutoTiming;
@@ -247,6 +248,26 @@ class TickTest {
 		new ProcesadorPaquetes(contadores, registro, otro[0], new EmisorAcks(contadores, reloj)).procesar(new Tick());
 
 		assertThat(estaban).containsExactly(true);
+	}
+
+	@Test
+	void elResultadoAnteriorYaEstaCuandoSaleLaFotoQueLoAnuncia() {
+		List<String> pares = new ArrayList<>();
+		PublicadorEstado[] otro = new PublicadorEstado[1];
+		otro[0] = new PublicadorEstado((codigo, mensaje) -> pares.add(((EstadoSala) mensaje).anterior() + " "
+				+ otro[0].anterior(codigo).map(ResultadoSesion::numero).orElse(0)), reloj, contadores);
+		ProcesadorPaquetes conOtro = new ProcesadorPaquetes(contadores, registro, otro[0],
+				new EmisorAcks(contadores, reloj));
+		plantel("Ana");
+		vueltas(3, 90_000);
+		conOtro.procesar(new Tick());
+		// Cada confirmación de la baja en su Tick: la nueva largada se descubre al armar las fotos.
+		vueltas(0, 90_000);
+		conOtro.procesar(new Tick());
+		vueltas(0, 90_000);
+		conOtro.procesar(new Tick());
+
+		assertThat(pares).startsWith("0 0").endsWith("1 1").allMatch(par -> par.equals("0 0") || par.equals("1 1"));
 	}
 
 	@Test

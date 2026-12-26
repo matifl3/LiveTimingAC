@@ -43,7 +43,7 @@ Mientras la app no informe llegadas, una carrera guardada dice «sin datos de ll
   *Cubre:* RF-16, RF-17, RF-19 a RF-21. *Hecho cuando:* `SesionAnteriorTest` pasa con sesión sin vueltas, borrado de vueltas y borrado de tiempos a los 9999 y 10 000 ms, un desconectado en la tabla y el cierre `sin_datos` en carrera y `null` en qualy.
 - [x] **T-157** Archivar en `Sala` y sumar `anterior` a la foto.
   *Cubre:* RF-16, RF-17, RF-22, RF-23. *Hecho cuando:* los tests de sala pasan con cambio de tipo, de pista y de servidor, nueva largada, tipo no soportado (no archiva) y sala borrada.
-- [ ] **T-158** `GET /api/salas/{código}/anterior`.
+- [x] **T-158** `GET /api/salas/{código}/anterior`.
   *Cubre:* RF-18, RF-23, C8. *Hecho cuando:* `ControladorEstadoTest` pasa con 200, 404 sin resultado, `inactiva`, 400 y 429 con su propio cupo; la clave no aparece; y el resultado se publica antes que la foto que lo anuncia.
 - [ ] **T-159** `resultado-anterior`: pedido y tabla.
   *Cubre:* RF-18 a RF-20, RF-26, RNF-3. *Hecho cuando:* `resultado-anterior.spec.ts` pasa con qualy, carrera sin datos de llegada, error, demora de más de 10 s y «Reintentar».
