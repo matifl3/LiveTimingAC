@@ -173,8 +173,8 @@ Si en un `sesion` aparece otro piloto en el lugar de uno que llegó, `Llegadas` 
 esNuevaLargada(autos):                                   # en cada Tick, en carrera, antes de la foto
   presentes = conectados con piloto que alguna vez tuvieron vueltas > 0
   si presentes está vacío: no                            # quien nunca largó no «vuelve» a la grilla
-  sí, si todos los conectados con piloto están en la grilla, según su último timing
-  sí, si todos los presentes tienen «bajaron»
+  sí, si todos los presentes tienen «bajaron»            # también al volver a la grilla: ahí les bajan
+  # «bajaron» se marca con la baja confirmada (RB-13) y se quita al completar otra vuelta o cambiar de piloto
 si es: sesionAnterior.archivar(); llegadas.borrar(); cada auto empieza de cero
 ```
 

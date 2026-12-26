@@ -19,6 +19,8 @@ class Auto {
 	/** Último piloto no vacío, para saber si cambió (RB-09). */
 	private String ultimoNombre;
 	private final HistorialVueltas historial = new HistorialVueltas();
+	/** Si le bajaron las vueltas, ya confirmado (RB-13), y todavía no completó otra. */
+	private boolean bajaron;
 	/** Paradas, velocidad máxima, incidente y referencia (rama 14). */
 	private DatosCarrera carrera = new DatosCarrera();
 	/** Último cruce de cada borde y el de la vuelta anterior (RB-14). */
@@ -47,6 +49,7 @@ class Auto {
 		if (piloto != null && !piloto.isEmpty()) {
 			if (ultimoNombre != null && !ultimoNombre.equals(piloto)) {
 				historial.reiniciar();
+				bajaron = false;
 				reiniciarCarrera();
 				borrarCruces();
 				ultimoMejor = null;
@@ -65,9 +68,13 @@ class Auto {
 		ultimoTs = ts;
 		ultimoTiming = datos;
 		actualizadoEn = ahora;
+		Integer antes = historial.vueltasContadas();
 		if (historial.aplicar(datos.vueltas(), datos.ultima(), datos.boxes(), ts, ahora)) {
 			borrarCruces();
 			reiniciarCarrera();
+			bajaron = true;
+		} else if (antes != null && historial.vueltasContadas() > antes) {
+			bajaron = false;
 		}
 		// Una baja sin confirmar puede ser un dato suelto: tampoco cuenta para los cruces (RB-14).
 		Integer contadas = historial.vueltasContadas();
@@ -79,6 +86,15 @@ class Auto {
 			ultimoMejor = mejor;
 			horaDelMejor = ahora;
 		}
+	}
+
+	/** Si completó alguna vuelta en la sesión, aunque después le hayan bajado. */
+	boolean corrio() {
+		return bajaron || historial.vueltasContadas() != null && historial.vueltasContadas() > 0;
+	}
+
+	boolean bajaronSusVueltas() {
+		return bajaron;
 	}
 
 	void reiniciarSeguimiento() {

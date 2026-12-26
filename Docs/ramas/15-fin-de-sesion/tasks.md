@@ -37,7 +37,7 @@ Los casos 1 y 5 contra la IA, sin conexión, sirven como primer control, pero no
 
 Mientras la app no informe llegadas, una carrera guardada dice «sin datos de llegada» (RF-20). El bloque sirve por sí solo.
 
-- [ ] **T-155** `Auto` avisa que bajaron sus vueltas y `Largada.esNuevaLargada`.
+- [x] **T-155** `Auto` avisa que bajaron sus vueltas y `Largada.esNuevaLargada`.
   *Cubre:* RF-15, RF-16. *Hecho cuando:* `LargadaTest` pasa con todos en la grilla, todos con bajas confirmadas, un solo auto con baja y nadie más que uno que nunca largó, y los tests de la rama 14 siguen en verde.
 - [ ] **T-156** `ResultadoSesion` y `SesionAnterior` (RB-27).
   *Cubre:* RF-16, RF-17, RF-19 a RF-21. *Hecho cuando:* `SesionAnteriorTest` pasa con sesión sin vueltas, borrado de vueltas y borrado de tiempos a los 9999 y 10 000 ms, un desconectado en la tabla y el cierre `sin_datos` en carrera y `null` en qualy.
