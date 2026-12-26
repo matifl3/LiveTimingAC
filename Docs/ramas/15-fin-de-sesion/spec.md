@@ -1,6 +1,6 @@
 # Spec 15 — Fin de sesión
 
-Estado: borrador (se había aprobado el 2026-12-25; cambió con la clarificación del 2026-12-26 y falta aprobarla de nuevo)
+Estado: aprobada (2026-12-26, después de la clarificación)
 
 Cuarta rama de la V2 (ver el [índice](../../task.md)). La [spec general](../../../Spec%20Live%20timing%20para%20Assetto%20Corsa.md) sigue mandando: lo que esta spec le agrega se vuelca ahí al aprobarla.
 
