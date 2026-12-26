@@ -19,6 +19,14 @@ class Auto {
 	/** Último piloto no vacío, para saber si cambió (RB-09). */
 	private String ultimoNombre;
 	private final HistorialVueltas historial = new HistorialVueltas();
+	/** Si le bajaron las vueltas, ya confirmado (RB-13), y todavía no completó otra. */
+	private boolean bajaron;
+	/** Esa baja fue de este auto solo: los demás siguieron con sus vueltas. */
+	private boolean bajaSuelta;
+	/** Las que tenía antes de empezar otra sesión, hasta la primera cuenta de la nueva; null si no hay. */
+	private Integer vueltasDeAntes;
+	/** Vueltas de la sesión anterior que el juego sigue mandando: no son de esta. */
+	private int heredadas;
 	/** Paradas, velocidad máxima, incidente y referencia (rama 14). */
 	private DatosCarrera carrera = new DatosCarrera();
 	/** Último cruce de cada borde y el de la vuelta anterior (RB-14). */
@@ -38,7 +46,12 @@ class Auto {
 	private Instant actualizadoEn;
 
 	Auto(int i) {
+		this(i, null);
+	}
+
+	Auto(int i, Integer vueltasDeAntes) {
 		this.i = i;
+		this.vueltasDeAntes = vueltasDeAntes;
 	}
 
 	/** Guarda lo que llegó, tal cual: un null pisa el dato anterior (RB-09). */
@@ -47,6 +60,7 @@ class Auto {
 		if (piloto != null && !piloto.isEmpty()) {
 			if (ultimoNombre != null && !ultimoNombre.equals(piloto)) {
 				historial.reiniciar();
+				bajaron = false;
 				reiniciarCarrera();
 				borrarCruces();
 				ultimoMejor = null;
@@ -65,9 +79,21 @@ class Auto {
 		ultimoTs = ts;
 		ultimoTiming = datos;
 		actualizadoEn = ahora;
+		Integer antes = historial.vueltasContadas();
+		boolean corria = corrio();
 		if (historial.aplicar(datos.vueltas(), datos.ultima(), datos.boxes(), ts, ahora)) {
 			borrarCruces();
 			reiniciarCarrera();
+			// Si solo se van las heredadas, el juego está terminando de borrar la sesión anterior.
+			bajaron = corria;
+			bajaSuelta = false;
+			heredadas = 0;
+		} else if (antes != null && historial.vueltasContadas() > antes) {
+			bajaron = false;
+		} else if (antes == null && historial.vueltasContadas() != null) {
+			int primeras = historial.vueltasContadas();
+			heredadas = vueltasDeAntes != null && vueltasDeAntes > 0 && primeras >= vueltasDeAntes ? primeras : 0;
+			vueltasDeAntes = null;
 		}
 		// Una baja sin confirmar puede ser un dato suelto: tampoco cuenta para los cruces (RB-14).
 		Integer contadas = historial.vueltasContadas();
@@ -79,6 +105,34 @@ class Auto {
 			ultimoMejor = mejor;
 			horaDelMejor = ahora;
 		}
+	}
+
+	/** Empieza otra carrera. A quien le bajaron las vueltas ya se le borró todo; falta el desconectado. */
+	void volverALargar() {
+		if (!bajaron) {
+			vueltasDeAntes = historial.vueltasContadas();
+			historial.reiniciar();
+			reiniciarCarrera();
+			borrarCruces();
+		}
+		bajaron = false;
+	}
+
+	/** Si completó alguna vuelta en esta sesión, aunque después le hayan bajado. */
+	boolean corrio() {
+		return bajaron || historial.vueltasContadas() != null && historial.vueltasContadas() > heredadas;
+	}
+
+	void marcarBajaSuelta() {
+		bajaSuelta = bajaron;
+	}
+
+	boolean bajaSuelta() {
+		return bajaSuelta;
+	}
+
+	boolean bajaronSusVueltas() {
+		return bajaron;
 	}
 
 	void reiniciarSeguimiento() {

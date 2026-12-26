@@ -67,6 +67,13 @@ export const TEXTOS = {
     sinPista: 'sala',
     sinTipo: 'sesion',
   },
+  anterior: {
+    titulo: 'Sesión anterior',
+    volver: 'Volver a la sesión actual',
+    fallo: 'no se pudo cargar',
+    reintentar: 'Reintentar',
+    cierres: { sin_datos: 'sin datos de llegada' },
+  },
   feed: {
     titulo: 'Eventos',
     solo: (piloto: string) => `Solo ${piloto}`,

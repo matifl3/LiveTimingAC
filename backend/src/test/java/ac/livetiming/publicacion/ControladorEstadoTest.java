@@ -19,7 +19,7 @@ import ac.livetiming.soporte.ContadoresDiagnostico;
 import ac.livetiming.soporte.RelojFalso;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Las rutas REST de una sala: {@code /estado} y {@code /vueltas} (RB-15, RB-21, RC). */
+/** Las rutas REST de una sala: {@code /estado}, {@code /vueltas} y {@code /anterior} (RB-15, RB-21, RB-27, RC). */
 class ControladorEstadoTest {
 
 	private static final String CODIGO = "0123456789abcdef";
@@ -36,7 +36,7 @@ class ControladorEstadoTest {
 	@Test
 	void restYStompEntreganLaMismaFoto() throws Exception {
 		publicador.publicar(Map.of(CODIGO,
-				new EstadoSala(CODIGO, EstadoSala.Estado.ACTIVA, null, "monza", null, 2, 0, false, List.of())));
+				new EstadoSala(CODIGO, EstadoSala.Estado.ACTIVA, null, "monza", null, 2, 0, false, 0, List.of())));
 
 		MockHttpServletResponse respuesta = pedir(CODIGO);
 
@@ -167,6 +167,68 @@ class ControladorEstadoTest {
 		publicarVueltas();
 
 		assertThat(pedirVueltas(CODIGO).getContentAsString()).doesNotContain("clave", "emisor", "\"ip\"");
+	}
+
+	// ---------- T-158 ----------
+
+	@Test
+	void entregaElResultadoDeLaSesionAnterior() throws Exception {
+		publicarFoto(1);
+		publicarAnterior();
+
+		MockHttpServletResponse respuesta = pedirAnterior(CODIGO);
+
+		assertThat(respuesta.getStatus()).isEqualTo(200);
+		assertThat(json.readTree(respuesta.getContentAsString(StandardCharsets.UTF_8))).isEqualTo(json.readTree("""
+				{"numero":1,"pista":"monza","layout":"gp","tipo":2,"cierre":"sin_datos","autos":[
+				 {"posicion":1,"piloto":"Ana","auto":"tcr","vueltas":12,"mejor":90000,"gapLider":null,
+				  "vueltasDoblado":null}]}
+				"""));
+		assertThat(respuesta.getContentAsString()).doesNotContain("clave", "emisor", "\"ip\"");
+	}
+
+	@Test
+	void anteriorSinResultadoDa404YSinSalaInactiva() throws Exception {
+		MockHttpServletResponse sinSala = pedirAnterior(CODIGO);
+		assertThat(sinSala.getStatus()).isEqualTo(200);
+		assertThat(sinSala.getContentAsString()).isEqualTo("{\"estado\":\"inactiva\"}");
+		assertThat(pedirAnterior("x").getStatus()).isEqualTo(400);
+
+		publicarFoto(0);
+
+		assertThat(pedirAnterior(CODIGO).getStatus()).isEqualTo(404);
+	}
+
+	@Test
+	void anteriorTieneSuPropioLimite() throws Exception {
+		publicarFoto(1);
+		publicarAnterior();
+		for (int k = 1; k <= 60; k++) {
+			assertThat(pedirAnterior(CODIGO).getStatus()).as("pedido %d", k).isEqualTo(200);
+		}
+
+		assertThat(pedirAnterior(CODIGO).getStatus()).isEqualTo(429);
+		assertThat(contadores.valor(ContadoresDiagnostico.LIMITADOS_REST)).isEqualTo(1);
+		assertThat(pedir(CODIGO).getStatus()).as("la tabla sigue teniendo su cupo").isEqualTo(200);
+		assertThat(pedirVueltas(CODIGO).getStatus()).as("y las vueltas también").isEqualTo(200);
+	}
+
+	private void publicarFoto(int anterior) {
+		publicador.publicar(Map.of(CODIGO, new EstadoSala(CODIGO, EstadoSala.Estado.ACTIVA, null, "monza", null, 2, 0,
+				false, anterior, List.of())));
+	}
+
+	private void publicarAnterior() {
+		publicador.publicarAnteriores(Map.of(CODIGO, new ResultadoSesion(1, "monza", "gp", 2,
+				ResultadoSesion.Cierre.SIN_DATOS,
+				List.of(new ResultadoSesion.Auto(1, "Ana", "tcr", 12, 90_000, null, null)))));
+	}
+
+	private MockHttpServletResponse pedirAnterior(String codigo) throws Exception {
+		return web.perform(get("/api/salas/{codigo}/anterior", codigo).with(pedido -> {
+			pedido.setRemoteAddr("203.0.113.7");
+			return pedido;
+		})).andReturn().getResponse();
 	}
 
 	private void publicarVueltas() {

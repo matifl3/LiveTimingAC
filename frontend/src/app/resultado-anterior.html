@@ -1,0 +1,39 @@
+<div class="encabezado">
+  <h2>{{ titulo() }}</h2>
+  <button type="button" class="volver" (click)="volver.emit()">{{ textos.anterior.volver }}</button>
+</div>
+
+@if (fallo()) {
+  <p role="alert">{{ textos.anterior.fallo }}</p>
+  <button type="button" class="reintentar" (click)="pedir()">{{ textos.anterior.reintentar }}</button>
+} @else if (resultado(); as resultado) {
+  @if (resultado.cierre; as cierre) {
+    <p class="cierre">{{ textos.anterior.cierres[cierre] }}</p>
+  }
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">{{ textos.columnas.posicion }}</th>
+        <th scope="col">{{ textos.columnas.piloto }}</th>
+        <th scope="col">{{ textos.columnas.auto }}</th>
+        <th scope="col">{{ textos.columnas.vueltas }}</th>
+        <th scope="col">{{ textos.columnas.mejor }}</th>
+        <th scope="col">{{ textos.columnas.gapLider }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (fila of resultado.autos; track fila.posicion) {
+        <tr>
+          <td>{{ fila.posicion }}</td>
+          <td class="piloto">{{ fila.piloto }}</td>
+          <td class="auto">{{ fila.auto || textos.sinDato }}</td>
+          <td>{{ fila.vueltas ?? textos.sinDato }}</td>
+          <td>{{ tiempo(fila.mejor) }}</td>
+          <td class="gap">{{ gap(fila.gapLider, fila.vueltasDoblado) }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+} @else {
+  <p>{{ textos.cargando }}</p>
+}

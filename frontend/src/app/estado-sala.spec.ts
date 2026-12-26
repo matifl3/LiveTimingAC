@@ -36,6 +36,7 @@ describe('Contrato de EstadoSala', () => {
     tipo: -1,
     reinicios: 0,
     largadaVista: false,
+    anterior: 0,
     autos: [auto],
   };
 
@@ -49,6 +50,7 @@ describe('Contrato de EstadoSala', () => {
       'tipo',
       'reinicios',
       'largadaVista',
+      'anterior',
       'autos',
     ]);
   });

@@ -4,6 +4,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -13,6 +14,7 @@ import java.util.TreeMap;
 
 import ac.livetiming.publicacion.AutoEstado;
 import ac.livetiming.publicacion.EstadoSala;
+import ac.livetiming.publicacion.ResultadoSesion;
 import ac.livetiming.publicacion.VueltasSala;
 import ac.livetiming.recepcion.AutoSesion;
 import ac.livetiming.recepcion.AutoTiming;
@@ -49,11 +51,14 @@ public class Sala {
 
 	private final ContadoresDiagnostico contadores;
 	private final Map<Integer, Auto> plantel = new TreeMap<>();
+	/** Vueltas de cada lugar al reiniciar: el juego puede seguir mandándolas un rato en la sesión nueva. */
+	private final Map<Integer, Integer> vueltasAntesDelReinicio = new HashMap<>();
 	/** Cabecera tal como llegó en el último sesion. */
 	private String pista;
 	private String layout;
 	private String servidor;
 	private int tipo = -1;
+	private final SesionAnterior sesionAnterior = new SesionAnterior();
 	/** Qué se vio de la largada; solo avanza en carrera (rama 14). */
 	private Largada largada = Largada.DESCONOCIDA;
 	/** Último valor con dato, contra el que se decide el reinicio (RB-10). */
@@ -139,6 +144,12 @@ public class Sala {
 		if (tipoConfirmado() != CARRERA) {
 			return;
 		}
+		if (Largada.esNuevaLargada(autos())) {
+			archivar();
+			autos().forEach(Auto::volverALargar);
+		} else if (Largada.algunoSigueCorriendo(autos())) {
+			autos().forEach(Auto::marcarBajaSuelta);
+		}
 		Largada siguiente = Largada.paso(largada, autos());
 		if (siguiente == Largada.EN_GRILLA && largadaEnCurso()) {
 			autos().forEach(Auto::reiniciarCarrera);
@@ -158,8 +169,27 @@ public class Sala {
 		}
 	}
 
+	/** Guarda el resultado si alguien completó una vuelta; las de la sesión anterior no cuentan (RF-17). */
+	private void archivar() {
+		if (autos().stream().anyMatch(Auto::corrio)) {
+			sesionAnterior.archivar();
+		} else {
+			sesionAnterior.descartar();
+		}
+	}
+
 	private boolean largadaEnCurso() {
 		return tipoConfirmado() == CARRERA && (largada == Largada.VISTA || largada == Largada.NO_VISTA);
+	}
+
+	/** Con cada foto, por si es la última de la sesión (RB-27). */
+	void recordar(EstadoSala foto, Instant ahora) {
+		sesionAnterior.enCadaTick(foto, ahora);
+	}
+
+	/** El resultado guardado; null si no hay. */
+	ResultadoSesion anterior() {
+		return sesionAnterior.guardada();
 	}
 
 	Largada largada() {
@@ -181,7 +211,7 @@ public class Sala {
 		}
 		boolean largadaVista = tipoConfirmado() == CARRERA && (largada == Largada.EN_GRILLA || largada == Largada.VISTA);
 		return new EstadoSala(codigo, estado, sinDatosMs, referenciaPista, referenciaLayout, tipoConfirmado(), reinicios,
-				largadaVista, autos);
+				largadaVista, sesionAnterior.numero(), autos);
 	}
 
 	/** Las vueltas de los autos que tienen historial y nombre; si el actual está vacío, el último que tuvo. */
@@ -311,6 +341,9 @@ public class Sala {
 		Integer nuevoTipo = sesion.tipo() >= 0 ? sesion.tipo() : null;
 		if (cambio(referenciaTipo, nuevoTipo) || cambio(referenciaPista, sesion.pista()) || cambio(referenciaLayout, sesion.layout())
 				|| cambio(referenciaServidor, nuevoServidor)) {
+			archivar();
+			vueltasAntesDelReinicio.clear();
+			plantel.forEach((i, auto) -> vueltasAntesDelReinicio.put(i, auto.historial().vueltasContadas()));
 			plantel.clear();
 			largada = Largada.DESCONOCIDA;
 			reinicios++;
@@ -333,7 +366,7 @@ public class Sala {
 
 	private void upsert(List<AutoSesion> autos) {
 		for (AutoSesion datos : autos) {
-			plantel.computeIfAbsent(datos.i(), Auto::new).actualizar(datos);
+			plantel.computeIfAbsent(datos.i(), i -> new Auto(i, vueltasAntesDelReinicio.get(i))).actualizar(datos);
 		}
 	}
 
