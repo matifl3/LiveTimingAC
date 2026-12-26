@@ -21,6 +21,7 @@ const SALA: EstadoSala = {
   tipo: 2,
   reinicios: 0,
   largadaVista: false,
+  anterior: 0,
   autos: [],
 };
 

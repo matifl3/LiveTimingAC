@@ -45,7 +45,7 @@ Mientras la app no informe llegadas, una carrera guardada dice «sin datos de ll
   *Cubre:* RF-16, RF-17, RF-22, RF-23. *Hecho cuando:* los tests de sala pasan con cambio de tipo, de pista y de servidor, nueva largada, tipo no soportado (no archiva) y sala borrada.
 - [x] **T-158** `GET /api/salas/{código}/anterior`.
   *Cubre:* RF-18, RF-23, C8. *Hecho cuando:* `ControladorEstadoTest` pasa con 200, 404 sin resultado, `inactiva`, 400 y 429 con su propio cupo; la clave no aparece; y el resultado se publica antes que la foto que lo anuncia.
-- [ ] **T-159** `resultado-anterior`: pedido y tabla.
+- [x] **T-159** `resultado-anterior`: pedido y tabla.
   *Cubre:* RF-18 a RF-20, RF-26, RNF-3. *Hecho cuando:* `resultado-anterior.spec.ts` pasa con qualy, carrera sin datos de llegada, error, demora de más de 10 s y «Reintentar».
 - [ ] **T-160** Botón «Sesión anterior» y su vista en `pantalla-sala`.
   *Cubre:* RF-18, RF-27, RNF-2. *Hecho cuando:* los tests muestran que el botón aparece solo con resultado, cierra panel y feed, y conserva el seguimiento; que un segundo cambio vuelve a pedir, un corte conserva la vista y la sala inactiva o llena la cierra; y con `correr_app.py --cambio` se ve en Chrome a 360 y 1280 px.

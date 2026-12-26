@@ -12,6 +12,8 @@ export interface EstadoSala {
   reinicios: number;
   /** En carrera, si la sala vio la largada; si no, las ganadas y paradas se cuentan desde que la recibe. */
   largadaVista: boolean;
+  /** El número del último resultado guardado; si cambia, hay otro. 0 si no hay. */
+  anterior: number;
   autos: AutoEstado[];
 }
 
@@ -46,6 +48,27 @@ export interface AutoEstado {
   incidente: boolean;
   /** Dónde está en la vuelta, de 0 a 1. */
   spline: number | null;
+}
+
+/** Cómo terminó la sesión anterior, como lo manda `/anterior` (RB-27). */
+export interface ResultadoSesion {
+  numero: number;
+  pista: string | null;
+  layout: string | null;
+  tipo: number;
+  /** null si no fue una carrera; `sin_datos` si la app no informa quién llegó. */
+  cierre: 'sin_datos' | null;
+  autos: ResultadoAuto[];
+}
+
+export interface ResultadoAuto {
+  posicion: number;
+  piloto: string;
+  auto: string | null;
+  vueltas: number | null;
+  mejor: number | null;
+  gapLider: number | null;
+  vueltasDoblado: number | null;
 }
 
 /** De una sala que no existe solo llega el estado. */

@@ -1,0 +1,62 @@
+:host {
+  display: block;
+}
+
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  margin: 0.5rem 0;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
+}
+
+/* Gris con contraste 7:1 sobre blanco. */
+.cierre {
+  margin: 0.25rem 0;
+  color: #595959;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 0.25rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+/* Los nombres largos se cortan con «…». El ancho es el de `.sala`, en la pantalla. */
+.piloto,
+.auto {
+  max-width: min(20rem, 24cqw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@container (width < 600px) {
+  th,
+  td {
+    padding: 0.25rem 0.15rem;
+    font-size: 0.75rem;
+  }
+
+  .piloto {
+    max-width: 26cqw;
+  }
+
+  .auto {
+    max-width: 15cqw;
+  }
+}
