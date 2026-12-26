@@ -259,9 +259,10 @@ Quien abre la ruta principal sin código es llevado a su sala si el sistema pued
 
 **Orden de resolución**
 
-1. **El navegador recuerda la última sala.** Se guarda en el navegador, sin login. Si hay una, redirige.
-2. **Coincidencia por IP.** El backend guarda, por sala, la IP de origen del emisor (nunca se muestra). Si la IP de quien abre la página coincide con una sola sala, redirige a esa sala; si coincide con varias, muestra una lista corta para elegir.
-3. **Pantalla de inicio.** Explica qué es el sitio y tiene una sección “Soy piloto” con los pasos de instalación y la descarga del zip de la app. El único campo es el PIN de emparejamiento, pensado como último recurso; quien tiene sala cae directamente en ella.
+1. **El navegador recuerda la última sala.** Se guarda en el navegador, sin login. Si hay una y está activa o sin datos, redirige.
+2. **Coincidencia por IP.** El backend guarda, por sala, la IP de origen del emisor (nunca se muestra). Entre las salas activas o sin datos, si la IP de quien abre la página coincide con una sola, redirige a esa sala, con un aviso y sin recordarla; si coincide con varias, muestra una lista corta para elegir, con piloto, pista, tipo de sesión y cantidad de autos. En IPv6 se compara el prefijo /64.
+3. **Sala recordada finalizada o inactiva.** Si no hubo coincidencia, redirige igual a la recordada, que espera los datos.
+4. **Pantalla de inicio.** Está en `/inicio`, que nunca redirige, y toda sala tiene un enlace para ir. Explica qué es el sitio y tiene una sección “Soy piloto” con los pasos de instalación y la descarga del zip de la app. El único campo es el PIN de emparejamiento, pensado como último recurso; quien tiene sala cae directamente en ella.
 
 **Limitaciones**
 
@@ -269,6 +270,8 @@ Quien abre la ruta principal sin código es llevado a su sala si el sistema pued
 - Con datos móviles, VPN o proxy la IP cambia y no hay coincidencia.
 - En una red compartida (LAN party, cibercafé, proveedor con IP compartida) pueden aparecer salas ajenas; por eso se muestra una lista en vez de redirigir a ciegas.
 - Si el juego sale por IPv4 y el navegador por IPv6, o al revés, no coinciden.
+
+El detalle está en la [spec de la rama 16](Docs/ramas/16-entrada-sin-link/spec.md).
 
 **PIN de emparejamiento (V2)**
 
@@ -315,7 +318,7 @@ Estas dieciséis decisiones están cerradas.
 
 1. **Código de sala de 16 caracteres** en vez de 8. Con 8 (32 bits), dos claves distintas pueden compartir código: el backend no crea la segunda sala y el link del segundo piloto mostraría la sala del primero, sin ningún error visible. Con 16 caracteres (64 bits) la colisión deja de ser realista.
 2. **Tolerar desorden chico dentro del mismo `ts`**, con una guarda por auto, en vez de descartar estrictamente por `seq`. El `seq` se usa para ordenar los `sesion`.
-3. **Entrada por la ruta principal:** el navegador recuerda la sala, luego coincidencia por IP, luego pantalla de inicio. Es V2.
+3. **Entrada por la ruta principal:** el navegador recuerda la sala, luego coincidencia por IP, luego pantalla de inicio. Si la sala recordada está finalizada o inactiva, va primero la coincidencia por IP. Es V2.
 4. **Mejoras de la app de Python:** quedan en la lista de “Mejoras pendientes de la app”, que incluye el código de 16 caracteres.
 5. **Dos pilotos en la misma carrera: no unir salas.** Cada piloto tiene su sala y su link, y cada app ya ve a todos los autos. La unión con emisor principal y respaldo queda para V2.
 6. **Copiar el link lo resuelve la web** (V2): tras la redirección por IP, la página ofrece un botón “Copiar link”. Abrir el navegador desde la app con `os.startfile` queda como prueba opcional dentro del juego.
