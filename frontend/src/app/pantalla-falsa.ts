@@ -47,6 +47,7 @@ export function sala(cambios: Partial<EstadoSala> = {}): EstadoSala {
     tipo: 2,
     reinicios: 0,
     largadaVista: true,
+    anterior: 0,
     autos: [auto()],
     ...cambios,
   };

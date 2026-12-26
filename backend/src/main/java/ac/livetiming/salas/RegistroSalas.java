@@ -13,6 +13,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import ac.livetiming.publicacion.EstadoSala;
+import ac.livetiming.publicacion.ResultadoSesion;
 import ac.livetiming.publicacion.VueltasSala;
 import ac.livetiming.recepcion.Paquete;
 import ac.livetiming.recepcion.PaqueteSesion;
@@ -113,7 +114,16 @@ public class RegistroSalas {
 	Map<String, EstadoSala> fotos() {
 		Instant ahora = reloj.instant();
 		porCodigo.values().forEach(Sala::avanzarCarrera);
-		return porCodigo.values().stream().collect(Collectors.toMap(Sala::codigo, sala -> sala.foto(ahora)));
+		Map<String, EstadoSala> fotos = porCodigo.values().stream()
+				.collect(Collectors.toMap(Sala::codigo, sala -> sala.foto(ahora)));
+		porCodigo.values().forEach(sala -> sala.recordar(fotos.get(sala.codigo()), ahora));
+		return fotos;
+	}
+
+	/** El resultado de la sesión anterior de las salas que tienen uno, por código. */
+	Map<String, ResultadoSesion> anteriores() {
+		return porCodigo.values().stream().filter(sala -> sala.anterior() != null)
+				.collect(Collectors.toMap(Sala::codigo, Sala::anterior));
 	}
 
 	/** Las vueltas de cada sala, por código. */

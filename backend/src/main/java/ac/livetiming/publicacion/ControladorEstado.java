@@ -21,7 +21,7 @@ import ac.livetiming.recepcion.LimitadorVentana;
 import ac.livetiming.soporte.ContadoresDiagnostico;
 import jakarta.servlet.http.HttpServletRequest;
 
-/** La foto de una sala (RB-15) y sus vueltas, por REST. Lee las copias del publicador; nunca las salas (D5). */
+/** La foto de una sala (RB-15), sus vueltas y el resultado de su sesión anterior, por REST. Lee las copias del publicador; nunca las salas (D5). */
 @RestController
 public class ControladorEstado {
 
@@ -37,12 +37,14 @@ public class ControladorEstado {
 	private final LimitadorVentana limite;
 	/** Las vueltas tienen su propio cupo, para que el panel no deje sin pedidos a la tabla. */
 	private final LimitadorVentana limiteDeVueltas;
+	private final LimitadorVentana limiteDeAnterior;
 
 	public ControladorEstado(PublicadorEstado publicador, Clock reloj, ContadoresDiagnostico contadores) {
 		this.publicador = publicador;
 		this.contadores = contadores;
 		this.limite = new LimitadorVentana(reloj, PEDIDOS_POR_MINUTO, Duration.ofMinutes(1));
 		this.limiteDeVueltas = new LimitadorVentana(reloj, PEDIDOS_POR_MINUTO, Duration.ofMinutes(1));
+		this.limiteDeAnterior = new LimitadorVentana(reloj, PEDIDOS_POR_MINUTO, Duration.ofMinutes(1));
 	}
 
 	/**
@@ -58,6 +60,14 @@ public class ControladorEstado {
 	@GetMapping("/api/salas/{codigo}/vueltas")
 	public ResponseEntity<Object> vueltas(@PathVariable String codigo, HttpServletRequest pedido) {
 		return responder(codigo, pedido, limiteDeVueltas, publicador::vueltas);
+	}
+
+	/** El resultado de la sesión anterior (RB-27); 404 si la sala existe y no tiene ninguno. */
+	@GetMapping("/api/salas/{codigo}/anterior")
+	public ResponseEntity<Object> anterior(@PathVariable String codigo, HttpServletRequest pedido) {
+		ResponseEntity<Object> respuesta = responder(codigo, pedido, limiteDeAnterior, publicador::anterior);
+		boolean sinResultado = respuesta.getBody() == EstadoSala.INACTIVA && publicador.foto(codigo).isPresent();
+		return sinResultado ? ResponseEntity.notFound().build() : respuesta;
 	}
 
 	private ResponseEntity<Object> responder(String codigo, HttpServletRequest pedido, LimitadorVentana cupo,

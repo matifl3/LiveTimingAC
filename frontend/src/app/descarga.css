@@ -6,6 +6,10 @@
   margin-top: 1rem;
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 .nota {
   font-size: 0.8rem;
   color: #555;
