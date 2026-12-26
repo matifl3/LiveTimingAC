@@ -47,7 +47,7 @@ Mientras la app no informe llegadas, una carrera guardada dice «sin datos de ll
   *Cubre:* RF-18, RF-23, C8. *Hecho cuando:* `ControladorEstadoTest` pasa con 200, 404 sin resultado, `inactiva`, 400 y 429 con su propio cupo; la clave no aparece; y el resultado se publica antes que la foto que lo anuncia.
 - [x] **T-159** `resultado-anterior`: pedido y tabla.
   *Cubre:* RF-18 a RF-20, RF-26, RNF-3. *Hecho cuando:* `resultado-anterior.spec.ts` pasa con qualy, carrera sin datos de llegada, error, demora de más de 10 s y «Reintentar».
-- [ ] **T-160** Botón «Sesión anterior» y su vista en `pantalla-sala`.
+- [x] **T-160** Botón «Sesión anterior» y su vista en `pantalla-sala`.
   *Cubre:* RF-18, RF-27, RNF-2. *Hecho cuando:* los tests muestran que el botón aparece solo con resultado, cierra panel y feed, y conserva el seguimiento; que un segundo cambio vuelve a pedir, un corte conserva la vista y la sala inactiva o llena la cierra; y con `correr_app.py --cambio` se ve en Chrome a 360 y 1280 px.
 
 ## B. Tiempo y vueltas (después de la T-154)

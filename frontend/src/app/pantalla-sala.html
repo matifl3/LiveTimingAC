@@ -24,78 +24,91 @@
           <button type="button" class="ver-eventos" (click)="verEventos()">
             {{ textos.feed.titulo }}
           </button>
+          @if (sala.anterior) {
+            <button type="button" class="ver-anterior" (click)="verAnterior()">
+              {{ textos.anterior.titulo }}
+            </button>
+          }
         </header>
         <app-barra-seguimiento [sala]="sala" />
-        @if (sala.tipo === 2) {
-          <app-barra-pista [filas]="filas()" [seguido]="lugarSeguido()" (abrir)="abrir($event)" />
-        }
-
-        @if (!sala.autos.length) {
-          <p class="sin-pilotos">{{ textos.sinPilotos }}</p>
+        @if (viendoAnterior()) {
+          <app-resultado-anterior
+            [codigo]="sala.codigo"
+            [numero]="sala.anterior"
+            (volver)="viendoAnterior.set(false)"
+          />
         } @else {
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">{{ textos.columnas.posicion }}</th>
-                <th scope="col">{{ textos.columnas.piloto }}</th>
-                <th scope="col">{{ textos.columnas.auto }}</th>
-                <th scope="col">{{ textos.columnas.vueltas }}</th>
-                <th scope="col">{{ textos.columnas.ultima }}</th>
-                <th scope="col">{{ textos.columnas.mejor }}</th>
-                <th scope="col">{{ textos.columnas.ritmo }}</th>
-                <th scope="col">{{ textos.columnas.gapLider }}</th>
-                <th scope="col">{{ textos.columnas.intervalo }}</th>
-                <th scope="col">{{ textos.columnas.estado }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (fila of filas(); track fila.i) {
-                <tr
-                  (click)="abrir(fila)"
-                  [class.abierta]="fila.i === filaAbierta()?.i"
-                  [class.seguido]="esSeguido(fila)"
-                  [class.desconectado]="fila.estado === 'desconectado'"
-                  [class.viejo]="fila.viejo && sala.estado === 'activa'"
-                >
-                  <td class="posicion">
-                    {{ fila.posicion }}
-                    @if (cambio(fila.cambioPosicion); as texto) {
-                      <span class="cambio" [class.perdio]="fila.cambioPosicion! < 0">{{ texto }}</span>
-                    }
-                  </td>
-                  <td class="piloto">
-                    <!-- Sin manejador propio: el clic sube a la fila, y así anda con el teclado. -->
-                    <button type="button">
-                      @if (esSeguido(fila)) {
-                        <span class="marca">{{ textos.seguimiento.marca }}</span>{{ ' ' }}
-                      }
-                      {{ fila.piloto }}
-                    </button>
-                  </td>
-                  <td class="auto">{{ fila.auto || textos.sinDato }}</td>
-                  <td class="vueltas">{{ fila.vueltas ?? textos.sinDato }}</td>
-                  <td class="ultima">
-                    <app-marca-vuelta [marca]="fila.mejorPersonal ? 'personal' : null">
-                      {{ tiempo(fila.ultima) }}
-                    </app-marca-vuelta>
-                  </td>
-                  <td class="mejor">
-                    <app-marca-vuelta [marca]="fila.mejorGlobal ? 'global' : null">
-                      {{ tiempo(fila.mejor) }}
-                    </app-marca-vuelta>
-                  </td>
-                  <td class="ritmo">{{ tiempo(fila.ritmo) }}</td>
-                  <td class="gap">{{ gap(fila.gapLider, fila.vueltasDoblado) }}</td>
-                  <td class="intervalo">{{ gap(fila.intervalo) }}</td>
-                  <td class="estado-auto" [class.incidente]="fila.incidente">
-                    {{ fila.incidente ? textos.incidente : textos.estadosAuto[fila.estado] }}
-                  </td>
+          @if (sala.tipo === 2) {
+            <app-barra-pista [filas]="filas()" [seguido]="lugarSeguido()" (abrir)="abrir($event)" />
+          }
+
+          @if (!sala.autos.length) {
+            <p class="sin-pilotos">{{ textos.sinPilotos }}</p>
+          } @else {
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">{{ textos.columnas.posicion }}</th>
+                  <th scope="col">{{ textos.columnas.piloto }}</th>
+                  <th scope="col">{{ textos.columnas.auto }}</th>
+                  <th scope="col">{{ textos.columnas.vueltas }}</th>
+                  <th scope="col">{{ textos.columnas.ultima }}</th>
+                  <th scope="col">{{ textos.columnas.mejor }}</th>
+                  <th scope="col">{{ textos.columnas.ritmo }}</th>
+                  <th scope="col">{{ textos.columnas.gapLider }}</th>
+                  <th scope="col">{{ textos.columnas.intervalo }}</th>
+                  <th scope="col">{{ textos.columnas.estado }}</th>
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                @for (fila of filas(); track fila.i) {
+                  <tr
+                    (click)="abrir(fila)"
+                    [class.abierta]="fila.i === filaAbierta()?.i"
+                    [class.seguido]="esSeguido(fila)"
+                    [class.desconectado]="fila.estado === 'desconectado'"
+                    [class.viejo]="fila.viejo && sala.estado === 'activa'"
+                  >
+                    <td class="posicion">
+                      {{ fila.posicion }}
+                      @if (cambio(fila.cambioPosicion); as texto) {
+                        <span class="cambio" [class.perdio]="fila.cambioPosicion! < 0">{{ texto }}</span>
+                      }
+                    </td>
+                    <td class="piloto">
+                      <!-- Sin manejador propio: el clic sube a la fila, y así anda con el teclado. -->
+                      <button type="button">
+                        @if (esSeguido(fila)) {
+                          <span class="marca">{{ textos.seguimiento.marca }}</span>{{ ' ' }}
+                        }
+                        {{ fila.piloto }}
+                      </button>
+                    </td>
+                    <td class="auto">{{ fila.auto || textos.sinDato }}</td>
+                    <td class="vueltas">{{ fila.vueltas ?? textos.sinDato }}</td>
+                    <td class="ultima">
+                      <app-marca-vuelta [marca]="fila.mejorPersonal ? 'personal' : null">
+                        {{ tiempo(fila.ultima) }}
+                      </app-marca-vuelta>
+                    </td>
+                    <td class="mejor">
+                      <app-marca-vuelta [marca]="fila.mejorGlobal ? 'global' : null">
+                        {{ tiempo(fila.mejor) }}
+                      </app-marca-vuelta>
+                    </td>
+                    <td class="ritmo">{{ tiempo(fila.ritmo) }}</td>
+                    <td class="gap">{{ gap(fila.gapLider, fila.vueltasDoblado) }}</td>
+                    <td class="intervalo">{{ gap(fila.intervalo) }}</td>
+                    <td class="estado-auto" [class.incidente]="fila.incidente">
+                      {{ fila.incidente ? textos.incidente : textos.estadosAuto[fila.estado] }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+          <app-descarga [codigo]="sala.codigo" />
         }
-        <app-descarga [codigo]="sala.codigo" />
       </div>
       @if (filaAbierta(); as fila) {
         <app-panel-piloto

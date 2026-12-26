@@ -8,6 +8,7 @@ import { MarcaVuelta } from './marcas-vuelta';
 import { Descarga } from './descarga';
 import { FeedEventos } from './feed-eventos';
 import { PanelPiloto } from './panel-piloto';
+import { ResultadoAnterior } from './resultado-anterior';
 import { leerLugar } from './seguimiento';
 import { ServicioSeguimiento } from './servicio-seguimiento';
 import { ServicioSala } from './servicio-sala';
@@ -18,7 +19,15 @@ const CODIGO = /^[0-9a-f]{16}$/;
 /** La única pantalla: la sala de `/s/{código}`. Cualquier otra URL llega sin un código válido. */
 @Component({
   selector: 'app-pantalla-sala',
-  imports: [BarraPista, BarraSeguimiento, Descarga, FeedEventos, MarcaVuelta, PanelPiloto],
+  imports: [
+    BarraPista,
+    BarraSeguimiento,
+    Descarga,
+    FeedEventos,
+    MarcaVuelta,
+    PanelPiloto,
+    ResultadoAnterior,
+  ],
   providers: [ServicioSala, ServicioSeguimiento],
   templateUrl: './pantalla-sala.html',
   styleUrl: './pantalla-sala.css',
@@ -66,10 +75,16 @@ export class PantallaSala {
   /** El feed ocupa el lugar del panel: hay uno solo abierto (RF-22). */
   protected readonly eventos = signal(false);
 
+  /** Si en el lugar de la tabla se ve la sesión anterior (rama 15). */
+  protected readonly viendoAnterior = signal(false);
+
   constructor() {
     effect(() => {
       if (!this.abierta() || this.servicio.problema() === 'sala_llena') {
         this.eventos.set(false);
+      }
+      if (!this.abierta()?.anterior || this.servicio.problema() === 'sala_llena') {
+        this.viendoAnterior.set(false);
       }
     });
     // Lo que se cerró solo queda cerrado, aunque la sala vuelva a verse como antes.
@@ -94,6 +109,12 @@ export class PantallaSala {
   protected verEventos(): void {
     this.cerrar();
     this.eventos.set(true);
+  }
+
+  protected verAnterior(): void {
+    this.cerrar();
+    this.eventos.set(false);
+    this.viendoAnterior.set(true);
   }
 
   protected abrir(fila: AutoEstado): void {
